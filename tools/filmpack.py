@@ -15,7 +15,10 @@ def seq(n):
     F=[f'{fr}/{n}.{i:02d}.png' for i in range(N)];miss=[f for f in F if not os.path.exists(f)]
     if miss:return print('not ready',n,len(miss))
     h=LW*3//4;o=Image.new('RGBA',(LW,h*N))
-    for i,f in enumerate(F):o.paste(Image.open(f).convert('RGBA').resize((LW,h),Image.LANCZOS),(0,i*h))
+    for i,f in enumerate(F):
+        m=Image.open(f).convert('RGBA')
+        if deer and n=='p_hide1' and i in(4,5,6):m.paste((0,0,0,0),(0,int(m.height*.83),int(m.width*.4),m.height)) # loose feet
+        o.paste(m.resize((LW,h),Image.LANCZOS),(0,i*h))
     o.save(f'{R}/lift/{n}.webp',quality=LQ,method=5)
 with Pool(3) as p:
     list(p.map(still,[f for f in glob.glob(st+'/*.png') if '/w_' not in f]));list(p.map(seq,sorted({os.path.basename(f)[:-7] for f in glob.glob(fr+'/p_*.png')})))

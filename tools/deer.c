@@ -180,15 +180,15 @@ static void hide(V p,R*r){V m=p;m.z=fabsf(p.z);float d=torso(p)-1.6f;
   if(SP==PIG)d=smin(d,ell(q,v(-61,81.5f,0),v(13.5f,12.5f,9.5f)),6);
   d-=(SP==CATTLE?1.5f:SP==PIG?1.6f:SP==SHEEP?.55f:.25f)*ss_(60,46,q.y)*ss_(4,11,q.y);}
  float open=1e9;if(S.open){V q=p;q.z*=1;open=ell(q,v(2,58,0),v(40,16,8.5f));float hollow=torso(p)+1.2f;d=fmaxf(d,-smin(open,fmaxf(hollow,p.y-93),.01f));}
- if(S.skinx<900){float e=S.skinx+2.2f*sinf(p.y*.23f)+1.5f*sinf(p.z*.4f+1);if(S.skinx>-45&&p.x<-12)e=fmaxf(e,-46+22*ss(63,54,p.y));d=fmaxf(d,p.x-e);}
+ if(S.skinx<900){float e=S.skinx+2.2f*sinf(p.y*.23f)+1.5f*sinf(p.z*.4f+1);if(S.skinx>-45&&p.x<-12)e=fmaxf(e,-46+22*ss(63,54,p.y));float q0=d;d=fmaxf(d,p.x-e);if(p.x>30&&p.y<36&&S.skinx>20)d=S.skinx>54?q0:fmaxf(q0,3);}
  if(!MESH&&(!S.open||p.y>60))d-=.12f*(noise(v(p.x*.8f,p.y*2.6f,p.z*2.6f))-.5f);
  V hq=headW(p);int id=HIDE;if(p.y<67&&p.x>-30&&p.x<30&&m.z<11)id=BELLYFUR;if(p.x>50&&p.y>70&&p.z*p.z<90)id=BELLYFUR;
  if(S.open&&open<1.6f)id=FAT;if(S.open&&torso(p)<-.2f)id=CAVITY;if(S.skinx<900&&p.x>S.skinx-1.6f&&!(p.y<60&&p.x<-22))id=FAT;
  if(SP==PIG?dot(sub(hq,v(-93,106.4f,0)),v(-.866f,-.5f,0))>-.35f&&hq.x<-90.5f:hq.x<(SP==CATTLE?-89.8f:SP==SHEEP||SP==GOAT?-92.1f:-91.2f)+.35f*noise(mul(p,3))-.12f*hq.z*hq.z*.35f&&hq.y>104.4f&&hq.y<109.2f)id=NOSE;
  u(r,d,id,0);
  {V e=hq;e.z=fabsf(e.z);if(SP==PIG)e.z+=.45f;u(r,len(v((e.x+77.1f)*.93f,(e.y-118.05f)*1.05f,(e.z-3.95f)*(SP?SPS[SP].hw:1)))-1.62f,EYE,0);}if(!SP)u(r,antler(m),ANTLER,0);else if(SP==GOAT)u(r,horns(m),ANTLER,0);
- if(S.skinx<900&&p.x>S.skinx+3)return;
- u(r,hoof(m,-39.6f),HOOF,.3f);u(r,hoof(m,44.6f),HOOF,.3f);}
+ if(S.skinx<900&&p.x>S.skinx+3&&!(S.skinx>54&&p.y<12))return;
+ u(r,hoof(m,-39.6f),HOOF,.3f);if(!(S.skinx>20&&S.skinx<=54))u(r,hoof(m,44.6f),HOOF,.3f);}
 // How strongly each muscle claims a point. The nearest claim wins, so neighbours always touch.
 static void claims(V p,float*c){V m=p;m.z=fabsf(p.z);for(int i=0;i<13;i++)c[i]=1e9f;
  float last=p.x-(8-(p.y-80)*.28f),t=torso(p);
