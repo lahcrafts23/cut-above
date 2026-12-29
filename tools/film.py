@@ -97,7 +97,13 @@ def shoot(fn,out):
     wd=bpy.data.worlds.new('w');sc.world=wd;wd.use_nodes=True;bg=wd.node_tree.nodes['Background'];bg.inputs[0].default_value=(.42,.44,.47,1);bg.inputs[1].default_value=.42
     fur=hide.any();sc.render.engine='CYCLES';sc.cycles.samples=int(((90 if STILL else 40) if fur else (20 if STILL else 12))*Q);sc.cycles.use_denoising=not fur;sc.cycles.max_bounces=6;sc.render.film_transparent=True;sc.render.image_settings.color_mode='RGBA';RX=int(os.environ.get('RX',0)) or (1280 if STILL else 768);sc.render.resolution_x=RX;sc.render.resolution_y=RX*3//4
     if TH:sc.render.threads_mode='FIXED';sc.render.threads=TH
-    sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.35;sc.render.filepath=out+'.part.png';bpy.ops.render.render(write_still=True);os.rename(out+'.part.png',out);print('filmed',os.path.basename(fn),round(time.time()-t0,1),flush=True)
+    sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.35;sc.render.filepath=out+'.part.png';have=os.path.exists(out)
+    if not have:bpy.ops.render.render(write_still=True)
+    if SP=='cattle' and fur: # short, sleek hair: film which way it lies, then comb the picture that way
+        dd=np.stack([d@np.array(ri),d@np.array(u)],1);dd/=np.maximum(np.linalg.norm(dd,axis=1),.25)[:,None];q=np.ones((K*(S+1),4),np.float32);q[:,0:2]=np.repeat(dd*.5+.5,S+1,0);q[:,2]=0;a_=cv.attributes.new('hd','FLOAT_COLOR','POINT');a_.data.foreach_set('color',q.ravel())
+        em=hn.nodes.new('ShaderNodeEmission');at_=hn.nodes.new('ShaderNodeAttribute');at_.attribute_name='hd';hn.links.new(at_.outputs['Color'],em.inputs[0]);hn.links.new(em.outputs[0],hn.nodes['Material Output'].inputs[0]);ob.is_holdout=True;sc.cycles.samples=5;sc.cycles.max_bounces=0;sc.render.resolution_percentage=60;sc.view_settings.look='None';sc.view_settings.view_transform='Raw';sc.view_settings.exposure=0;sc.render.filepath=out+'.way.png';bpy.ops.render.render(write_still=True)
+        from brush import brush;brush(out if have else out+'.part.png',out+'.way.png').save(out+'.part2.png');os.replace(out+'.part2.png',out+'.part.png')
+    os.replace(out+'.part.png',out);print('filmed',os.path.basename(fn),round(time.time()-t0,1),flush=True)
 for fn in sys.argv[2:]:
     o=sys.argv[1]+'/'+os.path.basename(fn)[:-5]+'.png'
-    if not os.path.exists(o):shoot(fn,o)
+    if not os.path.exists(o) or (os.environ.get('COMB') and not os.path.exists(o+'.way.png')):shoot(fn,o)

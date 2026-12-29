@@ -21,7 +21,7 @@ def seq(n):
         o.paste(m.resize((LW,h),Image.LANCZOS),(0,i*h))
     o.save(f'{R}/lift/{n}.webp',quality=LQ,method=5)
 with Pool(3) as p:
-    list(p.map(still,[f for f in glob.glob(st+'/*.png') if '/w_' not in f]));list(p.map(seq,sorted({os.path.basename(f)[:-7] for f in glob.glob(fr+'/p_*.png')})))
+    list(p.map(still,[f for f in glob.glob(st+'/*.png') if '/w_' not in f and '.way.' not in f]));list(p.map(seq,sorted({os.path.basename(f)[:-7] for f in glob.glob(fr+'/p_*.png') if '.way.' not in f})))
 for n in ['meat','haunch','haunchin','organs','opened','noshoulder','t_low']:
     f=f'{ids}/{n}.id'
     if os.path.exists(f):a=np.fromfile(f,np.uint8).reshape(960,1280)[::2,::2];Image.fromarray((a*8).astype(np.uint8)).save(f'{R}/ids/{n}.png',optimize=True)

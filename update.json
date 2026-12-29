@@ -1,10 +1,10 @@
 {
-"version": "1.20",
+"version": "1.21",
 "shell": 2,
-"notes": "Pig offal: liver, heart, kidneys, tongue, stomach and sausage casings.",
-"build": 47,
+"notes": "Fixes the pale text you could not read in dark mode.",
+"build": 48,
 "files": {
-"css/app.css": "c3139fdcf849566c7e7e3463dc5b4f885e93ad3d415fbb970d5f20a4b321e44c",
+"css/app.css": "7f3030fc965cbd4b18ac67d7ee43dd252c5b044ae53a55ec7056b74df0ba5233",
 "data/animal.js": "72cb03d2af04d6c6c4b3221d5f1eca6592a0365a2e0bdc72f037fd59f2c54724",
 "data/animals.js": "f810f824efbb7f0d5cc01b912157101f342e52eef8c3baff1affd3f0435b1f35",
 "data/course.js": "34e568f2a2e0c822cbe8f3d6b98655d4475fe33cf0bd028ec921d602f8d34f9c",
@@ -15,7 +15,7 @@
 "data/hunt.js": "fda2cd4515ad10423f850139ebffc146fd5fff244d3c6ddb65b53c359fc5caa2",
 "data/levels.js": "de8bdfbc711c649780c052acdb814ffb91da53c27d22d5e5d46c9e328234b1af",
 "data/moves.js": "e98c368fae0bd1eb8abba881cf2dd36688936ce2771dab14e4d81d78057155a8",
-"data/offal.js": "7bba522317dcc6fb0f34309cb2f0a1513b1eb5d416f89be344c86812ce0c2359",
+"data/offal.js": "6e9ef176582616fad6b49718be1c7103dcb0b79e88ebaa86a114f75e172d587b",
 "data/photos.js": "0a27a12710e863ef46dc897633cc2bc4941c1f8ff388514f64cb9e1409f76210",
 "data/pieces.js": "42c1e342d19bf86685227245cda6cbcee33aa89535ebe7d8d7ed00003ae4a190",
 "data/points.js": "9caddbb379c733550e4078cacbf3dffe1a88bd6a8ba10167054d2c5a8e5bbdd1",

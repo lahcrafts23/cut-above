@@ -73,9 +73,12 @@ def heart():m=HR;return Part(lambda p:np.maximum(heartf(p),-cham(p)),heartc,(-8*
 def _hd(s):s.deep=heartf;return s
 # ---- kidney
 KR=1.75 if COW else 1.0
+_r=np.random.default_rng(11);_k=np.arange(24)+.5;_z=1-2*_k/24;_a=_k*2.39996;_u=np.stack([_z,np.sqrt(1-_z**2)*np.cos(_a),np.sqrt(1-_z**2)*np.sin(_a)],1)+_r.normal(0,.13,(24,3));_u/=np.linalg.norm(_u,axis=1)[:,None]
+LOBE=[(u*A([3.5,1.9,1.5]),z) for u,z in zip(_u,_r.uniform(.85,1.2,24))]
 def kf(p):
     q=p/KR;y=q[...,1]+.045*q[...,0]**2;w=np.stack([q[...,0],y,q[...,2]],-1);d=ell(w,(0,0,0),(3.5,1.9,1.5) if not PIG else (4.6,2.1,1.15));d=smin(d,1e3+d,1);d=np.maximum(d,-(np.linalg.norm(w-A([0,-2.35,0]),axis=-1)-.75))
-    if COW:u=q*A([.82,.95,1.0])+.3;i=np.floor(u);f=np.abs(u-i-.5).max(-1);d=d+.34*ss(.34,.5,f)-.16
+    if COW: # soft lobes of uneven size, packed like cobbles
+        m=np.linalg.norm(w/A([3.5,1.9,1.5]),axis=-1);sw=w/np.maximum(m,.2)[...,None];t=np.sort(np.stack([np.linalg.norm(sw-c,axis=-1)*z for c,z in LOBE]),0);d=d-.16+.62*np.exp(-(t[1]-t[0])/.20)*ss(.35,.8,m)+.10*np.minimum(t[0],1.3)**2*ss(.35,.8,m)
     return d*KR*.75
 def kc(p,d):
     q=p/KR;b=fbm(p*1.3);ou=mx(C(.15,.028,.024),C(.215,.05,.038),b);x,y=q[...,0],q[...,1]+.045*q[...,0]**2;L=4.6 if PIG else 3.5;r=np.sqrt((x/L)**2+(y/2)**2+(q[...,2]/1.6)**2);a=np.arctan2(y+.6,x*.55);pyr=.5+.5*np.cos(a*(9 if not COW else 7));med=mx(C(.17,.028,.03),C(.36,.12,.10),pyr)*(.85+.3*noise(np.stack([a*16,r*2,p[...,2]*0],-1)))[...,None]
