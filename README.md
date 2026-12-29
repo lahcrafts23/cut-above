@@ -17,3 +17,5 @@ Safety advice follows New Zealand sources listed in `data/deer.js`. three.js is 
 
 To release: edit `version` and `notes` in `version.json`, run `python3 tools/build.py`, commit and push to `main`. Phones then show an update button.
 Raise `shell` in `version.json`, `SHELL` in `Main.java` and the APK version code together, and only when code in `android/` changes. That needs a new APK signed with the same key.
+
+Gear pictures are in `img/gear`. `data/photos.js` lists the real photos and their photographers (CC BY 2.0); the rest are computer-made.

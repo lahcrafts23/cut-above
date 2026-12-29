@@ -3,7 +3,7 @@ export const GEAR=[
 ['Knives',[
  ['hunt','Hunting knife','A fixed or folding knife with an 8 to 10 cm blade',['cut','gut']],
  ['skinner','Skinning knife','Short blade with a deep curve',['skin','cut']],
- ['gutter','Gutting knife or gut hook','Blunt tip, so it opens the belly without piercing the gut',['gut']],
+ ['gutter','Gutting knife or gut hook','A hook or blunt tip opens the belly without piercing the gut',['gut']],
  ['boning','Boning knife','Narrow 13 to 15 cm blade for joints and seams',['bone','cut']],
  ['butcher','Butcher or steak knife','Long, wide blade for slicing steaks and big pieces',['slice','cut']],
  ['fillet','Filleting knife','Thin, flexible blade for silverskin and fish',['trim','cut']],
