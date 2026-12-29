@@ -1,5 +1,5 @@
 // Paints cutting mistakes onto the picture, and lets you trim them away with a finger.
-import {resample} from './game.js';
+import {resample} from './work.js';
 const W=960,H=720,R=()=>Math.random(),r2=(a,b)=>a+R()*(b-a);
 // Works out how the stroke went wrong: stopped short, or drifted to one side.
 export function judge(mine,ideal,h){const I=resample(ideal),m=resample(mine),near=q=>I.reduce((b,w,i)=>{const d=Math.hypot(q[0]-w[0],(q[1]-w[1])*.75);return d<b[0]?[d,i]:b},[9,0]);
