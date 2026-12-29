@@ -51,6 +51,7 @@ button.gp{width:76px;height:76px;min-height:0;padding:0;border:0;flex:none;borde
 .lift{pointer-events:none}.step{margin:0 0 4px}.words{margin:0}.words dt{font-weight:700;margin-top:10px}.words dd{margin:0}.cl img{border-radius:7px;background:#2a1517;flex:none;object-fit:cover}.cl{gap:12px}.list a.cl{justify-content:flex-start}.cl .grow{flex:1;text-align:left}.mv{border-top:1px solid var(--line)}.mv .stage .pic svg{pointer-events:none}
 .more{margin:8px 0}.more summary{padding:10px 0;font-weight:700}
 .how{font-size:19px;line-height:1.4}
+label.chk.shot{align-items:center}.shot i{flex:none;width:96px;aspect-ratio:4/3;border-radius:7px;background:#2a1517 center/cover no-repeat}.shot .grow{flex:1;min-width:0}.shot small{display:block}
 #app label.chk.card{border:0;padding:14px 16px}.quit{padding:10px 8px 10px 0}.turn{margin-bottom:12px}
 @media(orientation:landscape),(pointer:fine){.turn{display:none}}
 @media(orientation:landscape) and (max-height:540px){.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.split>.stage{position:sticky;top:0;height:calc(100dvh - 48px);display:flex;flex-direction:column;justify-content:center}.split>.stage[hidden]+.pad{grid-column:1/-1;width:100%}.split>.stage .pic{width:min(100%,calc((100dvh - 48px)*4/3));flex:none}#v3{height:auto;flex:1;min-height:0}
