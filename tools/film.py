@@ -6,7 +6,7 @@ T=os.environ.get('TEX') or os.path.dirname(os.path.abspath(__file__))+'/tex/'
 STILL=int(os.environ.get('STILL','0'));TH=int(os.environ.get('TH','0'));Q=float(os.environ.get('Q','1'));SP=os.environ.get('SPECIES','deer')
 MT={'pig':(.55,.265,.235,1),'sheep':(.31,.125,.12,1),'cattle':(.33,.115,.11,1)}.get(SP,(.29,.13,.13,1));FT={'pig':(.80,.66,.58,1),'sheep':(.80,.68,.56,1),'cattle':(.80,.64,.46,1)}.get(SP,(.66,.47,.44,1))
 # coat: length in cm, share of the usual number of hairs, thickness, curl, how much it stands up
-COAT={'sheep':(3.4,1.5,1.25,.55,1.5),'goat':(3.2,1,1.05,.08,.35),'cattle':(1.25,1,.95,.03,.28),'pig':(1.9,.022,.8,.03,.35),'tahr':(3.0,1.15,1.1,.07,.32),'chamois':(1.7,1,.95,.03,.28)}.get(SP)
+COAT={'sheep':(3.4,1.5,1.25,.55,1.5),'goat':(3.2,1,1.05,.08,.35),'cattle':(1.25,1,.95,.03,.28),'pig':(1.9,.022,.8,.03,.35),'tahr':(3.0,1.15,1.1,.07,.32),'chamois':(1.9,1.1,.95,.03,.20)}.get(SP)
 def shoot(fn,out):
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;t0=time.time()
     r=open(fn,'rb').read();nv,ni=map(int,np.frombuffer(r,np.int32,2));cam_=np.frombuffer(r,np.float32,10,8);o=48;ix=np.frombuffer(r,np.uint32,ni,o).astype(np.int32);o+=ni*4;pr_=np.frombuffer(r,np.float32,nv*6,o).reshape(-1,6);o+=nv*24;c=np.frombuffer(r,np.uint8,nv*4,o).reshape(-1,4);p=pr_[:,:3].astype(np.float64);rst=pr_[:,3:].astype(np.float64);F=ix.reshape(-1,3)
@@ -99,7 +99,7 @@ def shoot(fn,out):
     if TH:sc.render.threads_mode='FIXED';sc.render.threads=TH
     sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.35;sc.render.filepath=out+'.part.png';have=os.path.exists(out)
     if not have:bpy.ops.render.render(write_still=True)
-    if SP=='cattle' and fur: # short, sleek hair: film which way it lies, then comb the picture that way
+    if SP in('cattle','chamois','tahr') and fur: # short, sleek hair: film which way it lies, then comb the picture that way
         dd=np.stack([d@np.array(ri),d@np.array(u)],1);dd/=np.maximum(np.linalg.norm(dd,axis=1),.25)[:,None];q=np.ones((K*(S+1),4),np.float32);q[:,0:2]=np.repeat(dd*.5+.5,S+1,0);q[:,2]=0;a_=cv.attributes.new('hd','FLOAT_COLOR','POINT');a_.data.foreach_set('color',q.ravel())
         em=hn.nodes.new('ShaderNodeEmission');at_=hn.nodes.new('ShaderNodeAttribute');at_.attribute_name='hd';hn.links.new(at_.outputs['Color'],em.inputs[0]);hn.links.new(em.outputs[0],hn.nodes['Material Output'].inputs[0]);ob.is_holdout=True;sc.cycles.samples=5;sc.cycles.max_bounces=0;sc.render.resolution_percentage=60;sc.view_settings.look='None';sc.view_settings.view_transform='Raw';sc.view_settings.exposure=0;sc.render.filepath=out+'.way.png';bpy.ops.render.render(write_still=True)
         from brush import brush;brush(out if have else out+'.part.png',out+'.way.png').save(out+'.part2.png');os.replace(out+'.part2.png',out+'.part.png')
