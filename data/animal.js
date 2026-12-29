@@ -30,7 +30,7 @@ const T=o=>DEER?o:walk(o);
 export const CUTS=T(D.CUTS),USES=T(D.USES),FIT=T(D.FIT),EXTRAS=T(D.EXTRAS),COOL=T(D.COOL),SOURCES=D.SOURCES,FIRST=T(C.FIRST),WORDS=T(C.WORDS),LESSONS=T(C.LESSONS),JOBS=T(J0),LINE=T(L0),HARM=T(H0),LEVELS=T(G.LEVELS),FULL=T(G.FULL),TROUBLE=T(G.TROUBLE),VIEWS=V0,PIECES=T(P0);
 export let STAGES=T(D.STAGES),SAFETY=T(D.SAFETY);
 // Animals whose pieces have been filmed cut open.
-const SLICED=['deer'];if(!SLICED.includes(KIND))for(const k in PIECES)delete PIECES[k].open;
+const SLICED=['deer','sheep','pig'];if(!SLICED.includes(KIND))for(const k in PIECES)delete PIECES[k].open;
 const q=(q,o,why)=>({k:'quiz',q,o,why}),lesson=id=>LESSONS.flatMap(g=>g.items).find(x=>x.id===id),swap=(l,test,v)=>{const i=l.findIndex(test);if(i<0)console.warn('nothing to swap',String(test));else l.splice(i,1,...(v?[v]:[]))};
 if(!DEER){
  const pig=KIND==='pig',cow=KIND==='cattle',sheep=KIND==='sheep',goat=KIND==='goat',the=A.the;

@@ -27,7 +27,7 @@ def compact(m):
     F,A=m;u,i=np.unique(F,return_inverse=True);return i.reshape(-1,3),A[u]
 def fbm(x,y):
     return np.sin(x*.9+1.7*np.sin(y*.6+.4))+.6*np.sin(y*1.4+1.3*np.sin(x*.8))+.3*np.sin(x*2.3+y*1.9)
-def cap(m,E,s,bone,seam,up):
+def cap(m,E,s,bone,seam,up,rim):
     """A flat, red cut face over the open edge E, with fat round the outside, seams and bone."""
     F,A=m;ids=np.unique(E);ix={v:i for i,v in enumerate(ids)};B=A[ids][:,1:3];e=[(ix[a],ix[b]) for a,b in E if a!=b];X=B[[a for a,_ in e]];Y=B[[b for _,b in e]]
     lo,hi=B.min(0),B.max(0);g=max((hi-lo).max()/150,.05);gx,gy=np.meshgrid(np.arange(lo[0],hi[0],g),np.arange(lo[1],hi[1],g*.87));gx[1::2]+=g/2;G=np.stack([gx.ravel(),gy.ravel()],1)
@@ -50,14 +50,14 @@ def cap(m,E,s,bone,seam,up):
     if seam>=2:vein(fbm(x*.40+7,y*.46+2)+.35,.05,2)
     if seam>=3:vein(fbm(x*.55+2,y*.55+5)-.1,.09,3)
     vein(fbm(x*1.7+4,y*1.7+9)-.6,.05,4) if SP in('cattle','pig','sheep') else None
-    out=np.clip((V@up-(V@up).mean())/(np.ptp(V@up)/2+1e-6)*.8+.45,.12,1);e_=RIM*out*np.clip(.9+.5*np.sin(x*1.3+y*1.7)+.3*np.sin(x*2.9-y*2.1),.1,2);a=np.clip((e_-d)/.07+.5,0,1)[:,None];col=col*(1-a)+np.array([.68,.55,.47])*a
+    out=np.clip((V@up-(V@up).mean())/(np.ptp(V@up)/2+1e-6)*.8+.45,.12,1);e_=rim*out*np.clip(.9+.5*np.sin(x*1.3+y*1.7)+.3*np.sin(x*2.9-y*2.1),.1,2);a=np.clip((e_-d)/.07+.5,0,1)[:,None];col=col*(1-a)+np.array([.68,.55,.47])*a
     if bone:
         t=np.arctan2(y-c[1],x-c[0]);b=min(bone,d.max()*.62);R=np.hypot(x-c[0],y-c[1])/(b*(1+.10*np.sin(2*t+.6)+.05*np.sin(3*t)))
         col[R<1.22]=(.66,.54,.46);q=R<1;I[q]=13;col[q]=(.62,.52,.40);q=R<.60;col[q]=(.36,.10,.07)
     C=np.zeros((N,10));C[:,0]=s;C[:,1:3]=V;C[:,3:6]=np.stack([x*1.7+A[0,3],y*1.7+A[0,4],np.full(N,s*3+A[0,5])],1);C[:,6:9]=np.clip(col,0,1)**(1/2.2)*255;C[:,9]=I
     return np.vstack([F,T+len(A)]),np.vstack([A,C])
 def make(fn,out):
-    k=os.path.basename(fn)[2:-5];t,ns,bone,seam,_,_=P[k];cam,F,p,rest,c=load(fn);f,u,C=cam[:3]/np.linalg.norm(cam[:3]),cam[3:6],cam[6:9];ri=np.cross(f,u);ri/=np.linalg.norm(ri);u=np.cross(ri,f);q=p-C;L=np.stack([q@ri,q@u,-(q@f)],1)
+    k=os.path.basename(fn)[2:-5];t,ns,bone,seam,_,_=P[k];rim=min(RIM,.12) if k=='tender' else RIM;cam,F,p,rest,c=load(fn);f,u,C=cam[:3]/np.linalg.norm(cam[:3]),cam[3:6],cam[6:9];ri=np.cross(f,u);ri/=np.linalg.norm(ri);u=np.cross(ri,f);q=p-C;L=np.stack([q@ri,q@u,-(q@f)],1)
     ok=(c[:,3]>=1)&(c[:,3]<=13);F=F[ok[F].all(1)];used=np.unique(F);Z=L[used];D=Z[:,:2]-Z[:,:2].mean(0);w,v=np.linalg.eigh(D.T@D);a=v[:,1];a=a*(1 if a[0]>0 else -1)
     if k in('hshank','fshank','neck'): # slice from the meaty end
         s=D@a;hi,lo=(s>np.quantile(s,.8)),(s<np.quantile(s,.2));sp=lambda m:np.ptp(D[m]@np.array([-a[1],a[0]]));a=a if sp(hi)>sp(lo) else -a
@@ -65,12 +65,12 @@ def make(fn,out):
     R=np.array([[a[0],a[1],0],[-a[1],a[0],0],[0,0,1.]]);L=(L-np.r_[Z[:,:2].mean(0),0])@R.T
     # Slices come off square to the piece. Local axes: 0 along it, 1 across, 2 up off the board.
     A=np.hstack([L,rest,c.astype(float)]);m=compact((F,A));x0,x1=np.quantile(m[1][:,0],[.0005,.9995]);ln=x1-x0;t=min(t,ln/(ns+5));trim=ln*({'hshank':.16,'fshank':.12,'neck':.12,'rump':.22,'topside':.24,'silver':.2,'knuckle':.24,'backstrap':.12}.get(k,.08));e0=x1-trim
-    up=np.array([0,1.]);parts=[];b=e0-ns*t;body,E=clip(m,b,True);body=cap(body,E,b,bone,seam,up);body=(body[0],body[1].copy());body[1][:,2]-=body[1][:,2].min();parts.append(body)
+    up=np.array([0,1.]);parts=[];b=e0-ns*t;body,E=clip(m,b,True);body=cap(body,E,b,bone,seam,up,rim);body=(body[0],body[1].copy());body[1][:,2]-=body[1][:,2].min();parts.append(body)
     W=0;x=b+ln*.05;row=0;Yh=np.ptp(m[1][:,1])
     S=[]
     for i in range(ns):
-        s0,s1=b+i*t,b+(i+1)*t-.05;q,E0=clip(m,s1,True);q,E1=clip(q,s0,False);q=compact(q) if False else q;g=cap(q,E0,s1,bone,seam,up);
-        g=cap((g[0],g[1]),E1,s0,bone,seam,up);A=compact(g)[1].copy();FF=compact(g)[0];X=A[:,:3].copy();h=X[:,0]-X[:,0].min();yy=X[:,1]-X[:,1].mean();zz=X[:,2]-X[:,2].mean();n=np.stack([yy,zz],1);w,v=np.linalg.eigh(n.T@n);ax=v[:,1];th=np.arctan2(ax[1],ax[0]);tgt=np.radians([78,62,84,70,80][i%5]);th=tgt-th
+        s0,s1=b+i*t,b+(i+1)*t-.05;q,E0=clip(m,s1,True);q,E1=clip(q,s0,False);q=compact(q) if False else q;g=cap(q,E0,s1,bone,seam,up,rim);
+        g=cap((g[0],g[1]),E1,s0,bone,seam,up,rim);A=compact(g)[1].copy();FF=compact(g)[0];X=A[:,:3].copy();h=X[:,0]-X[:,0].min();yy=X[:,1]-X[:,1].mean();zz=X[:,2]-X[:,2].mean();n=np.stack([yy,zz],1);w,v=np.linalg.eigh(n.T@n);ax=v[:,1];th=np.arctan2(ax[1],ax[0]);tgt=np.radians([78,62,84,70,80][i%5]);th=tgt-th
         A[:,0]=yy*np.cos(th)-zz*np.sin(th);A[:,1]=yy*np.sin(th)+zz*np.cos(th);A[:,2]=h;S.append([FF,A])
     x=b+max(.9,ln*.03);two=max(np.ptp(s[1][:,1]) for s in S)*2.1<max(Yh*1.5,ln*.5) and ns>2;cw=0
     for i,(FF,A) in enumerate(S):
