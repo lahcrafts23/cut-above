@@ -87,7 +87,7 @@ static void hide(V p,R*r){V m=p;m.z=fabsf(p.z);float d=torso(p)-1.6f;
 // The body with its hide off: one smooth surface that all the muscles share.
 static float flesh(V p){V m=p;m.z=fabsf(p.z);float d=torso(p)-.5f;
  d=smin(d,cone(m,v(-31,92,6.2f),v(-43,70,9.6f),9.6f,8.2f),8);d=smin(d,cone(m,v(-44,67,9.6f),v(-34,58,9),6.8f,4.7f),6);d=smin(d,cone(m,v(-34,58,9.2f),v(-35.6f,44,8.3f),4.6f,2.5f),4);d=smin(d,cone(m,v(-35.6f,44,8.3f),v(-36,30,8),2.4f,1.6f),2);
- d=smin(d,cone(m,v(39,88,6.4f),v(37,66,8.8f),12.4f,8.6f),8);d=smin(d,cone(m,v(51,83,5.6f),v(45,62,8),7.6f,5.2f),7);d=smin(d,cone(m,v(37,63,9),v(47,51,8.2f),6.8f,3.4f),6);d=smin(d,cone(m,v(47,51,8.2f),v(52,43,8),3,1.6f),3);d=smin(d,cone(m,v(49,56,8),v(56,48.6f,8),1.5f,.9f),2.5f);
+ d=smin(d,cone(m,v(39,88,6.4f),v(37,66,8.8f),12.4f,8.6f),8);d=smin(d,cone(m,v(51,83,5.6f),v(45,62,8),7.6f,5.2f),7);d=smin(d,cone(m,v(37,63,9),v(47,51,8.2f),6.8f,3.4f),6);d=smin(d,cone(m,v(47,51,8.2f),v(52,43,8),3,1.6f),3);d=smin(d,cone(m,v(46,62,8),v(54.6f,49.5f,8),3.2f,1.7f),4);d=smin(d,cone(m,v(52,43,8),v(50,34,8),2.3f,1.7f),2);
  V n=p;n.z*=1.25f;d=smin(d,cone(n,v(-40,88,0),v(-66,115,0),14.4f,7.2f),11);
  // back line: flat over the loin, a slight dip behind the withers
  d=smin(d,cone(m,v(-20,100,2.2f),v(36,99.5f,3.6f),3.6f,4.2f),6);
@@ -131,7 +131,7 @@ static void muscles(V p,R*r){V m=p;m.z=fabsf(p.z);V p0=p;p=add(p,v(.5f*(noise(mu
   if(trunk){d=fmaxf(d,-(t+3.4f));d=fmaxf(d,p.y-(i==RIBS?100:99));if(i==RIBS&&E>-2){float rb=(p.x+(p.y-80)*.28f+42)*2*M_PI/4.1f;d=fmaxf(d,E+dent+.16f-.16f*cosf(rb)*ss(98,88,p.y)*ss(56,64,p.y));}}
   else d=fmaxf(d,i==TOPSIDE||i==KNUCKLE||i==SILVER?-(t+.6f)+(p.x>44?-9:0):-(t+2.2f));
   if(i==NECK)d=fmaxf(d,dot(sub(p,v(-63,111,0)),norm(v(-22,24,0))));
-  if(i==FSHANK)d=fmaxf(d,33-p.y);if(i==HSHANK)d=fmaxf(d,43.5f-p.y);if(i==TOPSIDE)d=fmaxf(d,-(m.z-.25f));
+  if(i==FSHANK)d=fmaxf(d,33-p.y);if(i==HSHANK)d=fmaxf(d,38.f-p.y);if(i==TOPSIDE)d=fmaxf(d,-(m.z-.25f));
   // shallow dents where two muscles meet, and shallower ones between the bundles of one muscle
   u(r,d*.85f,i,0);if(r->id==i)near=gap;}
  if(near<90)r->r2=r->r1+near;
@@ -144,7 +144,7 @@ static void organs(V p,R*r){V m=p;m.z=fabsf(p.z);
  u(r,ell(m,v(17,91,4.2f),v(4,2.4f,2)),KIDNEY,.2f);}
 static R map1(V p){R r={1e9f,NONE,1e9f,1e9f};
  if(S.muscle){muscles(p,&r);if(S.skinx<900)r.d=fmaxf(r.d,S.skinx-4-p.x);}
- if(S.bones){float b=bonesF(p,S.skin);if(S.muscle){b=fmaxf(b,dot(sub(p,v(-63,111,0)),norm(v(-22,24,0))));b=fmaxf(b,33-p.y);if(p.x>40)b=fmaxf(b,42-p.y);
+ if(S.bones){float b=bonesF(p,S.skin);if(S.muscle){b=fmaxf(b,dot(sub(p,v(-63,111,0)),norm(v(-22,24,0))));b=fmaxf(b,33-p.y);if(p.x>40)b=fmaxf(b,37.4f-p.y);
    int solo=S.limb&(FORE|HIND|NECKB);if(OFF(NECK)&&!solo)b=fmaxf(b,-(p.x+46));
    if(OFF(RIBS)&&p.x<30&&!solo&&!(S.limb&KEEP))b=fmaxf(b,29-p.x);if(!S.limb&&OFF(SILVER)&&OFF(KNUCKLE)&&p.x>28&&(fabsf(p.z)>6||p.y<76)&&p.y<91)b=1e9;}
   u(&r,b,BONE,S.muscle?.3f:0);}
