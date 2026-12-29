@@ -29,10 +29,11 @@ if which=='skin':
     cc=(c[F[fi,0],:3]/255.)**2.2*rng.normal(1,.17,(K,1)).clip(.5,1.6);tip=np.repeat(cc[:,None],S+1,1)*np.array([.45,.7,.95,1.1,1.2])[None,:,None];a=cv.attributes.new('hc','FLOAT_COLOR','POINT');q=np.ones((K*(S+1),4),np.float32);q[:,:3]=tip.reshape(-1,3);a.data.foreach_set('color',q.ravel())
     hm=bpy.data.materials.new('h');hn=hm.node_tree;h=hn.nodes.new('ShaderNodeBsdfHairPrincipled');h.parametrization='COLOR';at=hn.nodes.new('ShaderNodeAttribute');at.attribute_name='hc';hn.links.new(at.outputs['Color'],h.inputs['Color']);h.inputs['Roughness'].default_value=.38;h.inputs['Radial Roughness'].default_value=.55;hn.links.new(h.outputs[0],hn.nodes['Material Output'].inputs[0]) if 'Material Output' in hn.nodes else None
     ho=bpy.data.objects.new('fur',cv);cv.materials.append(hm);sc.collection.objects.link(ho)
-f=Vector((0,0,1));u=Vector((0,1,0));r=f.cross(u);C=Vector((-14,81.5,0));w=221
+VW={'side':((0,0,1),(0,1,0),(-6,80,0),150),'q':((-.75,-.28,.6),(0,1,0),(4,78,0),150),'back':((.72,-.3,.62),(0,1,0),(-6,80,0),150),'full':((0,0,1),(0,1,0),(-14,81.5,0),221),'fq':((.62,-.12,.78),(0,1,0),(-14,81,0),205),'head':((.25,-.05,1),(0,1,0),(-72,122,0),82)}
+f,u,C,w=VW[sys.argv[4]];f=Vector(f).normalized();u=Vector(u);C=Vector(C);r=f.cross(u).normalized();u=r.cross(f)
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c'));cam.data.type='ORTHO';cam.data.ortho_scale=w;cam.data.clip_end=2000;cam.matrix_world=Matrix.Translation(C-f*500)@Matrix((r,u,-f)).transposed().to_4x4();sc.collection.objects.link(cam);sc.camera=cam
 def area(d,e,z,colr):
     l=bpy.data.objects.new('l',bpy.data.lights.new('l','AREA'));l.data.energy=e;l.data.size=z;l.data.color=colr;l.location=C+r*d[0]+u*d[1]-f*d[2];l.rotation_euler=(C-l.location).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(l)
 area((-170,230,260),2.6e6,150,(1,.95,.88));area((260,40,220),5e5,260,(.8,.88,1));area((60,220,-240),1.6e6,140,(1,.97,.93))
-wd=bpy.data.worlds.new('w');sc.world=wd;wd.color=(.12,.11,.11)
-sc.render.engine='CYCLES';sc.cycles.samples=64;sc.cycles.use_denoising=True;sc.cycles.max_bounces=8;sc.render.film_transparent=True;sc.render.resolution_x=1280;sc.render.resolution_y=960;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.render.filepath=out;t0=time.time();bpy.ops.render.render(write_still=True);print('sec',time.time()-t0)
+wd=bpy.data.worlds.new('w');sc.world=wd;wd.color=(.035,.028,.028)
+sc.render.engine='CYCLES';sc.cycles.samples=24;sc.cycles.use_denoising=True;sc.cycles.max_bounces=8;sc.render.film_transparent=False;sc.render.resolution_x=960;sc.render.resolution_y=720;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.render.filepath=out;t0=time.time();bpy.ops.render.render(write_still=True);print('sec',time.time()-t0)
