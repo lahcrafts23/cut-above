@@ -10,3 +10,10 @@ Plain HTML, CSS and JavaScript. There is no install step: serve the folder and o
 - `tools/pack.py` turns renders into WebP. `tools/build.py` rebuilds `sw.js`, `pack-deer.json`, tap maps and icons. **Run `python3 tools/build.py` after every change**, or phones keep the old version.
 
 Safety advice follows New Zealand sources listed in `data/deer.js`. three.js is MIT; Rokkitt and Karla are under the SIL Open Font License.
+
+## Android app and updates
+
+`android/build.sh` builds the APK. The app checks `update.json` on GitHub Pages (then raw GitHub) and downloads only changed files.
+
+To release: edit `version` and `notes` in `version.json`, run `python3 tools/build.py`, commit and push to `main`. Phones then show an update button.
+Raise `shell` in `version.json`, `SHELL` in `Main.java` and the APK version code together, and only when code in `android/` changes. That needs a new APK signed with the same key.

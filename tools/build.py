@@ -20,4 +20,9 @@ h=hashlib.sha256()
 for f in ['index.html']+core[1:]+pack: h.update(open(f,'rb').read())
 src=open('sw.src.js').read();h.update(src.encode())
 open('sw.js','w').write(src.replace('__V__',h.hexdigest()[:10]).replace('__FILES__',json.dumps(core)))
+# update.json: what the Android app compares and downloads. The build number rises only when a file changes.
+v=json.load(open('version.json'));www=['index.html','pack-deer.json']+[f for d in ('css','js','data','img','vendor','icons') for f in glob.glob(d+'/**/*',recursive=True) if os.path.isfile(f)]
+files={f:hashlib.sha256(open(f,'rb').read()).hexdigest() for f in sorted(www)}
+old=json.load(open('update.json')) if os.path.exists('update.json') else {'build':0,'files':{}}
+json.dump({**v,'build':old['build']+(files!=old['files']),'files':files},open('update.json','w'),indent=0)
 print(len(core),'core files,',len(pack),'pack files',json.load(open('pack-deer.json'))['mb'],'MB')

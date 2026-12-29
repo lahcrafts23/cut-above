@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."; CODE=$1 NAME=$2 OUT=$3 W=$(mktemp -d); trap 'rm -rf "$W
 export ANDROID_JAR=${ANDROID_JAR:-$HOME/.cache/android-all-14.jar}
 [ -f "$ANDROID_JAR" ] || { mkdir -p "$(dirname "$ANDROID_JAR")"; curl -fL -o "$ANDROID_JAR" https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar; }
 python3 tools/build.py
-mkdir -p "$W/a/www" "$W/c" "$W/d"; cp -r index.html css js data img vendor icons pack-deer.json "$W/a/www/"
+mkdir -p "$W/a/www" "$W/c" "$W/d"; cp -r index.html css js data img vendor icons pack-deer.json update.json "$W/a/www/"
 cp -r android/res "$W/res"; cp icons/192.png "$W/res/mipmap-xxxhdpi/icon.png"
 python3 - "$W" <<'P'
 import sys;from PIL import Image

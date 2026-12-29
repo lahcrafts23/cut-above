@@ -20,17 +20,27 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
+import org.json.JSONObject;
 
-/** Shows the web app from files inside the APK. It has no internet permission and needs none. */
+/** Shows the web app from files on the phone. The internet is used only by Updater; the page itself never reaches it. */
 public class Main extends Activity {
   static final String HOST = "appassets.androidplatform.net", START = "https://" + HOST + "/index.html";
   static final int OPEN = 1, SAVE = 2;
   WebView web;
   ValueCallback<Uri[]> picking;
   String saving;
+  Updater up;
+  JSONObject found;
+  static final int SHELL = 2; // same as versionCode; raise it when this Java code changes
+  static final String[] BASES = {"https://lahcrafts23.github.io/cut-above/", "https://raw.githubusercontent.com/lahcrafts23/cut-above/main/"};
 
   @Override public void onCreate(Bundle state) {
     super.onCreate(state);
+    try {
+      up = new Updater(getFilesDir(), new Updater.Bundled() {
+        public java.io.InputStream open(String p) throws IOException { return getAssets().open("www/" + p); }
+      }, BASES);
+    } catch (Exception e) { throw new IllegalStateException(e); }
     web = new WebView(this);
     web.setBackgroundColor(0xff4a1015);
     setContentView(web);
@@ -83,7 +93,7 @@ public class Main extends Activity {
     if (HOST.equals(u.getHost()) && p != null) {
       p = p.equals("/") ? "index.html" : p.substring(1);
       String t = type(p), enc = t.startsWith("text/") || t.endsWith("json") ? "utf-8" : null;
-      try { return new WebResourceResponse(t, enc, 200, "OK", h, getAssets().open("www/" + p)); } catch (IOException e) { }
+      try { return new WebResourceResponse(t, enc, 200, "OK", h, up.open(p)); } catch (IOException e) { }
     }
     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new ByteArrayInputStream(new byte[0]));
   }
@@ -114,8 +124,38 @@ public class Main extends Activity {
   @Override protected void onResume() { super.onResume(); web.onResume(); }
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
+  void tell(final String state, final JSONObject j, final int percent) {
+    final JSONObject d = new JSONObject();
+    try {
+      d.put("state", state); d.put("percent", percent);
+      if (j != null) { d.put("version", j.optString("version")); d.put("notes", j.optString("notes")); }
+    } catch (Exception e) { }
+    runOnUiThread(new Runnable() { public void run() { if (!isDestroyed()) web.evaluateJavascript("dispatchEvent(new CustomEvent('update',{detail:" + d + "}))", null); } });
+  }
+
   /** Called from js/app.js. */
   class Bridge {
+    @JavascriptInterface public void started() { up.started(); }
+    @JavascriptInterface public String version() { return up.now.optString("version"); }
+    @JavascriptInterface public void check() {
+      new Thread() { public void run() {
+        try {
+          JSONObject j = up.latest();
+          found = j;
+          tell(j.getInt("build") <= up.now.getInt("build") ? "none" : j.getInt("shell") > SHELL ? "shell" : "ready", j, 0);
+        } catch (Exception e) { tell("offline", null, 0); }
+      }}.start();
+    }
+    @JavascriptInterface public void update() {
+      final JSONObject j = found;
+      if (j == null) return;
+      new Thread() { public void run() {
+        try {
+          up.install(j, new Updater.Progress() { int last = -1; public void at(int p) { if (p != last) { last = p; tell("busy", j, p); } } });
+          runOnUiThread(new Runnable() { public void run() { web.clearCache(true); web.reload(); } });
+        } catch (Exception e) { tell("failed", j, 0); }
+      }}.start();
+    }
     @JavascriptInterface public void sideways(final boolean on) {
       runOnUiThread(new Runnable() { public void run() {
         setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
