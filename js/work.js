@@ -113,7 +113,7 @@ async function mishap(){const w=J,f=w.fix,h=f.h,v=mv(),t=f.t,ok=f.pick!=null&&f.
  if(f.ph==='choose')return;const p=await pic(w.P,v.img,'draw');if(J!==w||w.fix!==f)return;
  if(f.ph==='done'){f.c?.remove();return close(p)}
  if(!f.c){f.c=wound(p,h.kind,f.j);f.c.classList.add('grow');f.c.style.setProperty('--x',f.j.at[0]*100+'%');f.c.style.setProperty('--y',f.j.at[1]*100+'%')}else p.append(f.c);
- close(p,f.j.at);if(f.ph==='rub'){f.c.classList.remove('grow');f.tr=trimmer(f.c);const c=CUTS[w.id],k=S.kits[c.kit],t=k.includes(h.tool)?h.tool:choices({...CUTS.shoulder,best:h.tool},k).best||h.tool,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 400 300');s.id='ink';s.innerHTML=knife(t,75);p.append(s)}}
+ close(p,f.j.at);if(f.ph==='rub'){f.c.classList.remove('grow');f.tr=trimmer(f.c);const c=CUTS[w.id],k=w.tools||S.kits[c.kit],t=k.includes(h.tool)?h.tool:choices({...CUTS.shoulder,best:h.tool},k).best||h.tool,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 400 300');s.id='ink';s.innerHTML=knife(t,75);p.append(s)}}
 const toOpen=q=>q.open&&!q.later;
 const lastly=w=>w.meet&&PIECES[w.id]?PIECES[w.id].title?'Have a look':'See what you have got':w.last;
 // ---- the piece is off: meet it, cut it open, then move on

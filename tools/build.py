@@ -10,8 +10,8 @@ if len(sys.argv)>1:
 ready=re.search(r"READY=\[(.*?)\]",open('data/animal.js').read()).group(1)
 hidden=tuple(f'img/{a}/' for a in ('sheep','goat','pig','cattle') if a not in ready)
 core=['./','manifest.webmanifest','css/app.css','pack-deer.json']+sorted(glob.glob('js/*.js')+glob.glob('data/*.js')+glob.glob('icons/*.png')+glob.glob('vendor/*.woff2'))+['img/skin.webp','img/meat.webp','img/haunch.webp']
-core.remove('js/view3d.js')
-pack=['js/view3d.js','vendor/three.module.min.js','vendor/OrbitControls.js']+sorted(set([f for f in glob.glob('img/**/*.*',recursive=True) if not f.startswith(hidden or ('-',))])-set(core))
+core.remove('js/view3d.js');core.remove('js/world.js')
+pack=['js/view3d.js','js/world.js','vendor/three.module.min.js','vendor/OrbitControls.js']+sorted(set([f for f in glob.glob('img/**/*.*',recursive=True) if not f.startswith(hidden or ('-',))])-set(core))
 json.dump({'files':pack,'mb':round(sum(os.path.getsize(f) for f in pack)/1e6,1)},open('pack-deer.json','w'))
 h=hashlib.sha256()
 for f in ['index.html']+core[1:]+pack: h.update(open(f,'rb').read())

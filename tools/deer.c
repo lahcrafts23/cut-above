@@ -42,7 +42,9 @@ typedef struct{const char*n;float wide,deep,leg,neckdown,shift,head,pitch;float 
 static const Sp SPS[NSP]={{"deer",1,1,1,0,0,1,0,1,1,1,0},{"sheep",1.20f,1.02f,.70f,.30f,10,1.02f,.22f,1.12f,1.10f,.92f,.34f},{"goat",1.06f,1.04f,.80f,.10f,4,1.0f,.06f,1.02f,1.04f,1,.10f},{"pig",1.34f,1.08f,.46f,.62f,19,1.34f,.42f,1.18f,1.16f,1.02f,.95f},{"cattle",1.24f,1.16f,.70f,.52f,9,1.26f,.28f,1.26f,1.16f,1.06f,.42f}};
 static __thread V RAW; // the point on the real animal, before warping
 static float ss_(float a,float b,float x){x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);}
-static V warp(V q){if(!SP)return q;const Sp*k=&SPS[SP];V p=q;
+static float GRZ=0; // feeding: the neck is lowered this much further, in two bends so it does not kink
+static V graze(V q){float A=GRZ*.55f,B=GRZ*.45f;V P1=v(-40,84,0);float t=ss_(-32,-56,q.x+(80-q.y)*.35f*(q.y<80))*ss_(28,50,q.y+(-q.x-44)*2.2f);if(t<=0)return q;float c=cosf(-A*t),n=sinf(-A*t);V e=sub(q,P1),p=q;p.x=P1.x+e.x*c-e.y*n;p.y=P1.y+e.x*n+e.y*c;V P2=v(-53,100,0);t=ss_(-46,-62,p.x-(p.y-100)*.5f)*t;c=cosf(-B*t);n=sinf(-B*t);e=sub(p,P2);p.x=P2.x+e.x*c-e.y*n;p.y=P2.y+e.x*n+e.y*c;return p;}
+static V warp(V q){if(GRZ)q=graze(q);if(!SP)return q;const Sp*k=&SPS[SP];V p=q;
  p.z=q.z/(1+(k->wide-1)*ss_(38,66,q.y));
  {float t=ss_(-42,-60,q.x-(q.y-94)*.22f)*ss_(46,74,q.y+(-q.x-44)*1.1f);if(t>0){float a=-k->neckdown*t,c=cosf(a),n=sinf(a);V e=sub(q,v(-43,90,0));float x=e.x*c-e.y*n,y=e.x*n+e.y*c;x+=-.69f*k->shift*t;y+=.72f*k->shift*t;p.x=-43+x;p.y=90+y;
    float h=ss_(-56,-68,p.x-(p.y-112)*.4f)*t;if(h>0){float g=1+(1/k->head-1)*h;a=k->pitch*h;c=cosf(a);n=sinf(a);V H=v(-66,113,0);e=sub(p,H);p.x=H.x+(e.x*c-e.y*n)*g;p.y=H.y+(e.x*n+e.y*c)*g;p.z*=g;}if(t>.5f)return p;}}
@@ -245,7 +247,7 @@ static void organs(V p,R*r){V m=p;m.z=fabsf(p.z);
  {float d=ell(p,v(-15,80,1),v(3.6f,12,10.5f));u(r,d,LIVER,.4f);}
  {float d=ell(m,v(-29,85,5.6f),v(12,11,5.6f));u(r,d,LUNG,.4f);} u(r,ell(p,v(-31,69,0),v(6,7.4f,5.4f)),HEART,.3f);
  u(r,ell(m,v(17,91,4.2f),v(4,2.4f,2)),KIDNEY,.2f);}
-static R map1(V p){if(SP){RAW=p;p=warp(p);SRC=p;}if(POSED){p=pose(p);SRC=p;}R r={1e9f,NONE,1e9f,1e9f};
+static R map1(V p){if(SP||GRZ){RAW=p;p=warp(p);SRC=p;}if(POSED){p=pose(p);SRC=p;}R r={1e9f,NONE,1e9f,1e9f};
  if(S.muscle){muscles(p,&r);if(S.skinx<900)r.d=fmaxf(r.d,S.skinx-4-p.x);}
  if(S.bones){float b=bonesF(p,S.skin);if(S.muscle){b=fmaxf(b,dot(sub(p,v(-63,111,0)),norm(v(-22,24,0))));b=fmaxf(b,33-p.y);if(p.x>40)b=fmaxf(b,37.4f-p.y);
    int solo=S.limb&(FORE|HIND|NECKB);if(OFF(NECK)&&!solo)b=fmaxf(b,-(p.x+46));
@@ -399,7 +401,7 @@ static void film(const char*out,Shot sh,float cells){FILMING=1;MESH=1;Scene SC=s
   for(int i=0;i<ni;i+=3){int r0=ROOT(I[i]);for(int k=1;k<3;k++){int r1=ROOT(I[i+k]);if(r1!=r0)pa[r1]=r0;}}for(int i=0;i<nv;i++)sz[ROOT(i)]++;
   float lim=1500*(cells/430)*(cells/430);int n2=0;for(int i=0;i<ni;i+=3){int id=cc[I[i]*4+3];if(id>=NECK&&id<=TENDER&&sz[ROOT(I[i])]<lim)continue;for(int k=0;k<3;k++)I[n2+k]=I[i+k];n2+=3;}ni=n2;free(pa);free(sz);}
  char fn[300],tm[320];sprintf(fn,"%s/%s.film",out,sh.name);sprintf(tm,"%s.part",fn);FILE*F=fopen(tm,"wb");int hd[2]={nv,ni};float cam[10]={f.x,f.y,f.z,up.x,up.y,up.z,sh.c.x,sh.c.y,sh.c.z,sh.w};fwrite(hd,4,2,F);fwrite(cam,4,10,F);fwrite(I,4,ni,F);fwrite(o,24,nv,F);fwrite(cc,4,nv,F);fclose(F);rename(tm,fn);printf("%s v %d t %d\n",sh.name,nv,ni/3);fflush(stdout);free(g);free(ix);free(P);free(I);free(o);free(cc);MESH=0;}
-int main(int c,char**a){{const char*e=getenv("SPECIES");if(e)for(int i=0;i<NSP;i++)if(!strcmp(SPS[i].n,e))SP=i;}const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3?atof(a[3]):1;
+int main(int c,char**a){{const char*e=getenv("SPECIES");if(e)for(int i=0;i<NSP;i++)if(!strcmp(SPS[i].n,e))SP=i;e=getenv("GRAZE");if(e)GRZ=atof(e);}const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3?atof(a[3]):1;
  Scene skin={1,0,0,0,0,0,999},mus={0,1,1,0,0,0,999},bone={0,0,1,0,0,0,999},org={0,0,1,1,0,0,999};
  Scene opn={1,0,0,1,1,0,999},gutted={1,0,0,0,1,0,999},half={1,1,1,0,0,0,-6};
  V side=v(0,0,1),up=v(0,1,0),C=v(-8,78,0);
