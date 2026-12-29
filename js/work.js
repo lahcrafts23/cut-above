@@ -1,6 +1,6 @@
 // Does one butchering job for real: every move, from the side you would work from.
 // Cuts leave an open cut behind, pulls lift the meat with your finger, and a bad cut has to be put right.
-import {S} from './store.js';import {JOBS,LINE as CUTS,HARM,TROUBLE,VIEWS,I,A,tx,PIECES,LESSONS,CUTS as MEAT} from '../data/animal.js';
+import {S} from './store.js';import {JOBS,LINE as CUTS,HARM,TROUBLE,VIEWS,I,A,tx,PIECES,LESSONS,CUTS as MEAT,STAGES} from '../data/animal.js';
 import {ITEMS,choices} from '../data/gear.js';import {judge,wound,close,trimmer} from './harm.js';import {esc,mix,pic,maskOf,$} from './ui.js';
 export const grams=g=>g>=1000?`${(g/1000).toFixed(1)} kg`:`${Math.round(g/10)*10} g`;
 const SAWS={bonesaw:[.3,.255],foldsaw:[.12,.13]};
@@ -115,11 +115,12 @@ async function mishap(){const w=J,f=w.fix,h=f.h,v=mv(),t=f.t,ok=f.pick!=null&&f.
  if(!f.c){f.c=wound(p,h.kind,f.j);f.c.classList.add('grow');f.c.style.setProperty('--x',f.j.at[0]*100+'%');f.c.style.setProperty('--y',f.j.at[1]*100+'%')}else p.append(f.c);
  close(p,f.j.at);if(f.ph==='rub'){f.c.classList.remove('grow');f.tr=trimmer(f.c);const c=CUTS[w.id],k=S.kits[c.kit],t=k.includes(h.tool)?h.tool:choices({...CUTS.shoulder,best:h.tool},k).best||h.tool,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 400 300');s.id='ink';s.innerHTML=knife(t,75);p.append(s)}}
 const toOpen=q=>q.open&&!q.later;
-const lastly=w=>w.meet&&PIECES[w.id]?'See what you have got':w.last;
+const lastly=w=>w.meet&&PIECES[w.id]?PIECES[w.id].title?'Have a look':'See what you have got':w.last;
 // ---- the piece is off: meet it, cut it open, then move on
-export function labels(p,L){p.querySelectorAll('.lab').forEach(e=>e.remove());p.insertAdjacentHTML('beforeend',L.map(([x,y,t,s])=>`<span class="lab ${s}" style="left:${x*100}%;top:${y*100}%"><i></i><b>${esc(t)}</b></span>`).join(''))}
+export function labels(p,L){p.querySelectorAll('.lab').forEach(e=>e.remove());p.insertAdjacentHTML('beforeend',L.map(([x,y,t,s])=>`<span class="lab ${s}" style="left:${x*100}%;top:${y*100}%"><i></i><b>${esc(t.startsWith('cut_')?MEAT[t.slice(4)].name.split(' (')[0]:t)}</b></span>`).join(''))}
 const lessonOf=id=>LESSONS.flatMap(g=>g.items).find(x=>x.id===(PIECES[id].lesson||id));
 async function meet(){const w=J,q=PIECES[w.id],x=lessonOf(w.id),c=x.cut&&MEAT[x.cut],name=x.name||c.name,{P,B}=w,cutting=w.fin==='open'&&!w.cutat;
+ if(q.title){const o=q.organs&&STAGES.find(s=>s.id==='gut').steps.find(s=>s.img==='organs');B.innerHTML=w.top()+`<p class="sm step"><b>${esc(q.step)}</b></p><h2>${esc(q.title)}</h2><p class="how">${esc(q.tell)}</p>${o?`<p><b>Look out for:</b> ${esc(o.do.slice(1).join(' ').replace(/^Warning signs are s/,'S'))}</p>`:''}<button class="go wide" data-w="next">${w.last}</button>`;const p=await pic(P,q.img,'draw');if(J!==w)return;close(p);p.querySelectorAll('#ink,.harm,.lift,.lab').forEach(e=>e.remove());p.querySelector('img').style.visibility='';return labels(p,q.labels)}
  const where=`<span class="whole"><span class="pic"><img src="${I}${q.on[0]}.webp" alt="Where it came from on the ${A.the}"></span></span>`;
  B.innerHTML=w.top()+(w.fin==='meet'?`${where}<p class="sm step"><b>What you cut off</b></p><h2>${esc(name)}</h2><p class="how"><b>How to know it:</b> ${esc(q.tell)}</p>${x.aka?`<p><b>Also called:</b> ${esc(x.aka)}</p>`:''}<p><b>On your own body:</b> ${esc(x.you)}</p><button class="go wide" data-w="next">${toOpen(q)?'Now cut it open':w.last}</button>`
   :cutting?`<p class="sm step"><b>${esc(name)}</b></p><h2>${q.bone?'Saw off a round':'Slice across the grain'}</h2><p class="how">${q.bone?'A knife will not go through this bone. If you have no saw, leave it whole or cut the meat off the bone.':`<b>Grain:</b> ${esc(c.grain)}`}</p><p><b>Trim it first:</b> ${esc(c.trim)}</p><p class="sm">Follow the dotted line with your finger.</p>${w.miss?`<p role="status"><b>${esc(w.miss)}</b></p>`:''}`

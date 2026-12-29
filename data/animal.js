@@ -29,6 +29,8 @@ const walk=(o,k)=>typeof o==='string'?(IDS.has(k)||/^[a-z_0-9]+$/.test(o)?o:tx(o
 const T=o=>DEER?o:walk(o);
 export const CUTS=T(D.CUTS),USES=T(D.USES),FIT=T(D.FIT),EXTRAS=T(D.EXTRAS),COOL=T(D.COOL),SOURCES=D.SOURCES,FIRST=T(C.FIRST),WORDS=T(C.WORDS),LESSONS=T(C.LESSONS),JOBS=T(J0),LINE=T(L0),HARM=T(H0),LEVELS=T(G.LEVELS),FULL=T(G.FULL),TROUBLE=T(G.TROUBLE),VIEWS=V0,PIECES=T(P0);
 export let STAGES=T(D.STAGES),SAFETY=T(D.SAFETY);
+// Animals whose pieces have been filmed cut open.
+const SLICED=['deer'];if(!SLICED.includes(KIND))for(const k in PIECES)delete PIECES[k].open;
 const q=(q,o,why)=>({k:'quiz',q,o,why}),lesson=id=>LESSONS.flatMap(g=>g.items).find(x=>x.id===id),swap=(l,test,v)=>{const i=l.findIndex(test);if(i<0)console.warn('nothing to swap',String(test));else l.splice(i,1,...(v?[v]:[]))};
 if(!DEER){
  const pig=KIND==='pig',cow=KIND==='cattle',sheep=KIND==='sheep',goat=KIND==='goat',the=A.the;
@@ -50,6 +52,7 @@ if(!DEER){
  if(sheep)sk[1].do=['Pull the skin away from the meat and push your fist in behind it. Sheep skin punches off well while it is warm.','Keep the wool side rolled outwards, so it never touches the meat.','Cut through the tail and keep going to the shoulders.'];
  if(pig){sk[0].do=['Hang it by the back legs through the gap behind the hock tendon.','Cut a ring round each leg below the hock. Cut the skin down the inside of each leg to the belly opening.'];sk[1].do=['Pig skin does not peel. The fat is joined to it, so you have to cut the whole way.','Pull the skin tight with one hand and shave along just under it with the curve of the blade.','Leave as much fat on the meat as you can.'];sk[1].why='The fat is worth keeping for roasts, sausages and lard.';sk[1].t='Cut the skin away';
   gut.unshift({t:'Scald it or skin it?',img:'skin',do:['To keep the skin on for crackling, bacon and ham, scald it before you gut it.','Use water at 60 to 65°C. Dip or pour it over for 3 to 6 minutes, until the bristles pull out easily. Hotter water sets the hair in.','Scrape the bristles off with a bell scraper or a blunt knife, then singe the rest and rinse.','If you cannot heat that much water, skin it. The steps and pictures here show it skinned.'],why:'Scalding keeps the skin. Skinning is easier at home.'})}
+ if(pig){PIECES.belly.labels=[[.4,.49,'Heart','l'],[.435,.55,'Lungs','l'],[.485,.46,'Liver','u'],[.54,.53,'Stomach','d'],[.68,.48,'Gut','u']];PIECES.belly.tell='The big coiled mass is the gut, and the stomach sits just in front of it. They are full, so do not cut them. The liver is dark red. The lungs and heart sit in the chest, behind a thin sheet of muscle.';PIECES.gutout.labels=[[.455,.4,'Stomach','d'],[.28,.5,'Gut','d'],[.5,.31,'Liver','u'],[.57,.36,'Lungs','r'],[.585,.47,'Heart','r'],[.29,.285,'Kidney','u']]}
  // ----- names of the cuts
  const N={sheep:{haunch:'Back leg'},goat:{},pig:{backstrap:'Loin',neck:'Neck (scotch)',flank:'Flank (thin end of the belly)',ribs:'Belly and spare ribs',hindshank:'Hind shank (hock)',foreshank:'Fore shank (hock)'},cattle:{backstrap:'Loin (scotch fillet and sirloin)',tenderloin:'Eye fillet',knuckle:'Thick flank (knuckle)',ribs:'Ribs and brisket',neck:'Neck and chuck',foreshank:'Shin (front)',hindshank:'Shin (back)',shoulder:'Shoulder (blade and bolar)'}}[KIND];
  for(const k in N)if(CUTS[k])CUTS[k].name=N[k];

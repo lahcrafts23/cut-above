@@ -42,7 +42,7 @@ export const LEVELS=[
  q('What holds the shoulder onto the body?',['Only muscle','A ball joint','A hinge joint like the knee'],'That is why it lifts away with a few slices.'),
  q('Where is the tenderloin?',['Inside the body, under the spine','On top of the ribs','Inside the haunch'],'Take it out early, before it dries.'),
  q('Which cut works least and is most tender?',['Backstrap','Neck','Shank'],'Muscles that move and hold the animal up get tough.')]},
-{n:4,name:'Inspection and gutting',sum:'Healthy or not, and a clean gut',learn:[
+{n:4,name:'Gutting',sum:'Healthy or not, and a clean gut',learn:[
  ['Before you cut','Make sure you are outside poison areas, and that the deer looked and acted healthy.','skin'],
  ['Edge up, shallow, fingers guarding','Lift the belly wall away from the stomach. Two fingers hold it up while the blade runs between them.','belly'],
  ['What you should see','A large, pale stomach. A dark, smooth liver with sharp edges. Pink, spongy lungs unless the shot hit them.','opened'],
@@ -56,7 +56,7 @@ export const LEVELS=[
  q('Where do you check for poison areas?',['DOC’s pesticide summaries','The gun shop','You can tell by the smell of the meat'],'Check before every trip, as areas and dates change.'),
  q('Which way does the edge face when you open the belly?',['Up, away from the gut','Down, towards the gut','Sideways'],'An edge facing up cuts skin and lifts away from the stomach.'),
  find('opened',19,'stomach'),q('Why leave the head and upper neck behind?',['TB is most often found there','It attracts flies','It is against the law to move it'],'OSPRI recommends it, and you carry less weight.')]},
-{n:5,name:'Skinning and chilling',sum:'Clean hide off, meat cold fast',learn:[
+{n:5,name:'Skinning and cooling',sum:'Clean hide off, meat cold fast',learn:[
  ['Fist, not knife','Pull down with one hand and push your fist in behind the hide. Cut only where it sticks, with the edge towards the hide.','skinning'],
  ['Hair is the enemy','Always cut hide from the inside out. Cutting through from the hair side scatters hair over the meat.','skinning'],
  ['Cold, and soon','Keep the carcass between 0 and 7°C. The haunch is the thickest part, so it is the last to cool and the first to spoil.','meat'],

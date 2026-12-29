@@ -13,10 +13,10 @@ const row=(l,n,at,href,best)=>`<a class="btn" href="#${href}-${l.n}"><span><b>${
 const head=(t,p)=>`<h1>${t}</h1><p class="sm"><b>${A.name}</b> · <a href="#animals">Change animal</a></p><p>${p}</p>`;
 // ---- Butchering: only cuts
 // Cutting up goes a piece at a time: each one comes off and is finished before the next. The full carcass keeps the usual working order.
-const ORDER={6:['tender','shoulder','fshank','boneout','loin','silver','steak','neck','neckbone'],7:['flank','ribs','haunch','topside','rump','knuckle','silverside','shank']},ALIAS={6:'Shoulder, back and neck',7:'Ribs and back leg'},called=l=>ALIAS[l.n]||l.name;
+const ORDER={6:['tender','shoulder','fshank','boneout','loin','silver','steak','neck','neckbone'],7:['flank','ribs','haunch','topside','rump','knuckle','silverside','shank']},ALIAS={6:'Shoulder, back and neck',7:'Ribs and back leg',5:'Skinning'},called=l=>ALIAS[l.n]||l.name;
 const both=()=>[...LEVELS[5].rounds,...LEVELS[6].rounds].filter(cut).map(r=>r.id);
 const jobsIn=l=>(ORDER[l.n]?.filter(id=>both().includes(id))||(l.full?FULL:l.rounds).filter(cut).map(r=>r.id)).filter(id=>id!=='breast'||canSaw(S.kits[CUTS.breast.kit])).map(id=>id==='neckbone'&&!canSaw(S.kits[CUTS.neckbone.kit])?'neckjoint':id);
-const DOES={4:'Open it up and empty it',5:'Take the skin off',6:'Each piece off, trimmed and sliced',7:'Each piece off, trimmed and sliced',9:`The whole ${A.the}, in the order a butcher works`};
+const DOES={4:'Open the belly, take the insides out and check them',5:'Take the skin off, then see where every cut is',6:'Each piece off, trimmed and sliced',7:'Each piece off, trimmed and sliced',9:`The whole ${A.the}, in the order a butcher works`};
 export function butcher(p){return `<div class="pad">${head('Butchering','Knife in hand, no quiz. Pass a level with 70% to open the next one and its guide.')}
  <a class="btn go wide" href="#learn" style="margin-bottom:12px"><span><b>Learn every cut, step by step</b><br><small style="color:inherit">${p.n?`${p.n} of ${p.all} done`:'Start here if you are new'}</small></span></a>${helpSeg()}
  <label class="chk card"><input type="checkbox" id="side" data-side ${S.side===false?'':'checked'}><span><b>Play sideways</b><small>Turns the screen for the cutting.</small></span></label><h2>Levels</h2><div class="list">${CARVE.map((n,i)=>{const l=LEVELS[n-1];return row({...l,name:called(l)},i+1,{sum:`${DOES[n]}. ${(k=>k===1?'1 job':k+' jobs')(jobsIn(l).length)}`,done:S.cut,go:S.run?.n===n?'Carry on':''},'carve',S.cbest)}).join('')}</div></div>`}
