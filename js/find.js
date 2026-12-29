@@ -13,7 +13,7 @@ async function make(){const R=new T.WebGLRenderer({antialias:true,alpha:true});R
 function filter(m,keep){const g=m.mesh.geometry,full=m.full??=g.index.array,p=g.attributes.position.array,o=new Uint32Array(full.length);let n=0;for(let i=0;i<full.length;i+=3){const a=full[i];if(keep(m.id[a],p[a*3],p[a*3+2])){o[n++]=a;o[n++]=full[i+1];o[n++]=full[i+2]}}g.setIndex(new T.BufferAttribute(o.slice(0,n),1))}
 async function state(v){const key=JSON.stringify([v.ids,v.skin,v.org,v.sx,v.near]);if(F.key===key)return;const want={};if(v.ids.length)want.parts=1;if(v.skin==='open')want.open=1;else if(v.skin)want.skin=1;if(v.org)want.organs=1;
  const L=await Promise.all(Object.keys(want).map(async n=>[n,await mesh(n)]));if(!F)return;for(const k in F.layers)F.layers[k].mesh.visible=false;
- for(const [n,m] of L){F.layers[n]=m;F.g.add(m.mesh);if(n==='parts')Object.assign(m.mesh.material,{clearcoat:.3,roughness:.5});m.mesh.visible=true;if(n==='parts'){const S=new Set(v.ids);filter(m,(id,x,z)=>S.has(id)&&(!v.near||id>40||z<.3))}if(n==='skin')filter(m,(id,x)=>x<v.sx)}F.key=key}
+ for(const [n,m] of L){F.layers[n]=m;F.g.add(m.mesh);if(n==='parts')Object.assign(m.mesh.material,{clearcoat:.2,roughness:.52});m.mesh.visible=true;if(n==='parts'){const S=new Set(v.ids);filter(m,(id,x,z)=>S.has(id)&&(!v.near||id>40||z<.3))}if(n==='skin')filter(m,(id,x)=>x<v.sx)}F.key=key}
 function size(){const b=F.box,w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;F.R.setSize(w,h,false);const a=w/h;F.ar=a;F.half=a>4/3?F.W*.75/2:F.W/a/2;Object.assign(F.cam,{top:F.half,bottom:-F.half,left:-F.half*a,right:F.half*a});F.cam.updateProjectionMatrix();F.dirty=true}
 // Where a point of the animal is on screen, 0 to 1.
 const at=p=>{const q=p.clone().project(F.cam);return[(q.x+1)/2,(1-q.y)/2]};
