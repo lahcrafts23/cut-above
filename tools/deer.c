@@ -191,9 +191,9 @@ static void claims(V p,float*c){V m=p;m.z=fabsf(p.z);for(int i=0;i<13;i++)c[i]=1
  float last=p.x-(8-(p.y-80)*.28f),t=torso(p);
  {float sh=fmaxf(t,-(t+3.4f));sh=fmaxf(sh-1.5f,-1.5f);c[RIBS]=fmaxf(fmaxf(sh,last),-(p.x+49))+1.2f;c[FLANK]=fmaxf(fmaxf(sh,-last),p.x-37)+1.2f;float hi=9*ss(91,96.5f,p.y);c[RIBS]+=hi;c[FLANK]+=hi;}
  {float d=cone(m,v(-30,99,4.1f),v(6,99.5f,4.7f),3.6f,4.3f);c[BACKSTRAP]=smin(d,cone(m,v(6,99.5f,4.7f),v(34,99,5),4.3f,4.2f),2);}
- {V n=p;n.z*=1.3f;float d=cone(n,v(-45,86,0),v(-62,108,0),12.5f,8.2f);d=smin(d,cone(m,v(-33,100,2),v(-60,115,1.6f),3.8f,4),3);d=smin(d,cone(m,v(-48,72,3),v(-65,104,4),4.2f,3),2);c[NECK]=d+12*ss(-.2f,-1.2f,t)*ss(-50,-46,p.x)*ss(97,93,p.y);}
+ {V n=p;n.z*=1.3f;float d=cone(n,v(-45,86,0),v(-62,108,0),12.5f,8.2f);d=smin(d,cone(m,v(-33,100,2),v(-60,115,1.6f),3.8f,4),3);d=smin(d,cone(m,v(-48,72,3),v(-65,104,4),4.2f,3),2);c[NECK]=d+3.2f*cl(-.2f-t,0,4)*ss(-50,-46,p.x)*ss(97,93,p.y);}
  {float a=cone(m,v(-33,96,9),v(-45,73,13),4.2f,4.6f),b=cone(m,v(-25,92,10.6f),v(-41,72,14),4.4f,4.4f),q=cone(m,v(-22,85,11),v(-31,60,12),5.6f,4.2f),e=cone(m,v(-46.5f,72,12.6f),v(-36,58,11),5.2f,4),f=cone(m,v(-30,77,13.4f),v(-33.5f,60,12.4f),5,3.2f);
-  float d=smin(a,b,2.6f);d=smin(d,q,3);d=smin(d,e,3);d=smin(d,f,2.6f);c[SHOULDER]=d+14*ss(.1f,-.7f,t);}
+  float d=smin(a,b,2.6f);d=smin(d,q,3);d=smin(d,e,3);d=smin(d,f,2.6f);c[SHOULDER]=d+3.2f*cl(.9f-t,0,4);}
  {float d=cone(m,v(-35.5f,56,10),v(-36.6f,38,8.3f),4.2f,2);c[FSHANK]=smin(d,cone(m,v(-31.8f,56,10),v(-34.6f,37,8),3.6f,1.8f),.7f);}
  {float d=ell(m,v(37,94,8),v(13.5f,8.5f,6.6f));c[RUMP]=smin(d,cone(m,v(28,95,8.6f),v(45,86,10.5f),4,5),1.5f)+9*ss(33,23,p.x+(p.y-94)*.25f);}
  {float d=cone(m,v(52,89,6.4f),v(47,66,9.6f),7,5.6f);d=smin(d,cone(m,v(47,81,10.4f),v(38.5f,61,11.8f),6.8f,4.2f),1.4f);c[SILVER]=smin(d,cone(m,v(56,84,5),v(48,58,7.6f),3.8f,2.4f),.7f);}
@@ -389,6 +389,11 @@ static void film(const char*out,Shot sh,float cells){FILMING=1;MESH=1;Scene SC=s
  float*o=malloc(nv*24l);unsigned char*cc=malloc(nv*4l);
  #pragma omp parallel for schedule(dynamic,256)
  for(int i=0;i<nv;i++){S=SC;V p=P[i],p0=p;for(int k=0;k<2;k++){V n=grad(p);float d=cl(map(p).d,-st,st);p=sub(p,mul(n,d*.7f));}if(len(sub(p,p0))>st*1.2f)p=p0;V n=grad(p);R r=map(p);GAP=r.r2-r.r1;V s0=SRC;V c=colour(r.id,s0,n);float ao=1;for(int k=1;k<=4;k++){float hq=k*k*.6f;ao-=fmaxf(0,hq-map(add(p,mul(n,hq))).d)*.24f/hq;}c=mul(c,cl(ao,.3f,1));o[i*6]=p.x;o[i*6+1]=p.y;o[i*6+2]=p.z;o[i*6+3]=s0.x;o[i*6+4]=s0.y;o[i*6+5]=s0.z;cc[i*4]=255*powf(cl(c.x,0,1),1/2.2f);cc[i*4+1]=255*powf(cl(c.y,0,1),1/2.2f);cc[i*4+2]=255*powf(cl(c.z,0,1),1/2.2f);cc[i*4+3]=r.id;}
+ // Drop loose crumbs of meat that belong to nothing.
+ {int*pa=malloc(nv*4l),*sz=calloc(nv,4);for(int i=0;i<nv;i++)pa[i]=i;
+  #define ROOT(z) ({int r_=(z);while(pa[r_]!=r_){pa[r_]=pa[pa[r_]];r_=pa[r_];}r_;})
+  for(int i=0;i<ni;i+=3){int r0=ROOT(I[i]);for(int k=1;k<3;k++){int r1=ROOT(I[i+k]);if(r1!=r0)pa[r1]=r0;}}for(int i=0;i<nv;i++)sz[ROOT(i)]++;
+  float lim=1500*(cells/430)*(cells/430);int n2=0;for(int i=0;i<ni;i+=3){int id=cc[I[i]*4+3];if(id>=NECK&&id<=TENDER&&sz[ROOT(I[i])]<lim)continue;for(int k=0;k<3;k++)I[n2+k]=I[i+k];n2+=3;}ni=n2;free(pa);free(sz);}
  char fn[300],tm[320];sprintf(fn,"%s/%s.film",out,sh.name);sprintf(tm,"%s.part",fn);FILE*F=fopen(tm,"wb");int hd[2]={nv,ni};float cam[10]={f.x,f.y,f.z,up.x,up.y,up.z,sh.c.x,sh.c.y,sh.c.z,sh.w};fwrite(hd,4,2,F);fwrite(cam,4,10,F);fwrite(I,4,ni,F);fwrite(o,24,nv,F);fwrite(cc,4,nv,F);fclose(F);rename(tm,fn);printf("%s v %d t %d\n",sh.name,nv,ni/3);fflush(stdout);free(g);free(ix);free(P);free(I);free(o);free(cc);MESH=0;}
 int main(int c,char**a){{const char*e=getenv("SPECIES");if(e)for(int i=0;i<NSP;i++)if(!strcmp(SPS[i].n,e))SP=i;}const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3?atof(a[3]):1;
  Scene skin={1,0,0,0,0,0,999},mus={0,1,1,0,0,0,999},bone={0,0,1,0,0,0,999},org={0,0,1,1,0,0,999};
