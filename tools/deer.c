@@ -168,7 +168,7 @@ static float woolly(V p){return SP==SHEEP?ss(48,55,p.y)*ss(-72,-64,p.x+(118-p.y)
 static void hide(V p,R*r){V m=p;m.z=fabsf(p.z);float d=torso(p)-1.6f;
  {float f=flesh(p)-1.0f+4*ss(50,41,p.y);d=smin(d,f,2);}
  if(SP&&!GOATY)d=smin(d,neckmass(),5);
- if(SP==TAHR){d=smin(d,ell(p,v(-41,78,0),v(16,25,13.5f)),9);d=smin(d,ell(p,v(-52,94,0),v(12,17,10.5f)),7);} // the mane hangs over the chest
+ if(SP==TAHR){d=smin(d,ell(p,v(-39,77,0),v(18,25,17)),12);d=smin(d,ell(p,v(-52,94,0),v(12,17,10.5f)),7);} // the mane hangs over the chest
  if(SP==CATTLE){d=smin(d,ell(p,v(-55,82,0),v(11,17,1.5f)),4);d=smin(d,ell(p,v(12,60,0),v(30,7,10)),6);}
  if(SP==PIG){d=smin(d,ell(p,v(4,72,0),v(40,18,13)),8);d=smin(d,ell(m,v(-56,100,3),v(15,14,8)),6);}
  {V n=p;n.z*=1.2f;d=smin(d,cone(n,v(-42,87,0),v(-66.5f,113.6f,0),16.4f,9.2f),9);d=smin(d,cone(m,v(-50,79,1),v(-68.5f,107,1),7.4f,5.0f),5);}
