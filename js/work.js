@@ -1,7 +1,7 @@
 // Does one butchering job for real: every move, from the side you would work from.
 // Cuts leave an open cut behind, pulls lift the meat with your finger, and a bad cut has to be put right.
-import {S} from './store.js';import {JOBS,LINE as CUTS,HARM,TROUBLE,VIEWS,I,A,tx} from '../data/animal.js';
-import {ITEMS,choices} from '../data/gear.js';import {judge,wound,close,trimmer} from './harm.js';import {esc,mix,pic,$} from './ui.js';
+import {S} from './store.js';import {JOBS,LINE as CUTS,HARM,TROUBLE,VIEWS,I,A,tx,PIECES,LESSONS,CUTS as MEAT} from '../data/animal.js';
+import {ITEMS,choices} from '../data/gear.js';import {judge,wound,close,trimmer} from './harm.js';import {esc,mix,pic,maskOf,$} from './ui.js';
 export const grams=g=>g>=1000?`${(g/1000).toFixed(1)} kg`:`${Math.round(g/10)*10} g`;
 const SAWS={bonesaw:[.3,.255],foldsaw:[.12,.13]};
 // Two tools have no cut-out of their own, so they borrow the closest one.
@@ -51,10 +51,11 @@ export const leave=()=>{Find?.stop();document.querySelector('.find')?.remove();i
 const still=()=>mv().img||J.j.moves.slice(0,J.m).reverse().find(x=>x.img)?.img||J.j.end;
 const mv=()=>J.j.moves[J.m],shown=()=>J.help==='full'||J.hinted;
 export async function draw(){const w=J;if(!w)return;const {P,B}=w,v=mv(),n=w.j.moves.length,c=CUTS[w.id];
+ if(w.fin)return meet();
  if(w.fix)return mishap();
  if(w.ph==='do'){if(w.at0!==w.m){w.at0=w.m;w.hunt=hunts(w)}if(w.hunt.length)return find(w.hunt[0])}
  const head=`${where()}<p class="sm step"><b>Move ${w.m+1} of ${n}</b> · ${esc(v.from)}</p><h2>${esc(v.t)}</h2>`,last=w.m===n-1;
- const next=`<button class="go wide" data-w="next">${last?w.last:'Next move'}</button>`;
+ const next=`<button class="go wide" data-w="next">${last?lastly(w):'Next move'}</button>`;
  let b='';
  if(w.ph==='do')b=(w.help==='none'?`<p>${esc({cut:'Make the cut.',saw:'Saw through it.',pull:'Pull it away.',tap:'Tap the spot.'}[v.do])}</p>`:`<p class="how">${esc(v.say)}</p>${v.hand?`<p class="sm"><b>Other hand:</b> ${esc(v.hand)}</p>`:''}${w.help==='full'||v.do!=='cut'?`<p class="sm">${DO[v.do]}</p>`:'<p class="sm">Cut from the green dot to the yellow one.</p>'}`)
   +(v.do==='pull'?'<button class="wide" data-w="play">Show me</button>':'')+(w.help==='some'&&!w.hinted&&v.do!=='pull'?'<button class="wide" data-w="hint">Hint (half points)</button>':'')+(w.miss?`<p role="status"><b>${esc(w.miss)}</b></p>`:'');
@@ -89,7 +90,7 @@ function demo(s,v){if(v.do==='tap')return;const p=resample(smooth(v.pts),60),w=J
   if(v.do==='pull'){const g=$('fing');g?.setAttribute('cx',x);g?.setAttribute('cy',y);g?.setAttribute('visibility','visible');if(w.im){w.u=k<1?k:u<.93?1:0;drawLift(w.cv,w.im,w.u)}}else if(v.do==='saw'){const z=.5-.5*Math.cos(t/170),q=p[Math.round(z*60)];hold([q[0]*400,q[1]*300])}else hold([x,y],0,Math.atan2(b[1]-a[1],b[0]-a[0]));requestAnimationFrame(f)};requestAnimationFrame(f)}
 function finish(score){const w=J,v=mv();w.now=score;w.ph='ok';w.miss=null;if(v.do!=='pull')w.pts.push(w.hinted?score/2:w.slip?Math.min(score,60):score);if(v.do==='cut'||v.do==='saw')w.cut.push({img:v.img,pts:v.pts});w.pen=null;w.held=false;draw()}
 function animate(to,after,ms=700){const w=J,from=w.u||0,t0=performance.now();if(!w.im){w.u=to;return after?.()}w.held=true;const f=t=>{if(J!==w||!w.cv?.isConnected)return;const k=calm()?1:Math.min(1,(t-t0)/ms);w.u=from+(to-from)*k;drawLift(w.cv,w.im,w.u);if(k<1)requestAnimationFrame(f);else after?.()};requestAnimationFrame(f)}
-export function stroke(kind,x,y){const w=J;if(!w||w.finding)return;if(w.fix)return rub(kind,x,y);if(w.ph!=='do')return;const v=mv();
+export function stroke(kind,x,y){const w=J;if(!w||w.finding)return;if(w.fin)return open(kind,x,y);if(w.fix)return rub(kind,x,y);if(w.ph!=='do')return;const v=mv();
  if(v.do==='tap'){if(kind==='down')w.at=[x,y];else if(kind==='up'&&w.at){const d=dist(w.at,v.pts[0]);w.at=null;if(d<.1)finish(w.miss?50:100);else{w.miss='Not there. Look where the ring is.';draw()}}return}
  if(v.do==='pull'){if(w.auto)return;const I=resample(v.pts,40);if(kind==='down'){w.held=true;w.u=w.grab=0;w.pt=[x,y];$('fing')?.setAttribute('visibility','hidden');lift(0)}else if(kind==='move'&&w.held){
    // How far along the arrow the finger has gone, from wherever it first took hold.
@@ -108,11 +109,27 @@ async function mishap(){const w=J,f=w.fix,h=f.h,v=mv(),t=f.t,ok=f.pick!=null&&f.
   :f.ph==='choose'?`<h2>What do you do now?</h2><p>${esc(f.j.why)}</p><div class="opts">${f.opts.map((o,i)=>`<button data-wf="${i}">${esc(o)}</button>`).join('')}</div>`
   :f.ph==='bad'?`<h2 class="oops">That makes it worse</h2><p>${esc(h.bad[t[2].indexOf(f.opts[f.pick])-1])}</p><p><b>The right fix:</b> ${esc(t[2][0])}.</p><button class="go wide" data-w="rub">Do it properly</button>`
   :f.ph==='rub'?`<h2>${ok?'Right. Now do it.':'Now do it properly.'}</h2><p>${esc(h.rub)} Rub your finger over all of the damage.</p><div class="prog"><i id="gone" style="width:0"></i></div>`
-  :`<h2>Fixed</h2><p>${esc(h.done)}</p><p><b>It cost you:</b> about ${grams(f.g)} of meat${ok?`. Left alone, it could have been ${grams(h.g[1])}.`:', because the first try made it worse.'}</p><p><b>Next time:</b> ${esc(t[3])}</p><button class="go wide" data-w="next">${last?w.last:'Next move'}</button>`);
+  :`<h2>Fixed</h2><p>${esc(h.done)}</p><p><b>It cost you:</b> about ${grams(f.g)} of meat${ok?`. Left alone, it could have been ${grams(h.g[1])}.`:', because the first try made it worse.'}</p><p><b>Next time:</b> ${esc(t[3])}</p><button class="go wide" data-w="next">${last?lastly(w):'Next move'}</button>`);
  if(f.ph==='choose')return;const p=await pic(w.P,v.img,'draw');if(J!==w||w.fix!==f)return;
  if(f.ph==='done'){f.c?.remove();return close(p)}
  if(!f.c){f.c=wound(p,h.kind,f.j);f.c.classList.add('grow');f.c.style.setProperty('--x',f.j.at[0]*100+'%');f.c.style.setProperty('--y',f.j.at[1]*100+'%')}else p.append(f.c);
  close(p,f.j.at);if(f.ph==='rub'){f.c.classList.remove('grow');f.tr=trimmer(f.c);const c=CUTS[w.id],k=S.kits[c.kit],t=k.includes(h.tool)?h.tool:choices({...CUTS.shoulder,best:h.tool},k).best||h.tool,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 400 300');s.id='ink';s.innerHTML=knife(t,75);p.append(s)}}
+const toOpen=q=>q.open&&!q.later;
+const lastly=w=>w.meet&&PIECES[w.id]?'See what you have got':w.last;
+// ---- the piece is off: meet it, cut it open, then move on
+export function labels(p,L){p.querySelectorAll('.lab').forEach(e=>e.remove());p.insertAdjacentHTML('beforeend',L.map(([x,y,t,s])=>`<span class="lab ${s}" style="left:${x*100}%;top:${y*100}%"><i></i><b>${esc(t)}</b></span>`).join(''))}
+const lessonOf=id=>LESSONS.flatMap(g=>g.items).find(x=>x.id===(PIECES[id].lesson||id));
+async function meet(){const w=J,q=PIECES[w.id],x=lessonOf(w.id),c=x.cut&&MEAT[x.cut],name=x.name||c.name,{P,B}=w,cutting=w.fin==='open'&&!w.cutat;
+ const where=`<span class="whole"><span class="pic"><img src="${I}${q.on[0]}.webp" alt="Where it came from on the ${A.the}"></span></span>`;
+ B.innerHTML=w.top()+(w.fin==='meet'?`${where}<p class="sm step"><b>What you cut off</b></p><h2>${esc(name)}</h2><p class="how"><b>How to know it:</b> ${esc(q.tell)}</p>${x.aka?`<p><b>Also called:</b> ${esc(x.aka)}</p>`:''}<p><b>On your own body:</b> ${esc(x.you)}</p><button class="go wide" data-w="next">${toOpen(q)?'Now cut it open':w.last}</button>`
+  :cutting?`<p class="sm step"><b>${esc(name)}</b></p><h2>${q.bone?'Saw off a round':'Slice across the grain'}</h2><p class="how">${q.bone?'A knife will not go through this bone. If you have no saw, leave it whole or cut the meat off the bone.':`<b>Grain:</b> ${esc(c.grain)}`}</p><p><b>Trim it first:</b> ${esc(c.trim)}</p><p class="sm">Follow the dotted line with your finger.</p>${w.miss?`<p role="status"><b>${esc(w.miss)}</b></p>`:''}`
+  :`<p class="sm step"><b>Cut open</b></p><h2>${esc(name)}</h2><p class="how"><b>Good for:</b> ${esc(x.use)}</p><p><b>Bone:</b> ${esc(c.bone)}</p><p><b>Ageing:</b> ${esc(c.age)}</p><button class="go wide" data-w="next">${esc(w.last)}</button>`);
+ const p=await pic(P,w.fin==='open'&&!cutting?q.open:q.img,'draw');if(J!==w)return;close(p);p.querySelectorAll('#ink,.harm,.lift,.lab').forEach(e=>e.remove());p.querySelector('img').style.visibility='';
+ if(w.fin==='meet'){labels(p,q.labels);const e=B.querySelector('.whole .pic');if(e)maskOf(e,...q.on,'#ffd45e',.5)}
+ else if(cutting){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 400 300');s.id='ink';const d=path(sv(smooth(q.line)));s.innerHTML=`<path d="${d}" fill="none" stroke="#1a0506" stroke-opacity=".55" stroke-width="5"/><path d="${d}" fill="none" stroke="#ffd45e" stroke-width="2.8" stroke-dasharray="7 5"/><path id="mine" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="${q.line[0][0]*400}" cy="${q.line[0][1]*300}" r="6" fill="#5dd39a" stroke="#35090e" stroke-width="2"/>${knife(q.bone?'bonesaw':w.tool,150)}`;p.append(s)}}
+function open(kind,x,y){const w=J;if(w.fin!=='open'||w.cutat)return;const q=PIECES[w.id],k=$('kn'),at=()=>{k?.setAttribute('transform',`translate(${x*400} ${y*300}) rotate(${q.bone?60:36})${q.bone?' translate(-39 -33)':''}`);k?.setAttribute('visibility','visible')};
+ if(kind==='down'){w.pen=[[x,y]];at()}else if(!w.pen)return;else if(kind==='move'){w.pen.push([x,y]);$('mine')?.setAttribute('d',path(sv(w.pen)));at()}
+ else{const p=w.pen;w.pen=null;if(kind==='cancel'||length(p)<.05)return;if(rate(p,smooth(q.line))>=45){w.cutat=true;w.miss=null}else w.miss='Keep to the line. It goes straight across the grain.';draw()}}
 function rub(kind,x,y){const f=J.fix;if(f.ph!=='rub'||!f.tr)return;if(kind==='down'||kind==='move'){if(kind==='down')f.on=true;if(!f.on)return;f.tr.move(x,y,kind==='down');const k=$('kn');if(k){k.setAttribute('transform',`translate(${(x*400).toFixed(1)} ${(y*300).toFixed(1)}) rotate(36)`);k.setAttribute('visibility','visible')}if(kind==='move'&&(f.n=(f.n||0)+1)%4)return}else f.on=false;
  const g=f.tr.gone(),e=$('gone');if(e)e.style.width=Math.min(100,g/.9*100)+'%';if(g>=.9){f.tr.clear();f.ph='done';J.log.push({n:J.j.name,why:f.j.why,g:f.g});draw()}}
 export function click(d){const w=J;if(!w)return false;
@@ -121,5 +138,5 @@ export function click(d){const w=J;if(!w)return false;
  if(a==='hint'){w.hinted=true;draw()}else if(a==='retry'){w.ph='do';w.mine=null;draw()}else if(a==='choose'||a==='rub'){w.fix.ph=a;draw()}
  else if(a==='play'){if(w.auto)return true;w.auto=true;w.held=true;w.u=0;animate(1,()=>{w.auto=false;finish(100)},1500)}
  else if(a==='again'){if(w.auto)return true;if(w.im){w.auto=true;w.u=0;animate(1,()=>{w.auto=false},1800)}}
- else if(a==='next'){if(w.auto)return true;w.fix=null;w.mine=null;w.hinted=w.slip=false;w.miss=null;w.ph='do';w.m++;if(w.m>=w.j.moves.length){const n=w.pts.length||1;w.done({score:Math.round(w.pts.reduce((a,b)=>a+b,0)/n),log:w.log,fixed:w.fixed,meter:w.meter});return true}w.P.hidden=false;scrollTo(0,0);draw()}
+ else if(a==='next'){if(w.auto)return true;w.fix=null;w.mine=null;w.hinted=w.slip=false;w.miss=null;w.ph='do';w.m++;if(w.fin||w.m>=w.j.moves.length){const q=w.meet&&PIECES[w.id];if(q&&w.fin!=='open'&&!(w.fin&&!toOpen(q))){w.fin=w.fin?'open':'meet';w.m=w.j.moves.length-1;w.cutat=null;w.P.hidden=false;scrollTo(0,0);return draw(),true}const n=w.pts.length||1;w.done({score:Math.round(w.pts.reduce((a,b)=>a+b,0)/n),log:w.log,fixed:w.fixed,meter:w.meter});return true}w.P.hidden=false;scrollTo(0,0);draw()}
  return true}

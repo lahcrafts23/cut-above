@@ -60,3 +60,5 @@ button.gp{width:76px;height:76px;min-height:0;padding:0;border:0;flex:none;borde
 @media(min-width:900px) and (min-height:541px){.split{display:grid;grid-template-columns:1.25fr 1fr;align-items:start;max-width:1240px;margin:auto}.split>.stage{position:sticky;top:0;border-radius:0 0 14px 14px}.split>.pad{margin:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .btn .tag{flex:none}
+.lab{position:absolute;width:0;height:0;z-index:2;pointer-events:none}.lab i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid #35090e}.lab b{position:absolute;white-space:nowrap;font-size:13px;line-height:1.2;padding:3px 7px;border-radius:6px;background:#1d0b0ce0;color:#fff}.lab.r b{left:9px;top:-11px}.lab.l b{right:9px;top:-11px}.lab.u b{bottom:9px;left:0;transform:translateX(-50%)}.lab.d b{top:9px;left:0;transform:translateX(-50%)}
+.whole{float:right;width:42%;margin:0 0 8px 10px;border-radius:8px;overflow:hidden;background:#2b1315}.whole .pic{display:block;position:relative;aspect-ratio:4/3;width:100%}.whole img,.whole canvas{position:absolute;inset:0;width:100%;height:100%}
