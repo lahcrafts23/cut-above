@@ -1,7 +1,7 @@
 // Does one butchering job for real: every move, from the side you would work from.
 // Cuts leave an open cut behind, pulls lift the meat with your finger, and a bad cut has to be put right.
 import {S} from './store.js';import {JOBS} from '../data/moves.js';import {CUTS} from '../data/cuts.js';import {HARM} from '../data/harm.js';import {TROUBLE} from '../data/levels.js';
-import {ITEMS,choices} from '../data/gear.js';import {judge,wound,close,trimmer} from './harm.js';import {esc,mix,pic,$} from './ui.js';
+import {ITEMS,choices} from '../data/gear.js';import {judge,wound,close,trimmer} from './harm.js';import {esc,mix,pic,$} from './ui.js';import {VIEWS} from '../data/views.js';
 export const grams=g=>g>=1000?`${(g/1000).toFixed(1)} kg`:`${Math.round(g/10)*10} g`;
 const SAWS={bonesaw:[.3,.255],foldsaw:[.12,.13]};
 // Two tools have no cut-out of their own, so they borrow the closest one.
@@ -15,19 +15,44 @@ export const FRAMES=12;const strips={};
 export const strip=n=>strips[n]??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete strips[n];no(Error(n))};i.src=`img/lift/${n}.webp`});
 // Draws the lift at u (0 = still on, 1 = right off), blending between frames.
 export function drawLift(c,im,u){const x=c.getContext('2d'),w=im.width,h=im.height/FRAMES,f=Math.max(0,Math.min(1,u))*(FRAMES-1),i=Math.min(FRAMES-2,Math.floor(f)),k=f-i;if(c.width!==w){c.width=w;c.height=h}x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);x.globalAlpha=1-k;x.drawImage(im,0,i*h,w,h,0,0,w,h);if(k>.01){x.globalAlpha=k;x.globalCompositeOperation='lighter';x.drawImage(im,0,(i+1)*h,w,h,0,0,w,h)}x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+// The piece each job is about, and how to spot it on the whole animal.
+const SPOT={bung:[[],'Under the tail, at the very back.'],belly:[[],'The belly, between the front and back legs.'],gutout:[[],'Inside the open belly.'],breast:[[],'The breastbone runs between the front legs.'],hide:[[],'Start at the back legs and work forward.'],shoulder:[[2,3],'The top of the front leg.'],loin:[[5],'The long strip along the back, right beside the spine.'],tender:[[12],'Inside, under the spine, near the back legs.'],neck:[[1],'Between the head and the shoulder.'],neckbone:[[28],'The bones up the middle of the neck.'],neckjoint:[[28],'The bones up the middle of the neck.'],flank:[[7],'The soft side, between the last rib and the back leg.'],ribs:[[4],'The meat over the rib cage.'],haunch:[[6,8,9,10,11],'The whole back leg.'],topside:[[10],'The inside of the back leg.'],rump:[[6],'The top of the back leg, by the tail.'],knuckle:[[9],'The front of the thigh, above the knee.'],silverside:[[8],'The back of the thigh.'],shank:[[11],'The lower back leg, like your calf.'],fshank:[[3],'The lower front leg, like your forearm.'],boneout:[[2],'The top of the front leg.'],silver:[[5],'The long strip along the back, right beside the spine.'],steak:[[5],'The long strip along the back, right beside the spine.']};
+const HAUNCH=[41,76,-12],FORE=[-36,74,-14],LOIN=[0,97,-7],HOME={topside:[42,78,-4],rump:[44,94,-10],knuckle:[31,70,-12],silverside:[50,74,-12],shank:[45,45,-10],fshank:[-37,46,-12],boneout:FORE,silver:LOIN,steak:LOIN};
+const viewOf=v=>VIEWS[v?.img]||VIEWS[v?.lift],apart=(a,b)=>Math.acos(Math.min(1,a.d.reduce((s,x,i)=>s+x*b.d[i],0)))*180/Math.PI;
+let Find=null;
+// Which of the two searches this move needs: 'deer' = find the piece on the whole animal, 'turn' = turn and zoom to the right view.
+function hunts(w){const v=viewOf(mv()),p=w.m&&viewOf(w.j.moves[w.m-1]);if(!w.m)return HOME[w.id]?v?['deer','turn']:['deer']:v?['turn']:[];return v&&p&&apart(v,p)>30?['turn']:[]}
+// A small map of the whole deer, with where you are working marked on it.
+function where(){const w=J,v=mv(),V=viewOf(v);let x,y,W;if(HOME[w.id]){[x,y]=HOME[w.id];W=V?Math.min(V.w,60):40}else if(V){const [a,b,k]=v.zoom||[.5,.5,1],g=t=>k>1?Math.max(0,Math.min(1,(t*k-.5)/(k-1)))*(1-1/k)+.5/k:.5,f=V.d,u=V.u,r=[f[1]*u[2]-f[2]*u[1],f[2]*u[0]-f[0]*u[2],f[0]*u[1]-f[1]*u[0]],s=v.pts[0],q=[(k>1?g(a):s[0])-.5,-((k>1?g(b):s[1])-.5)*.75];[x,y]=[0,1].map(i=>V.c[i]+(r[i]*q[0]+u[i]*q[1])*V.w);if(Math.abs(f[1])>.9)y=f[1]>0?(w.id==='tender'?88:52):98}else return'';
+ const X=(.5-(x+14)/221-.14)/.74*100,Y=(.5-(y-81.5)/165.75)/.8*100;return `<span class="here"><img src="img/th/${V?.skin?'deer_s':'deer_m'}.webp" alt="Where you are on the deer"><i style="left:${Math.max(4,Math.min(96,X)).toFixed(1)}%;top:${Math.max(4,Math.min(96,Y)).toFixed(1)}%"></i></span>`}
+async function find(kind){const w=J,v=mv(),{P,B}=w,sp=SPOT[w.id],deer=kind==='deer',full=w.help==='full',V=viewOf(v),bench=!deer&&!V.skin&&!V.ids.includes(13);w.finding=kind;P.hidden=false;
+ const name=deer||!w.m?w.j.name:v.t;
+ B.innerHTML=w.top()+`<p class="sm step"><b>${w.m?`Move ${w.m+1} of ${w.j.moves.length}`:'Find it first'}</b></p><h2>${esc(name)}</h2>`+(deer?`<p class="how">${w.help==='none'?'Find this piece on the deer and tap it, or zoom in on it.':`<b>Where it is:</b> ${esc(sp[1])} Tap it, or zoom in on it.`}</p>`
+  :`<p class="how">${!w.m&&!bench&&w.help!=='none'?`<b>Where it is:</b> ${esc(sp[1])} `:''}Turn the ${bench?'piece':'deer'} so you are looking: <b>${esc(v.from.split('. ')[0])}</b>. Then zoom in.</p>${w.help==='none'?'':'<ul class="aim"><li id="f1">Right side</li><li id="f2">Close enough</li></ul>'}`)
+  +`<p role="status" id="fsay" class="sm">Swipe to turn. Pinch or use + to zoom.</p><button class="wide" data-w="turnit">Do it for me</button>`;
+ pic(P,still(),'draw');let o=P.querySelector('.find');if(!o){o=document.createElement('div');P.append(o)}o.className='find';o.innerHTML='<svg class="fa" viewBox="-50 -50 100 100" hidden><path d="M-34 0H26M8-20L30 0L8 20" fill="none" stroke="#1a0506" stroke-opacity=".6" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34 0H26M8-20L30 0L8 20" fill="none" stroke="#5dd39a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="fr" hidden></i><span class="fz"><button data-w="in" aria-label="Zoom in">+</button><button data-w="out" aria-label="Zoom out">−</button></span>';
+ const live=()=>J===w&&w.finding===kind&&mv()===v&&o.isConnected,a=o.querySelector('.fa'),r=o.querySelector('.fr'),say=t=>{const e=$('fsay');if(e&&e.textContent!==t)e.textContent=t};
+ try{Find??=await import('./find.js');if(!live())return;await Find.start({view:v.img&&VIEWS[v.img]?v.img:v.lift,world:deer?HOME[w.id]:null,bench,zoom:v.zoom,spot:v.pts[0],parts:sp[0],box:o,
+  ask(s){if(!live())return;$('f1')?.classList.toggle('on',s.turned);$('f2')?.classList.toggle('on',s.near);const show=full&&!s.turned;a.toggleAttribute('hidden',!show);if(show)a.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(s.drag[1],s.drag[0])*180/Math.PI}deg)`;const ring=full&&s.turned;r.toggleAttribute('hidden',!ring);if(ring){r.style.left=s.at[0]*100+'%';r.style.top=s.at[1]*100+'%'}},
+  tapped(t){say(!t.turned?'Right idea, but turn it to the right side first.':t.air?'You missed it. Tap the meat itself.':t.name?`That is the ${t.name}. Keep looking.`:'Not there. Keep looking.')},
+  done(){if(!live())return;w.hunt.shift();w.finding=null;if(w.hunt.length)return find(w.hunt[0]);draw()}});if(live())Find.glow(full||w.help==='some'&&deer?sp[0]:null)}
+ catch(e){console.error(e);if(!live())return;Find?.stop();w.hunt=[];w.finding=null;o.remove();draw()}}
 const lift=u=>{if(J.im)drawLift(J.cv,J.im,u)};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const DO={cut:'Follow the dotted line with your finger.',saw:'Rub back and forth along the line until you are through.',pull:'Put your finger on the meat and drag along the arrow.',tap:'Tap the spot.'};
 let J=null;
 // o: {id, tool, kit, help, P (picture box), B (text box), top(), last (button text), done(result), hint()}
 export function begin(o){const j=JOBS[o.id];J={...o,j,m:0,pts:[],log:[],ph:'do',cut:[],meter:TROUBLE[o.id][0],fixed:0};return J}
-export const over=()=>{J=null};export const busy=()=>!!J;
+export const over=()=>{J=null;leave()};
+// Frees the 3D animal when you are not cutting.
+export const leave=()=>{Find?.stop();document.querySelector('.find')?.remove();if(J)J.finding=false};export const busy=()=>!!J;
 // The still under a pull is only seen if its frames do not load.
 const still=()=>mv().img||J.j.moves.slice(0,J.m).reverse().find(x=>x.img)?.img||J.j.end;
 const mv=()=>J.j.moves[J.m],shown=()=>J.help==='full'||J.hinted;
 export async function draw(){const w=J;if(!w)return;const {P,B}=w,v=mv(),n=w.j.moves.length,c=CUTS[w.id];
  if(w.fix)return mishap();
- const head=`<p class="sm step"><b>Move ${w.m+1} of ${n}</b> · ${esc(v.from)}</p><h2>${esc(v.t)}</h2>`,last=w.m===n-1;
+ if(w.ph==='do'){if(w.at0!==w.m){w.at0=w.m;w.hunt=hunts(w)}if(w.hunt.length)return find(w.hunt[0])}
+ const head=`${where()}<p class="sm step"><b>Move ${w.m+1} of ${n}</b> · ${esc(v.from)}</p><h2>${esc(v.t)}</h2>`,last=w.m===n-1;
  const next=`<button class="go wide" data-w="next">${last?w.last:'Next move'}</button>`;
  let b='';
  if(w.ph==='do')b=(w.help==='none'?`<p>${esc({cut:'Make the cut.',saw:'Saw through it.',pull:'Pull it away.',tap:'Tap the spot.'}[v.do])}</p>`:`<p class="how">${esc(v.say)}</p>${v.hand?`<p class="sm"><b>Other hand:</b> ${esc(v.hand)}</p>`:''}${w.help==='full'||v.do!=='cut'?`<p class="sm">${DO[v.do]}</p>`:'<p class="sm">Cut from the green dot to the yellow one.</p>'}`)
@@ -37,6 +62,7 @@ export async function draw(){const w=J;if(!w)return;const {P,B}=w,v=mv(),n=w.j.m
  else b=`<p class="how oops"><b>${esc(v.bad)}</b></p><p>Your line is white. Yellow is where it should go.</p><button class="go wide" data-w="retry">Try that cut again</button>`;
  B.innerHTML=w.top()+head+b;
  const p=await pic(P,still(),'draw');if(J!==w||mv()!==v)return;
+ {const f=P.querySelector('.find');if(f){f.classList.add('off');setTimeout(()=>{if(f.classList.contains('off'))f.remove()},380)}}
  if(v.zoom){const [x,y,k]=v.zoom;close(p,[x,y],k)}else close(p);
  p.querySelectorAll('#ink,.harm,.lift').forEach(e=>e.remove());
  if(v.lift){const c=document.createElement('canvas');c.className='lift';p.append(c);w.cv=c;w.im=null;p.querySelector('img').style.visibility='hidden';const im=await strip(v.lift).catch(()=>null);if(J!==w||mv()!==v)return;if(!im){p.querySelector('img').style.visibility='';w.u=0;if(w.ph==='do')B.insertAdjacentHTML('beforeend','<p role="status">The moving picture did not load. You can carry on without it.</p>')}else{w.im=im;w.u=w.ph==='ok'?1:0;drawLift(c,im,w.u)}}
@@ -62,7 +88,7 @@ function demo(s,v){if(v.do==='tap')return;const p=resample(smooth(v.pts),60),w=J
   if(v.do==='pull'){const g=$('fing');g?.setAttribute('cx',x);g?.setAttribute('cy',y);g?.setAttribute('visibility','visible');if(w.im){w.u=k<1?k:u<.93?1:0;drawLift(w.cv,w.im,w.u)}}else if(v.do==='saw'){const z=.5-.5*Math.cos(t/170),q=p[Math.round(z*60)];hold([q[0]*400,q[1]*300])}else hold([x,y],0,Math.atan2(b[1]-a[1],b[0]-a[0]));requestAnimationFrame(f)};requestAnimationFrame(f)}
 function finish(score){const w=J,v=mv();w.now=score;w.ph='ok';w.miss=null;if(v.do!=='pull')w.pts.push(w.hinted?score/2:w.slip?Math.min(score,60):score);if(v.do==='cut'||v.do==='saw')w.cut.push({img:v.img,pts:v.pts});w.pen=null;w.held=false;draw()}
 function animate(to,after,ms=700){const w=J,from=w.u||0,t0=performance.now();if(!w.im){w.u=to;return after?.()}w.held=true;const f=t=>{if(J!==w||!w.cv?.isConnected)return;const k=calm()?1:Math.min(1,(t-t0)/ms);w.u=from+(to-from)*k;drawLift(w.cv,w.im,w.u);if(k<1)requestAnimationFrame(f);else after?.()};requestAnimationFrame(f)}
-export function stroke(kind,x,y){const w=J;if(!w)return;if(w.fix)return rub(kind,x,y);if(w.ph!=='do')return;const v=mv();
+export function stroke(kind,x,y){const w=J;if(!w||w.finding)return;if(w.fix)return rub(kind,x,y);if(w.ph!=='do')return;const v=mv();
  if(v.do==='tap'){if(kind==='down')w.at=[x,y];else if(kind==='up'&&w.at){const d=dist(w.at,v.pts[0]);w.at=null;if(d<.1)finish(w.miss?50:100);else{w.miss='Not there. Look where the ring is.';draw()}}return}
  if(v.do==='pull'){if(w.auto)return;const I=resample(v.pts,40);if(kind==='down'){w.held=true;w.u=w.grab=0;w.pt=[x,y];$('fing')?.setAttribute('visibility','hidden');lift(0)}else if(kind==='move'&&w.held){
    // How far along the arrow the finger has gone, from wherever it first took hold.
@@ -90,7 +116,7 @@ function rub(kind,x,y){const f=J.fix;if(f.ph!=='rub'||!f.tr)return;if(kind==='do
  const g=f.tr.gone(),e=$('gone');if(e)e.style.width=Math.min(100,g/.9*100)+'%';if(g>=.9){f.tr.clear();f.ph='done';J.log.push({n:J.j.name,why:f.j.why,g:f.g});draw()}}
 export function click(d){const w=J;if(!w)return false;
  if('wf'in d){const f=w.fix;f.pick=+d.wf;const ok=f.opts[f.pick]===f.t[2][0];w.fixed+=ok?1:-1;if(ok)w.pts[w.pts.length-1]=Math.min(75,w.pts.at(-1)+25);else f.g=f.h.g[1]*.7;f.ph=ok?'rub':'bad';draw();return true}
- if(!('w'in d))return false;const a=d.w;
+ if(!('w'in d))return false;const a=d.w;if(w.finding){if(a==='turnit')Find?.help();else if(a==='in'||a==='out')Find?.zoom(a==='in'?1.6:1/1.6);return true}
  if(a==='hint'){w.hinted=true;draw()}else if(a==='retry'){w.ph='do';w.mine=null;draw()}else if(a==='choose'||a==='rub'){w.fix.ph=a;draw()}
  else if(a==='play'){if(w.auto)return true;w.auto=true;w.held=true;w.u=0;animate(1,()=>{w.auto=false;finish(100)},1500)}
  else if(a==='again'){if(w.auto)return true;if(w.im){w.auto=true;w.u=0;animate(1,()=>{w.auto=false},1800)}}

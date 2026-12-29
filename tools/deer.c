@@ -241,6 +241,7 @@ int main(int c,char**a){const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3
  {"a_low",L(0,0,0,0,0,v(0,0,0),v(0,0,0),0,0),DLOW,up,v(-30,70,-6),84},
  {"a_low2",L(0,0,0,FQ,FORE,v(-3,5,-7),v(-30,92,-9),.05f,.42f),DLOW,up,v(-30,70,-6),84},
  {"a_top",L(0,0,0,FQ,FORE,v(-3,3,-6),v(-30,92,-9),.05f,.36f),DTOP,up,v(-26,84,-6),92},
+ {"w_meat",(Scene){1,1,1,0,0,0,-64},side,up,v(-14,81.5f,0),221},{"w_nosh",(Scene){1,1,1,0,0,FQ,-64},side,up,v(-14,81.5f,0),221},{"w_noloin",(Scene){1,1,1,0,0,FQ|B(BACKSTRAP),-64},side,up,v(-14,81.5f,0),221},
  {"c_shoulder",L(0,0,0,FQ,FORE,v(-13,-9,-14),v(-34,94,-9),.30f,0),side,up,v(-5,74,0),132},
  {"b_top",L(FQ,0,0,0,0,v(0,0,0),v(0,0,0),0,0),v(0,-1,0),v(0,0,-1),v(2,74,0),104},
  {"b_top2",L(FQ,0,0,B(BACKSTRAP),NOBONE,v(0,1.5f,-7),v(4,99,-4),.03f,0),v(0,-1,0),v(0,0,-1),v(2,74,0),104},
@@ -316,6 +317,15 @@ int main(int c,char**a){const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3
  {"p_elbow",LQ(~FQ,FORE,1,B(FSHANK),FORE|LOWER),side,up,v(-36,68,0),92,v(-34,58,-10),ND,{P(0,0,0,0,0,0),P(0,0,0,-.60f,0,0),P(0,0,0,.12f,0,0)}},
  {"p_fshank",LQ(~FQ,FORE,1,B(FSHANK),FORE|LOWER),side,up,v(-36,64,0),100,v(-34,58,-10),ND,{P(0,0,0,0,0,0),P(-1,-5,-3,-.10f,0,0),P(-3,-15,-5,-.14f,0,0)}},
  {"p_bone",LQ(~B(SHOULDER),FORE|UPPER,1,B(SHOULDER),NOBONE),side,up,v(-28,76,0),92,v(-24,92,-12),ND,{P(0,0,0,0,0,0),P(5,0,-6,.24f,0,0),P(22,-1,-10,.10f,0,0)}}};
+ // Camera and what is still on the deer, for every picture. The app turns the 3D model to match.
+ #define PV(N,E,D,U,C,Wd) printf("{\"n\":\"%s\",\"d\":[%.3f,%.3f,%.3f],\"u\":[%.3f,%.3f,%.3f],\"c\":[%g,%g,%g],\"w\":%g,\"skin\":%d,\"meat\":%d,\"org\":%d,\"open\":%d,\"off\":%u,\"sx\":%g,\"limb\":%d,\"near\":%d}\n",N,norm(D).x,norm(D).y,norm(D).z,(U).x,(U).y,(U).z,(C).x,(C).y,(C).z,Wd,(E).skin,(E).muscle,(E).organs,(E).open,(E).off,(E).skinx,(E).limb,(E).near);
+ if(only&&!strcmp(only,"views")){Shot*op=0;for(int i=0;i<(int)(sizeof sh/sizeof*sh);i++){Shot t=sh[i];if(!strcmp(t.name,"opened"))op=&sh[i];PV(t.name,t.s,t.dir,t.up,t.c,t.w)}for(int i=0;i<(int)(sizeof sq/sizeof*sq);i++){Seq z=sq[i];if(!z.w){z.dir=op->dir;z.up=op->up;z.c=op->c;z.w=op->w;}z.s.skinx=z.k[0].sx;PV(z.name,z.s,z.dir,z.up,z.c,z.w)}return 0;}
+ // Every cut and every group of bones as its own closed 3D piece.
+ if(only&&!strcmp(only,"parts")){MESH=1;char nm[20];for(int i=NECK;i<=TENDER;i++){sprintf(nm,"q%02d",i);mesh(o,nm,(Scene){0,1,0,0,0,~B(i),999},1.05f);}
+  mesh(o,"q28",(Scene){0,1,1,0,0,~0u,999,0,NECKB},1.05f);mesh(o,"q29",(Scene){0,1,1,0,0,~0u,999,0,HIND},1.05f);mesh(o,"q30",(Scene){0,1,1,0,0,~0u,999,0,FORE},1.05f);mesh(o,"q13",(Scene){0,1,1,0,0,~0u,999,0,NOFORE|NOHIND|KEEP},1.05f);
+   // the same legs on one side only, whole
+  int leg[]={2,3,6,8,9,10,11};for(int k=0;k<7;k++){sprintf(nm,"n%02d",leg[k]);mesh(o,nm,(Scene){0,1,0,0,0,~B(leg[k]),999,0,0,1},1.05f);}mesh(o,"n29",(Scene){0,1,1,0,0,~0u,999,0,HIND,1},1.05f);mesh(o,"n30",(Scene){0,1,1,0,0,~0u,999,0,FORE,1},1.05f);
+  mesh(o,"q31",(Scene){1,0,0,0,0,0,-64},1.3f);mesh(o,"open",(Scene){1,0,0,0,1,0,999},1.3f);return 0;}
  int nf=c>4?atoi(a[4]):0;if(nf){for(int i=0;i<(int)(sizeof sq/sizeof*sq);i++){Seq z=sq[i];if(only){char pat[80],hay[4000];sprintf(pat,",%s,",z.name);snprintf(hay,4000,",%s,",only);if(strcmp(only,"all")&&!strstr(hay,pat))continue;}
   if(!z.w)for(int j=0;j<(int)(sizeof sh/sizeof*sh);j++)if(!strcmp(sh[j].name,"opened")){z.dir=sh[j].dir;z.up=sh[j].up;z.c=sh[j].c;z.w=sh[j].w;}
   for(int f=0;f<nf;f++){float u=2.f*f/(nf-1);int h=u>=1;K A=z.k[h],Z=z.k[h+1];u-=h;
