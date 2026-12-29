@@ -86,7 +86,7 @@ export const STAGES=[
  {t:'Take out the tenderloins',cut:'tenderloin',img:'gutted',need:['bone']},
  {t:'Take off both shoulders',cut:'shoulder',img:'meat',after:'noshoulder',line:'shoulder',need:['bone','cutglove']},
  {t:'Lift off both backstraps',cut:'backstrap',img:'noshoulder',after:'noloin',line:'loin',need:['bone']},
- {t:'Take off the neck',cut:'neck',img:'noloin',after:'noneck',line:'neck',need:['bone','saw']},
+ {t:'Take off the neck',cut:'neck',img:'noloin',after:'noneck',line:'neck',how:'neck neckbone',need:['bone','saw']},
  {t:'Take the flanks and rib meat',cut:'ribs',img:'noneck',after:'hind',line:'flank',need:['bone','saw']},
  {t:'Split off the haunches',img:'hind',need:['bone','cutglove'],do:['Work from the inside, following the pelvis with the tip of the knife.','Find the ball joint of the hip. Turn the leg to open it, then cut the short ligament inside.','Carry on round the bone until the leg comes away. Hold its weight before the last cut.'],why:'The hip is a ball in a socket. If you are sawing or forcing it, you have missed the joint.'}]},
 {id:'seam',name:'Seaming the haunch',lvl:7,kit:'home',steps:[
@@ -95,7 +95,7 @@ export const STAGES=[
  {t:'Take off the knuckle',cut:'knuckle',img:'haunch',line:'knuckle',need:['bone']},
  {t:'Take off the silverside',cut:'silverside',img:'haunch',need:['bone']},
  {t:'Take off the shanks',cut:'hindshank',img:'haunch',line:'shank',need:['bone','saw']},
- {t:'Clean the silverskin',img:'haunch',need:['trim'],do:['Slide the tip under the silver sheet and lift a tab.','Hold the tab tight, tilt the edge slightly up into the silver, and slide the knife along in one long stroke.'],why:'Tilting up wastes silver, not meat.'}]},
+ {t:'Clean the silverskin',how:'silver',img:'haunch',need:['trim'],do:['Slide the tip under the silver sheet and lift a tab.','Hold the tab tight, tilt the edge slightly up into the silver, and slide the knife along in one long stroke.'],why:'Tilting up wastes silver, not meat.'}]},
 {id:'uses',name:'Cut it for your plan',lvl:7,kit:'home',plan:true,steps:[]},
 {id:'pack',name:'Packing and storage',lvl:8,kit:'home',steps:[
  {t:'Pack by meal',img:null,need:['pack'],do:['Dry the meat well. Pack only as much as you use at once.','Push out all the air, because air is what causes freezer burn.','Write the cut, the use, the weight and the date on every pack.'],why:'Refreezing thawed raw meat costs quality and adds risk.'},

@@ -19,3 +19,5 @@ To release: edit `version` and `notes` in `version.json`, run `python3 tools/bui
 Raise `shell` in `version.json`, `SHELL` in `Main.java` and the APK version code together, and only when code in `android/` changes. That needs a new APK signed with the same key.
 
 Gear pictures are in `img/gear`. `data/photos.js` lists the real photos and their photographers (CC BY 2.0); the rest are computer-made.
+
+`data/cuts.js` holds the tool choice and step-by-step detail for every cut in the game. `img/tools` holds the knife cut-outs.

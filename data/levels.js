@@ -48,7 +48,7 @@ export const LEVELS=[
  ['What you should see','A large, pale stomach. A dark, smooth liver with sharp edges. Pink, spongy lungs unless the shot hit them.','opened'],
  ['TB signs in deer','Look at the glands behind the throat and where the windpipe meets the lungs. Swelling, or cream, green or gritty white pus, means stop.','organs'],
  ['If you nick the gut','Do not rinse. Block the hole, finish pulling the gut out, then cut away all soiled meat with a clean knife.','gutted']],rounds:[
- line('belly'),order('Gut the deer',['Check the animal and put gloves on','Free the bung and tie it off','Open the belly with the edge facing up','Cut the diaphragm and windpipe','Pull everything out in one piece','Wipe it dry and prop it open to cool']),
+ line('belly'),line('breast'),order('Gut the deer',['Check the animal and put gloves on','Free the bung and tie it off','Open the belly with the edge facing up','Cut the diaphragm and windpipe','Pull everything out in one piece','Wipe it dry and prop it open to cool']),
  q('Some stomach contents spill on the meat. What do you do?',['Cut away the soiled meat with a clean knife','Rinse it well with creek water','Wipe it and carry on'],'Water spreads germs across clean meat.'),
  q('The glands behind the throat are full of yellow pus. What do you do?',['Stop, leave it there, wash, and call OSPRI','Cut the glands out and keep the rest','Cook the meat for longer'],'That is a classic sign of bovine TB, and you can catch it.'),
  q('Can you eat the liver of a wild deer in New Zealand?',['MPI advises against it','Yes, if it is a good colour','Yes, if you cook it through'],'Some poisons build up in the liver and kidneys, and cooking does not remove them.'),
@@ -62,7 +62,7 @@ export const LEVELS=[
  ['Cold, and soon','Keep the carcass between 0 and 7°C. The haunch is the thickest part, so it is the last to cool and the first to spoil.','meat'],
  ['Then wait','Muscles stiffen after death. Boning out steak cuts too early makes them tough. Give it about a day in the cold.','meat'],
  ['No chiller?','Break it into quarters or bone it, and use a spare fridge, or a chilly bin with fresh ice twice a day. If you cannot keep it cold, do not try to age it.','hind']],rounds:[
- order('Skin a hanging deer',['Hang it by the hind legs','Cut round the hocks and down the inside of the legs','Pull the hide off the haunches and cut the tail bone','Fist the hide down the back and sides','Pull out the front legs','Cut the hide free at the neck']),
+ line('hide'),order('Skin a hanging deer',['Hang it by the hind legs','Cut round the hocks and down the inside of the legs','Pull the hide off the haunches and cut the tail bone','Fist the hide down the back and sides','Pull out the front legs','Cut the hide free at the neck']),
  q('What temperature range should a carcass be kept in?',['0 to 7°C','8 to 12°C','Below -5°C'],'Colder than 0°C freezes it, and frozen meat does not age.'),
  q('Which way do you turn the edge when skinning?',['Towards the hide','Towards the meat','It does not matter'],'A nick in the hide costs you less than a slice in the meat.'),
  q('You have only a chilly bin. What is the best plan?',['Quarter it, keep it above the meltwater, and renew the ice twice a day','Fill the bin with water and ice, and sink the meat in it','Leave the deer whole and lay ice on top'],'Soaked meat goes pale and spoils sooner. Smaller pieces cool faster.'),
@@ -75,7 +75,7 @@ export const LEVELS=[
  ['Shoulder','Lift the leg, slice underneath, and follow the ribs up and round the blade.','noshoulder'],
  ['Backstrap','One cut down the spine, one along the ribs. Keep the blade on bone both times.','noloin'],
  ['Hip joint','Work round the pelvis to the ball joint, open it, cut the ligament.','hind']],rounds:[
- line('shoulder'),line('loin'),line('neck'),line('flank'),
+ line('shoulder'),line('loin'),line('neck'),line('neckbone'),line('flank'),
  order('Break down the carcass',['Lift out the tenderloins','Take off both shoulders','Lift off both backstraps','Take off the neck','Strip the flanks and ribs','Split off the haunches at the hip']),
  q('You feel hard resistance while taking off the haunch. What now?',['Stop and feel for the joint','Push harder','Saw straight through'],'The knife goes through the hip joint easily when it is in the right place.'),
  q('Where do you hold the knife to lift the backstrap cleanly?',['Against the bones','1 cm above the bones','In the middle of the muscle'],'Each centimetre you leave on the bone is backstrap you do not eat.'),
@@ -87,7 +87,7 @@ export const LEVELS=[
  ['Silverskin','Lift a tab, pull it tight, tilt the edge up slightly and slide.','haunch'],
  ['Match the cut to the meal','Tender cuts for steaks. Whole haunch muscles for roasts. Shoulder, neck and shanks for curries and slow cooking. Clean trim for mince and sausages.','meat'],
  ['Size matters','Steaks 2.5 to 3 cm. Curry 3 to 4 cm. Stew 5 cm. Jerky 5 mm. Same size every time, so that it cooks evenly.']],rounds:[
- line('knuckle'),line('rump'),line('shank'),find('haunch',6,'rump'),find('haunchin',10,'topside'),
+ line('rump'),line('knuckle'),line('shank'),line('silver'),line('steak'),find('haunch',6,'rump'),find('haunchin',10,'topside'),
  q('Which is best for a long-cooked curry?',['Shoulder or neck','Backstrap','Tenderloin'],'Sinew inside those cuts melts and makes the sauce rich. Backstrap just dries out.'),
  q('Which is the best jerky cut?',['Topside','Neck','Ribs'],'It is a big, lean muscle with one grain direction.'),
  q('How thick should a venison steak be?',['2.5 to 3 cm','1 cm','6 cm'],'Thin steaks overcook before they brown.'),
@@ -118,12 +118,17 @@ export const FULL=[
  line('belly'),q('You reach for the windpipe. Your knife hand is out of sight inside the chest. What matters most?',['Going slowly and knowing where both hands are','Going fast to get it done','Pulling the knife towards you'],'Most gutting cuts happen right here.'),
  find('organs',19,'stomach'),q('Glands are clean, the liver is smooth. You have an hour’s walk out. What now?',['Prop it open to cool while you get your gear ready','Wash it in the creek','Seal it in a plastic bag'],'Get the heat out straight away.'),
  q('Home. You have a spare fridge but no chiller. What do you do?',['Break it into big pieces and rack them at 0 to 4°C','Hang it in the shed for a week','Freeze it whole'],'Smaller pieces fit and cool faster.'),
- line('shoulder'),line('loin'),line('neck'),line('flank'),q('How do you free the haunch?',['Follow the pelvis to the ball joint and cut the ligament','Saw through the thigh bone','Pull until it breaks'],'Let the joint do the work.'),
- line('rump'),line('knuckle'),line('shank'),
+ line('hide'),line('shoulder'),line('loin'),line('neck'),line('neckbone'),line('flank'),q('How do you free the haunch?',['Follow the pelvis to the ball joint and cut the ligament','Saw through the thigh bone','Pull until it breaks'],'Let the joint do the work.'),
+ line('rump'),line('knuckle'),line('shank'),line('silver'),line('steak'),
  q('You planned steaks and curry. Where does the shoulder go?',['Curry','Steaks','The dog'],'It is made for long cooking.'),
  q('Last step. What goes on every pack?',['Cut, use, weight and date','Only the date','Nothing, you will remember'],'You will not remember in June.')];
 // When a knife line goes badly, this happens, and you have to fix it.
 export const TROUBLE={
+ breast:['knife','The saw jammed and jumped, and nearly caught your other hand.',['Stop, move your hand well back, and restart with light strokes','Push harder to free it','Swap to your knife and chop'],'Light strokes and a clear hand. The saw should never need force.'],
+ hide:['clean','You cut through the hide, and now there is hair on the meat.',['Pick the hairs off, trim the spot with a clean knife, and carry on from the inside','Hose it all down','Leave it, as cooking sorts it out'],'Water spreads hair and germs. Pick, trim and keep the edge turned to the hide.'],
+ neckbone:['clean','The saw slid off the spine and into the meat, and there is bone dust all over it.',['Wipe off the dust, trim the torn meat, and restart in a groove','Rinse the carcass','Leave it and keep sawing'],'Bone dust turns gritty and spoils meat sooner. Start with light backward strokes.'],
+ silver:['waste','You dug in, and a strip of good meat came off with the silver.',['Tilt the edge up, start a new tab, and put the strip in the mince tub','Carry on at the same angle','Leave the rest of the silver on'],'A small change of angle makes all the difference.'],
+ steak:['waste','That steak is thick on one side and thin on the other.',['Square up the end, keep the odd piece for curry, and cut the next one in a single stroke','Serve it anyway','Hammer it flat'],'Uneven steaks overcook at the thin end.'],
  belly:['clean','You went too deep and nicked the stomach. Green liquid is leaking out.',['Pinch or block the hole, finish gutting, then cut away soiled meat','Tip water in to flush it','Ignore it and carry on'],'Contain it first. Then trim wide with a clean knife.'],
  shoulder:['waste','You cut into the shoulder muscle and left a slab on the ribs.',['Stop, trim the slab off clean and put it in the mince tub','Leave it for the dog','Keep cutting the same way'],'Nothing clean is wasted if you catch it early.'],
  loin:['waste','You drifted off the bone and sliced into the backstrap.',['Put the blade back on the bone and start again from there','Finish the cut through the muscle','Pull hard to tear it off'],'The damaged end becomes medallions or curry.'],
@@ -134,10 +139,15 @@ export const TROUBLE={
  shank:['knife','You are cutting into solid bone and the knife is skidding.',['Stop, bend the leg and feel for the joint','Hit the knife with a hammer','Lean on it with your body weight'],'Skidding on bone is how people get stabbed.']};
 // Knife lines, in fractions of the picture (0..1). Filled in to match img/*.webp
 export const LINES={
+ breast:{img:'gutted',name:'Saw through the breastbone',tip:'Along the middle of the chest, from the belly end to the neck.',pts:[[.335,.5],[.21,.5]]},
+ hide:{img:'skinning',name:'Free the hide where it sticks',tip:'Down the edge where hide meets meat, from the back to the belly.',pts:[[.468,.37],[.47,.52],[.468,.65]]},
+ neckbone:{img:'noloin',after:'noneck',name:'Saw through the neck bone',tip:'Straight across the spine, in the cut you already made.',pts:[[.725,.2],[.765,.3],[.795,.38]]},
+ silver:{img:'loin1',after:'loin2',name:'Take off the silverskin',tip:'Along the shiny strip, from end to end.',pts:[[.17,.43],[.4,.42],[.62,.42],[.83,.43]]},
+ steak:{img:'loin2',after:'loin3',name:'Cut a steak',tip:'Straight across the grain, in one pull.',pts:[[.637,.34],[.64,.46],[.643,.57]]},
  belly:{img:'belly',name:'Open the belly',tip:'From just behind the breastbone, straight back to the pelvis.',pts:[[.38,.5],[.85,.5]]},
  shoulder:{img:'meat',after:'noshoulder',name:'Take off the shoulder',tip:'Up the back edge of the shoulder, over the top of the blade.',pts:[[0.652,0.672],[0.614,0.54],[0.58,0.399],[0.591,0.308],[0.644,0.247],[0.705,0.227]]},
  loin:{img:'noshoulder',after:'noloin',name:'Free the bottom edge of the backstrap',tip:'Along the top of the ribs, from the neck to the hip.',pts:[[0.674,0.285],[0.538,0.286],[0.402,0.288],[0.25,0.283]]},
- neck:{img:'noloin',after:'noneck',name:'Take off the neck',tip:'Straight down in front of the first rib.',pts:[[0.735,0.227],[0.788,0.359],[0.826,0.5],[0.833,0.621]]},
+ neck:{img:'noloin',name:'Cut round the neck to the bone',tip:'Straight down in front of the first rib.',pts:[[0.735,0.227],[0.788,0.359],[0.826,0.5],[0.833,0.621]]},
  flank:{img:'noneck',name:'Take off the flank at the last rib',tip:'Follow the last rib, from the spine to the belly.',pts:[[0.432,0.293],[0.409,0.399],[0.386,0.52],[0.36,0.641]]},
  knuckle:{img:'haunch',name:'Open the seam between knuckle and silverside',tip:'Down the groove in the middle of the haunch.',pts:[[0.48,0.323],[0.497,0.385],[0.512,0.448],[0.525,0.51],[0.542,0.573],[0.56,0.635],[0.58,0.698]]},
  rump:{img:'haunch',name:'Separate the rump',tip:'Under the rump, above the silverside and knuckle.',pts:[[.4,.2],[.45,.262],[.5,.225],[.56,.178],[.62,.19]]},
