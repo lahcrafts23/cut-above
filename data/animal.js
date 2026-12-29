@@ -28,7 +28,7 @@ const IDS=new Set(['id','img','lift','end','line','how','cut','k','do','kind','a
 const walk=(o,k)=>typeof o==='string'?(IDS.has(k)||/^[a-z_0-9]+$/.test(o)?o:tx(o)):Array.isArray(o)?o.map(x=>walk(x,k==='on'||k==='need'||k==='needs'?'id':k==='do'?'':k)):o&&typeof o==='object'&&!(o instanceof RegExp)?Object.fromEntries(Object.entries(o).map(([a,b])=>[a,walk(b,a)])):o;
 const T=o=>DEER?o:walk(o);
 // Animals whose offal has been filmed.
-const OFFAL=['deer','sheep','goat'].includes(KIND)?offal(KIND):null;
+const OFFAL=['deer','sheep','goat','pig'].includes(KIND)?offal(KIND):null;
 export const MORE=OFFAL&&{list:OFFAL.more,rules:OFFAL.rules};
 export const CUTS=T(D.CUTS),USES=T(D.USES),FIT=T(D.FIT),EXTRAS=T(D.EXTRAS),COOL=T(D.COOL),SOURCES=D.SOURCES,FIRST=T(C.FIRST),WORDS=T(C.WORDS),LESSONS=T(C.LESSONS),JOBS=T(J0),LINE=T(L0),HARM=T(H0),LEVELS=T(G.LEVELS),FULL=T(G.FULL),TROUBLE=T(G.TROUBLE),VIEWS=V0,PIECES=T(P0);
 if(OFFAL){Object.assign(JOBS,OFFAL.jobs);Object.assign(LINE,OFFAL.cuts);Object.assign(HARM,OFFAL.harm);Object.assign(TROUBLE,OFFAL.trouble);LESSONS.push(OFFAL.lessons)}

@@ -1,6 +1,6 @@
 // Offal: the organs worth eating, how to tell a good one, and how to get it ready. One function, because the organs really do differ between animals.
 const SAW='A saw is only for bone. It would tear this to rags.',BIG='Too big and heavy for soft, slippery work.';
-export function offal(KIND){const pig=KIND==='pig',cow=KIND==='cattle',deer=KIND==='deer',goat=KIND==='goat',ruminant=!pig;
+export function offal(KIND){const PT={...ALL,...OWN[KIND]};const pig=KIND==='pig',cow=KIND==='cattle',deer=KIND==='deer',goat=KIND==='goat',ruminant=!pig;
 const board='On the board',knife=(best,ok,why,feel,avoid,next)=>({kit:'home',cap:best==='butcher'?'slice':'trim',best,ok,no:{bonesaw:SAW,cleaver:BIG},why,feel,avoid,next});
 const small={paring:'It works well on small, soft pieces.',hunt:'It works. Go slowly, because the blade is thicker.',boning:'It works. Keep the strokes short.'};
 const jobs={
@@ -65,8 +65,9 @@ const rules=[
  ['Go easy on liver','It is very high in vitamin A. If you are pregnant, ask your midwife or doctor before you eat any.'],
  ['Never raw to dogs','Boil it for at least 30 minutes, or freeze it at -10°C or colder for at least 10 days first. It can spread tapeworm.']];
 return {jobs,cuts,harm,trouble,lessons,more,rules}}
-// Knife lines, as fractions of the pictures.
-const PT={gall:{sheep:[[.62,.41],[.565,.55],[.575,.70],[.625,.755],[.675,.68],[.66,.53]]},skin:[[.07,.50],[.11,.36],[.20,.25],[.32,.215]],slice:[[.74,.24],[.735,.48],[.72,.76]],
+// Knife lines, as fractions of the pictures. OWN holds the ones that differ because the organ is another shape.
+const OWN={pig:{skin:[[.065,.50],[.11,.40],[.19,.35],[.265,.34]],slice:[[.74,.31],[.735,.52],[.72,.75]],kid:[[.075,.57],[.2,.47],[.32,.415],[.47,.42]],core:[[.18,.50],[.205,.42],[.28,.385],[.355,.41],[.335,.48],[.25,.52]],slit:[[.13,.62],[.25,.72],[.42,.73],[.56,.62]]}};
+const ALL={gall:{pig:[[.505,.46],[.47,.60],[.48,.74],[.515,.78],[.55,.72],[.54,.58]],sheep:[[.62,.41],[.565,.55],[.575,.70],[.625,.755],[.675,.68],[.66,.53]]},skin:[[.07,.50],[.11,.36],[.20,.25],[.32,.215]],slice:[[.74,.24],[.735,.48],[.72,.76]],
  top:[[.38,.17],[.42,.42],[.47,.70]],open:[[.40,.26],[.55,.25],[.72,.25],[.92,.28]],strings:[[.20,.16],[.24,.34],[.27,.52],[.30,.66]],
  kid:[[.065,.55],[.2,.47],[.32,.43],[.425,.42]],core:[[.15,.46],[.17,.37],[.24,.345],[.31,.38],[.30,.47],[.22,.50]],
  root:[[.84,.24],[.83,.45],[.82,.70]],peel:[[.60,.30],[.42,.36],[.24,.45],[.10,.54]],tslice:[[.85,.26],[.85,.50],[.85,.76]],
