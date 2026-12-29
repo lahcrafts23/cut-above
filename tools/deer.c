@@ -321,6 +321,7 @@ int main(int c,char**a){const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3
  #define PV(N,E,D,U,C,Wd) printf("{\"n\":\"%s\",\"d\":[%.3f,%.3f,%.3f],\"u\":[%.3f,%.3f,%.3f],\"c\":[%g,%g,%g],\"w\":%g,\"skin\":%d,\"meat\":%d,\"org\":%d,\"open\":%d,\"off\":%u,\"sx\":%g,\"limb\":%d,\"near\":%d}\n",N,norm(D).x,norm(D).y,norm(D).z,(U).x,(U).y,(U).z,(C).x,(C).y,(C).z,Wd,(E).skin,(E).muscle,(E).organs,(E).open,(E).off,(E).skinx,(E).limb,(E).near);
  if(only&&!strcmp(only,"views")){Shot*op=0;for(int i=0;i<(int)(sizeof sh/sizeof*sh);i++){Shot t=sh[i];if(!strcmp(t.name,"opened"))op=&sh[i];PV(t.name,t.s,t.dir,t.up,t.c,t.w)}for(int i=0;i<(int)(sizeof sq/sizeof*sq);i++){Seq z=sq[i];if(!z.w){z.dir=op->dir;z.up=op->up;z.c=op->c;z.w=op->w;}z.s.skinx=z.k[0].sx;PV(z.name,z.s,z.dir,z.up,z.c,z.w)}return 0;}
  // Every cut and every group of bones as its own closed 3D piece.
+ if(only&&!strcmp(only,"fine")){MESH=1;mesh(o,"f_skin",(Scene){1,0,0,0,0,0,999},.7f);mesh(o,"f_meat",(Scene){0,1,0,0,0,0,999},.45f);return 0;}
  if(only&&!strcmp(only,"parts")){MESH=1;char nm[20];for(int i=NECK;i<=TENDER;i++){sprintf(nm,"q%02d",i);mesh(o,nm,(Scene){0,1,0,0,0,~B(i),999},1.05f);}
   mesh(o,"q28",(Scene){0,1,1,0,0,~0u,999,0,NECKB},1.05f);mesh(o,"q29",(Scene){0,1,1,0,0,~0u,999,0,HIND},1.05f);mesh(o,"q30",(Scene){0,1,1,0,0,~0u,999,0,FORE},1.05f);mesh(o,"q13",(Scene){0,1,1,0,0,~0u,999,0,NOFORE|NOHIND|KEEP},1.05f);
    // the same legs on one side only, whole
