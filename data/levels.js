@@ -126,6 +126,7 @@ export const FULL=[
 export const TROUBLE={
  breast:['knife','The saw jammed and jumped, and nearly caught your other hand.',['Stop, move your hand well back, and restart with light strokes','Push harder to free it','Swap to your knife and chop'],'Light strokes and a clear hand. The saw should never need force.'],
  hide:['clean','You cut through the hide, and now there is hair on the meat.',['Pick the hairs off, trim the spot with a clean knife, and carry on from the inside','Hose it all down','Leave it, as cooking sorts it out'],'Water spreads hair and germs. Pick, trim and keep the edge turned to the hide.'],
+ neckjoint:['knife','You missed the gap, and the tip is stuck against bone.',['Ease the knife straight back out, bend the neck, and feel for the gap','Twist the knife to pop it open','Hit the back of the knife'],'The soft disc is the only way through without a saw.'],
  neckbone:['clean','The saw slid off the spine and into the meat, and there is bone dust all over it.',['Wipe off the dust, trim the torn meat, and restart in a groove','Rinse the carcass','Leave it and keep sawing'],'Bone dust turns gritty and spoils meat sooner. Start with light backward strokes.'],
  silver:['waste','You dug in, and a strip of good meat came off with the silver.',['Tilt the edge up, start a new tab, and put the strip in the mince tub','Carry on at the same angle','Leave the rest of the silver on'],'A small change of angle makes all the difference.'],
  steak:['waste','That steak is thick on one side and thin on the other.',['Square up the end, keep the odd piece for curry, and cut the next one in a single stroke','Serve it anyway','Hammer it flat'],'Uneven steaks overcook at the thin end.'],
@@ -141,6 +142,7 @@ export const TROUBLE={
 export const LINES={
  breast:{img:'gutted',name:'Saw through the breastbone',tip:'Along the middle of the chest, from the belly end to the neck.',pts:[[.335,.5],[.21,.5]]},
  hide:{img:'skinning',name:'Free the hide where it sticks',tip:'Down the edge where hide meets meat, from the back to the belly.',pts:[[.468,.37],[.47,.52],[.468,.65]]},
+ neckjoint:{img:'noloin',after:'noneck',name:'Take the neck off at a joint',tip:'Across the spine, through the gap between two bones.',pts:[[.725,.2],[.765,.3],[.795,.38]]},
  neckbone:{img:'noloin',after:'noneck',name:'Saw through the neck bone',tip:'Straight across the spine, in the cut you already made.',pts:[[.725,.2],[.765,.3],[.795,.38]]},
  silver:{img:'loin1',after:'loin2',name:'Take off the silverskin',tip:'Along the shiny strip, from end to end.',pts:[[.17,.43],[.4,.42],[.62,.42],[.83,.43]]},
  steak:{img:'loin2',after:'loin3',name:'Cut a steak',tip:'Straight across the grain, in one pull.',pts:[[.637,.34],[.64,.46],[.643,.57]]},

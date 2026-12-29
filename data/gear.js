@@ -98,3 +98,11 @@ export const START={bush:['hunt','gloves','rope','pack','gamebags'],home:['bonin
 export function tool(cap,kit){const c=CAPS[cap],have=c.best.filter(i=>kit.includes(i));return {have:have[0]&&ITEMS[have[0]],ideal:ITEMS[c.want],alt:have[0]?null:c.alt,better:have[0]!==c.want&&!have.includes(c.want)}}
 // How the carcass is kept cold decides the hanging and ageing advice.
 export function cooling(kit){return kit.includes('chiller')?'chiller':kit.includes('fridge')?'fridge':kit.includes('bin')?'bin':kit.includes('kfridge')?'kfridge':'none'}
+// Which of your own tools fit a cut. Only what is ticked in My gear is ever offered in the game.
+const SHAPE={bonesaw:'A saw is only for bone. In meat it tears, clogs and leaves bone dust behind.',cleaver:'It chops and splinters. This cut needs a blade you can steer.',butcher:'Too long and wide to steer here.',gutter:'The hook only opens skin. It cannot make this cut.',skinner:'The deep curve is for skin, and it wanders off the line here.',paring:'Too short to make this cut cleanly.',fillet:'It bends, so it wanders off the line.',boning:'Not the right shape for this cut.',hunt:'Not the right shape for this cut.'};
+SHAPE.foldsaw=SHAPE.recip=SHAPE.bonesaw;SHAPE.chef=SHAPE.butcher;
+const EDGES=GEAR[0][1].concat(GEAR[2][1]).map(i=>i[0]).filter(i=>i!=='spare');
+export function choices(c,kit){const own=EDGES.filter(i=>kit.includes(i)),rank=[...new Set([c.best,...CAPS[c.cap].best.filter(i=>!c.no[i]),...Object.keys(c.ok),...CAPS[c.cap].best])],knife=c.cap==='saw'?null:own.find(i=>!['bonesaw','foldsaw','recip','cleaver'].includes(i)),best=rank.find(i=>own.includes(i))||knife||null;
+ const ok={},no={};for(const i of own)if(i!==best){if(c.ok[i])ok[i]=c.ok[i];else if(c.no[i])no[i]=c.no[i];else if(CAPS[c.cap].best.includes(i))ok[i]='It can do the job if you go slowly.';else no[i]=SHAPE[i]}
+ return{own,best,ok,no,why:best===c.best?c.why:best?(c.ok[best]||CAPS[c.cap].alt):''}}
+export const canSaw=kit=>CAPS.saw.best.some(i=>kit.includes(i));
