@@ -1,15 +1,15 @@
 // "Learn every cut": meet it, watch it come off, do it yourself, then name it.
-import {S,save} from './store.js';import {FIRST,WORDS,LESSONS} from '../data/course.js';import {JOBS} from '../data/moves.js';import {CUTS as MEAT} from '../data/deer.js';import {CUTS} from '../data/cuts.js';
+import {S,save} from './store.js';import {FIRST,WORDS,LESSONS,JOBS,CUTS as MEAT,LINE as CUTS,I,A} from '../data/animal.js';
 import {ITEMS,choices,canSaw} from '../data/gear.js';import {$,esc,mix,pic,maskOf} from './ui.js';import {strip,drawLift} from './work.js';
 const ALL=LESSONS.flatMap(g=>g.items),find=id=>ALL.find(x=>x.id===id),nameOf=x=>x.name||(x.cut?MEAT[x.cut].name:JOBS[x.id].name);
 const L=()=>S.learn||(S.learn={did:[],named:[],first:false});
 export function done(id){if(id==='neckjoint')id='neckbone';const l=L();if(!l.did.includes(id))l.did.push(id);save()}
 export const progress=()=>({n:ALL.filter(x=>L().did.includes(x.id)&&(!x.piece||L().named.includes(x.id))).length,all:ALL.length});
 const state=x=>{const d=L().did.includes(x.id),n=!x.piece||L().named.includes(x.id);return d&&n?'Learnt':d?'Name it next':''};
-export function list(){const p=progress(),nx=ALL.find(x=>state(x)!=='Learnt');return `<div class="pad"><h1>Learn every cut</h1><p>Start here if you have never done this. Each cut shows you what it is, how it comes off, and lets you do it yourself.</p>
+export function list(){const p=progress(),nx=ALL.find(x=>state(x)!=='Learnt');return `<div class="pad"><h1>Learn every cut</h1><p class="sm"><b>${A.name}</b> · <a href="#animals">Change animal</a></p><p>Start here if you have never done this. Each cut shows you what it is, how it comes off, and lets you do it yourself.</p>
  <div class="prog" style="margin-bottom:6px"><i style="width:${p.n/p.all*100}%"></i></div><p class="sm">${p.n} of ${p.all} learnt</p>
  <div class="list"><a class="btn${L().first?'':' go'}" href="#first"><span><b>Never seen a dead animal?</b><br><small style="color:inherit">What to expect, and the words you need</small></span></a>${L().first&&nx?`<a class="btn go" href="#cut-${nx.id}"><span><b>Next: ${esc(nameOf(nx))}</b></span></a>`:''}<a class="btn" href="#names"><span><b>Name the cuts</b><br><small>A quick quiz on every piece</small></span></a></div>
- ${LESSONS.map(g=>`<h2>${g.g}</h2><div class="list">${g.items.map(x=>`<a class="btn cl" href="#cut-${x.id}"><img src="img/th/${x.piece||JOBS[x.id].end}.webp" alt="" width="64" height="48" loading="lazy"><span class="grow"><b>${esc(nameOf(x))}</b>${x.aka?`<br><small>${esc(x.aka)}</small>`:''}</span><span class="tag">${state(x)}</span></a>`).join('')}</div>`).join('')}</div>`}
+ ${LESSONS.map(g=>`<h2>${g.g}</h2><div class="list">${g.items.map(x=>`<a class="btn cl" href="#cut-${x.id}"><img src="${I}th/${x.piece||JOBS[x.id].end}.webp" alt="" width="64" height="48" loading="lazy"><span class="grow"><b>${esc(nameOf(x))}</b>${x.aka?`<br><small>${esc(x.aka)}</small>`:''}</span><span class="tag">${state(x)}</span></a>`).join('')}</div>`).join('')}</div>`}
 export function first(){return `<div class="stage"><div id="fp"></div></div><div class="pad"><a href="#learn">All cuts</a><div id="fb"></div></div>`}
 let card=0;
 export function firstCard(){if(!$('fb'))return;const n=FIRST.length+1,w=card===n-1,c=FIRST[card];$('fp').parentElement.hidden=w;if(!w)pic($('fp'),c[2]);
@@ -18,7 +18,7 @@ export function lesson(id){const naming=id.endsWith('-name');id=id.replace('-nam
  const job=JOBS[id==='neckbone'&&!canSaw(S.kits.home)?'neckjoint':id],c=CUTS[id==='neckbone'&&!canSaw(S.kits.home)?'neckjoint':id],K=choices(c,S.kits[c.kit]),m=x.cut&&MEAT[x.cut],i=ALL.indexOf(x),nx=ALL[i+1];
  return `<div class="pad"><a href="#learn">All cuts</a><h1 style="margin-top:8px">${esc(nameOf(x))}</h1>${x.aka?`<p><b>Also called:</b> ${esc(x.aka)}</p>`:''}</div>
  ${x.piece?`<div class="stage"><div data-pic="${x.piece}"></div></div>`:''}<div class="pad"><dl class="words"><dt>What it is</dt><dd>${esc(x.what||m.where)}</dd>${x.you?`<dt>On your own body</dt><dd>${esc(x.you)}</dd>`:''}<dt>What it looks like</dt><dd>${esc(x.looks)}</dd><dt>What it is for</dt><dd>${esc(x.use)}</dd></dl></div>
- ${x.on?`<div class="stage"><div data-pic="${x.on[0]}" data-part="${x.on[1]}"></div></div><div class="pad" style="padding-bottom:0"><p class="sm">Lit up: where it is on the deer.</p></div>`:''}
+ ${x.on?`<div class="stage"><div data-pic="${x.on[0]}" data-part="${x.on[1]}"></div></div><div class="pad" style="padding-bottom:0"><p class="sm">Lit up: where it is on the ${A.the}.</p></div>`:''}
  <div class="pad"><h2>How to do it</h2><p><b>Use:</b> ${esc(ITEMS[K.best||c.best].name.toLowerCase())}. ${esc(K.best?K.why:c.why)}</p><button class="go wide" data-one="${id}">Do it yourself</button></div>
  ${job.moves.map((v,k)=>`<div class="mv"><div class="stage"><div data-mv="${job===JOBS.neckjoint?'neckjoint':id}.${k}"></div></div><div class="pad"><p class="sm step"><b>Move ${k+1} of ${job.moves.length}</b> · ${esc(v.from)}</p><h3>${esc(v.t)}</h3><p>${esc(v.say)}</p>${v.hand?`<p><b>Other hand:</b> ${esc(v.hand)}</p>`:''}${v.see?`<p><b>You should see:</b> ${esc(v.see)}</p>`:''}${v.lift?'<button data-watch>Watch it</button>':''}</div></div>`).join('')}
  <div class="pad"><p><b>It should feel like:</b> ${esc(c.feel)}</p><p><b>Watch out:</b> ${esc(c.avoid)}</p><p><b>Then:</b> ${esc(c.next)}</p>

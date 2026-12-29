@@ -1,5 +1,5 @@
 // Before you cut: the whole animal in 3D. Turn it until you look from the right side, then zoom in on the spot.
-import * as T from '../vendor/three.module.min.js';import {OrbitControls} from '../vendor/OrbitControls.js';import {mesh} from './view3d.js';import {VIEWS} from '../data/views.js';
+import * as T from '../vendor/three.module.min.js';import {OrbitControls} from '../vendor/OrbitControls.js';import {mesh} from './view3d.js';import {VIEWS,tx} from '../data/animal.js';
 const V=a=>new T.Vector3(...a),FAR=400;let F=null;const base=i=>i>40?i-40:i;
 export const NAMES={1:'neck',2:'shoulder',3:'fore shank',4:'ribs',5:'backstrap',6:'rump',7:'flank',8:'silverside',9:'knuckle',10:'topside',11:'hind shank',12:'tenderloin',13:'bone',28:'neck bones',29:'leg bone',30:'leg bone',31:'head'};
 async function make(){const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.45;R.domElement.className='f3';
@@ -49,7 +49,7 @@ function hook(){if(F.hooked)return;F.hooked=true;const e=F.R.domElement,P=new Ma
 // A tap means "it is here". Right place and right side: zoom in. Otherwise say what you tapped.
 function tap(v){if(F.end||F.auto)return;const r=F.R.domElement.getBoundingClientRect(),x=(v.clientX-r.left)/r.width,y=(v.clientY-r.top)/r.height,ray=new T.Raycaster;ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),F.cam);
  const h=ray.intersectObjects(Object.values(F.layers).map(m=>m.mesh).filter(m=>m.visible))[0],L=h&&Object.entries(F.layers).find(([,m])=>m.mesh===h.object),id=L&&L[0]==='parts'?base(L[1].id[h.face.a]):0,s=status(),d=Math.hypot((x-s.at[0])*F.ar,y-s.at[1]),hit=d<Math.max(.13,Math.min(.3,.11*F.cam.zoom))||!!F.o.parts?.includes(id);
- if(hit&&s.turned)return land(700);F.o.tapped?.({hit,turned:s.turned,name:NAMES[id]||'',air:!h})}
+ if(hit&&s.turned)return land(700);F.o.tapped?.({hit,turned:s.turned,name:tx(NAMES[id]||''),air:!h})}
 // Lights up pieces, so you can see what you are looking for.
 export function glow(ids){const m=F?.layers.parts;if(!m)return;const a=m.mesh.geometry.attributes.color;m.base??=a.array.slice();a.array.set(m.base);if(ids)for(let i=0;i<m.id.length;i++)if(ids.includes(base(m.id[i]))){a.array[i*3]=m.base[i*3]*.6+.36;a.array[i*3+1]=m.base[i*3+1]*.6+.22;a.array[i*3+2]=m.base[i*3+2]*.6+.02}a.needsUpdate=true;F.dirty=true}
 export const forget=()=>{if(F)F.last=null};

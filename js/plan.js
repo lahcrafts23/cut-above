@@ -1,6 +1,6 @@
 // Works out which cut goes to which use, for the split the person asked for.
-import {CUTS,USES,FIT} from '../data/deer.js';
-export const boneless=p=>p.kg*({live:.352,gutted:.48,carcass:.64}[p.weighed]||.48)*[1,.92,.82][p.damage||0];
+import {CUTS,USES,FIT,A,KIND} from '../data/animal.js';
+export const boneless=p=>p.kg*((A.yield||{live:.352,gutted:.48,carcass:.64})[p.weighed]||.48)*[1,.92,.82][p.damage||0];
 export function fit(cut,use,p){let f=FIT[cut][use]?.[0]||0;const old=p.age==='old'||p.rut;
  if(use==='steak'&&f){if(old&&['topside','knuckle','silverside','shoulder'].includes(cut))f=Math.max(1,f-1);if(old&&cut==='rump')f=2;if(p.age==='young'&&cut==='topside')f=3}
  return f}
@@ -22,4 +22,4 @@ export function plan(p){const want=split(p.uses),uses=want.map(w=>w[0]),cuts=Obj
   const rest=CUTS[c].share-k.reduce((s,u)=>s+(o[u]||0),0);if(rest>0){o.mince=(o.mince||0)+rest;o.extra=true}out[c]=o});
  const kg=boneless(p),got={};for(const c of cuts)for(const u in out[c])if(u!=='extra')got[u]=(got[u]||0)+out[c][u];
  return {out,kg,got,want:Object.fromEntries(want),cuts}}
-export function ageing(cool,p){let [a,b]=cool.age;if(!b)return null;if(p.age==='old'||p.rut){if(cool.name==='Walk-in chiller'){a=7;b=10}else a=b}if(p.age==='young'){a=Math.min(a,2);b=Math.max(2,Math.round(b*.6))}return [a,b]}
+export function ageing(cool,p){let [a,b]=cool.age;if(!b)return null;if(KIND==='pig')return [a,b];if(p.age==='old'||p.rut){if(cool.name==='Walk-in chiller'){a=Math.max(a,7);b=Math.max(b,10)}else a=b}if(p.age==='young'){a=Math.min(a,2);b=Math.max(2,Math.round(b*.6))}return [a,b]}
