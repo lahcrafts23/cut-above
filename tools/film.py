@@ -6,7 +6,7 @@ T=os.environ.get('TEX') or os.path.dirname(os.path.abspath(__file__))+'/tex/'
 STILL=int(os.environ.get('STILL','0'));TH=int(os.environ.get('TH','0'));Q=float(os.environ.get('Q','1'));SP=os.environ.get('SPECIES','deer')
 MT={'pig':(.55,.265,.235,1),'sheep':(.31,.125,.12,1),'cattle':(.33,.115,.11,1)}.get(SP,(.29,.13,.13,1));FT={'pig':(.80,.66,.58,1),'sheep':(.80,.68,.56,1),'cattle':(.80,.64,.46,1)}.get(SP,(.66,.47,.44,1))
 # coat: length in cm, share of the usual number of hairs, thickness, curl, how much it stands up
-COAT={'sheep':(3.4,1.5,1.25,.55,1.5),'goat':(3.2,1,1.05,.08,.35),'cattle':(1.25,1,.95,.03,.28),'pig':(1.9,.022,.8,.03,.35)}.get(SP)
+COAT={'sheep':(3.4,1.5,1.25,.55,1.5),'goat':(3.2,1,1.05,.08,.35),'cattle':(1.25,1,.95,.03,.28),'pig':(1.9,.022,.8,.03,.35),'tahr':(3.0,1.15,1.1,.07,.32),'chamois':(1.7,1,.95,.03,.28)}.get(SP)
 def shoot(fn,out):
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;t0=time.time()
     r=open(fn,'rb').read();nv,ni=map(int,np.frombuffer(r,np.int32,2));cam_=np.frombuffer(r,np.float32,10,8);o=48;ix=np.frombuffer(r,np.uint32,ni,o).astype(np.int32);o+=ni*4;pr_=np.frombuffer(r,np.float32,nv*6,o).reshape(-1,6);o+=nv*24;c=np.frombuffer(r,np.uint8,nv*4,o).reshape(-1,4);p=pr_[:,:3].astype(np.float64);rst=pr_[:,3:].astype(np.float64);F=ix.reshape(-1,3)
@@ -71,10 +71,10 @@ def shoot(fn,out):
         rng=np.random.default_rng(3);F=np.array([q.vertices[:] for q in ob.data.polygons]);A=p[F];e1=A[:,1]-A[:,0];e2=A[:,2]-A[:,0];nn=np.cross(e1,e2);ar=np.linalg.norm(nn,axis=1)/2;nn/=(ar*2+1e-9)[:,None];ids=I[F[:,0]];ok=(ids==14)|(ids==26);front=(nn@np.array(f)<.35)
         pr=ar*ok*front;K=int(min(1500000,pr.sum()*DENS*(COAT[1] if COAT else 1)));fi=rng.choice(len(F),K,p=pr/pr.sum());u,v=rng.random((2,K));fl=u+v>1;u[fl]=1-u[fl];v[fl]=1-v[fl];P0=A[fi,0]+e1[fi]*u[:,None]+e2[fi]*v[:,None];no=nn[fi];
         vn=np.zeros_like(p);[np.add.at(vn,F[:,k],nn*ar[:,None]) for k in range(3)];vn/=np.linalg.norm(vn,axis=1)[:,None]+1e-9;no=vn[F[fi,0]]*(1-u-v)[:,None]+vn[F[fi,1]]*u[:,None]+vn[F[fi,2]]*v[:,None];no/=np.linalg.norm(no,axis=1)[:,None]
-        R0=rst[F[fi,0]];x,y=R0[:,0],R0[:,1];leg=np.clip((58-y)/14,0,1);head=np.clip((-62-x)/8,0,1);d=np.stack([1-leg,-.45-leg,np.zeros(K)],1);d+=rng.normal(0,.21,(K,3))
+        R0=rst[F[fi,0]];x,y=R0[:,0],R0[:,1];leg=np.clip((58-y)/14,0,1);head=np.clip((-62-x)/8,0,1);d=np.stack([1-leg,-.45-leg,np.zeros(K)],1);mane=np.clip((-2-x)/24,0,1)*(1-head)*np.clip((y-50)/12,0,1)*(1-leg*.6) if SP=='tahr' else 0*x;d[:,0]*=1-.75*mane;d[:,1]-=1.1*mane;d+=rng.normal(0,.21,(K,3))
         cl=np.sin(P0[:,0]*.55+np.sin(P0[:,1]*.4)*2.2)+np.sin(P0[:,1]*.8+P0[:,2]*.6+np.sin(P0[:,0]*.23)*3);d[:,1]+=.10*cl;d-=no*(d*no).sum(1)[:,None];d/=np.linalg.norm(d,axis=1)[:,None]+1e-9
         nk=np.clip((-40-x)/12,0,1)*(1-head)*np.clip((118-y)/12,0,1);ln=(1.55*far-(.85*far)*leg-(1.55*far-.6)*head*1.+3.6*nk*np.clip((112-y)/22+.25,.25,1))*rng.uniform(.6,1.2,K);ln=np.maximum(ln,.32);
-        if COAT:wo=(1-leg)*(1-np.clip((-64-x)/6,0,1))*(1-np.clip((abs(R0[:,2])-6.2)/1.4,0,1)*np.clip((y-112)/3,0,1)*np.clip((-57-x)/2.5,0,1)) if SP=='sheep' else 1-.6*leg-.45*head*(1-leg);ln=(COAT[0]*wo+.45)*rng.uniform(.6,1.2,K);st=(COAT[4]*wo+.2) if SP=='sheep' else np.full(K,COAT[4]);
+        if COAT:wo=(1-leg)*(1-np.clip((-64-x)/6,0,1))*(1-np.clip((abs(R0[:,2])-6.2)/1.4,0,1)*np.clip((y-112)/3,0,1)*np.clip((-57-x)/2.5,0,1)) if SP=='sheep' else 1-.6*leg-.45*head*(1-leg);ln=(COAT[0]*wo+.45+9*mane)*rng.uniform(.6,1.2,K);st=(COAT[4]*wo+.2) if SP=='sheep' else np.full(K,COAT[4]);
         else:st=np.full(K,.30)
         ph=rng.uniform(0,6.28,K);cu=(COAT[3]*(wo if SP=='sheep' else 1)*np.ones(K)) if COAT else np.zeros(K);S=7 if SP=='sheep' else 4;t=np.linspace(0,1,S+1);pts=np.stack([P0+d*(ln*q)[:,None]+no*(ln*(st*q-.66*st*q*q))[:,None]+(np.stack([np.cos(ph+q*9),np.sin(ph+q*9),np.cos(ph*1.7+q*8)],1)*(cu*q)[:,None]) for q in t],1).reshape(-1,3)
         cv=bpy.data.hair_curves.new('fur');cv.add_curves([S+1]*K);cv.attributes['position'].data.foreach_set('vector',pts.astype(np.float32).ravel());ra=cv.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile((np.interp(t,[0,.25,.5,.75,1],[.026,.026,.022,.014,.003])*(far**1.6)*(COAT[2] if COAT else 1)).astype(np.float32),K))

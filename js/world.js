@@ -1,7 +1,7 @@
 // The walk-around hunt: a hillside in 3D with live animals, tracks to follow and another hunter who may be out there too.
 import * as T from '../vendor/three.module.min.js';import {mesh} from './view3d.js';import {KIND,A} from '../data/animal.js';
 const N=321,CELL=2,HALF=(N-1)*CELL/2,R=Math.random,TAU=Math.PI*2,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const FOOT={deer:0,sheep:16.5,goat:10,pig:27,cattle:11.4}[KIND]||0,GRAZE={deer:2.05,goat:1.7,sheep:1.35,pig:.62,cattle:1.2}[KIND]||1.6,GROUP={deer:[2,4],sheep:[3,5],goat:[3,5],pig:[1,3],cattle:[3,5]}[KIND]||[2,4];
+const FOOT={deer:0,sheep:16.5,goat:10,pig:27,cattle:11.4,tahr:13.5,chamois:5}[KIND]||0,GRAZE={deer:2.05,goat:1.7,sheep:1.35,pig:.62,cattle:1.2}[KIND]||1.6,GROUP={deer:[2,4],sheep:[3,5],goat:[3,5],pig:[1,3],cattle:[3,5]}[KIND]||[2,4];
 const SUN=new T.Vector3(-.55,.62,.45).normalize(),FOG=[.70,.765,.83];
 function noise(seed){const P=new Float32Array(65536);let s=seed*1e6|0||1;for(let i=0;i<65536;i++){s=(s*1664525+1013904223)>>>0;P[i]=(s>>>8)/16777216}const g=(x,y)=>P[((x&255)<<8)|(y&255)],n=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return(g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v};return(x,y,o=4)=>{let a=.5,r=0;for(let k=0;k<o;k++){r+=a*(n(x,y)-.5);x=x*2.03+17.1;y=y*2.03+9.7;a*=.5}return r}}
 const img=n=>new Promise((ok,no)=>new T.TextureLoader().load(`img/hunt/${n}.webp`,t=>{t.anisotropy=4;ok(t)},undefined,no));

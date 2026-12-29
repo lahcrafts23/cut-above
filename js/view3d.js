@@ -1,9 +1,9 @@
 // The 3D animal. Meshes come from tools/deer.c, the same model that draws the pictures.
 import * as T from '../vendor/three.module.min.js';import {OrbitControls} from '../vendor/OrbitControls.js';
-import {I,KIND} from '../data/animal.js';
+import {I,KIND,WILD} from '../data/animal.js';
 // Wool is soft and pale with fine curls, and pig skin is nearly bare, so neither uses the hair streaks below.
 const WOOL=`if(hairK>0.){vec3 wp=vO+vec3(n3(vO*.9),n3(vO*.9+5.),n3(vO*.9+11.))*2.2;float w1=n3(wp*1.7),r1=1.-abs(n3(wp*3.6)*2.-1.),r2=1.-abs(n3(wp*8.5+4.)*2.-1.),w3=n3(vO*.3);float fz=1.-smoothstep(.05,.28,z);r2=mix(.5,r2,fz);r1=mix(.5,r1,1.-smoothstep(.12,.5,z));float wl=smoothstep(48.,55.,vO.y);vec3 c=mix(diffuseColor.rgb,vec3(.50,.45,.37),.55);diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.80,.74,.68),c*(.62+.20*w1+.20*r1+.22*r2+.22*w3),wl);grain=(r1*.5+r2*.35+w1*.4)*wl;hairK=0.;}`,PORK=`if(hairK>0.){float w1=n3(vO*vec3(3.,9.,9.)),w2=n3(vO*.5),w3=n3(vO*7.);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.80+.18*w1+.24*w2+.08*w3),hairK);grain=mix(grain,w1*.25+w3*.12,hairK);hairK=0.;}`;
-export const OTHER={13:'Bone',14:KIND==='pig'?'Skin':'Hide',15:'Hoof',17:KIND==='goat'?'Horn':'Antler',19:KIND==='pig'?'Stomach':'Stomach (rumen)',20:'Intestines',21:'Liver',22:'Lungs',23:'Heart',24:'Kidney'};
+export const OTHER={13:'Bone',14:KIND==='pig'?'Skin':'Hide',15:'Hoof',17:KIND==='goat'||WILD?'Horn':'Antler',19:KIND==='pig'?'Stomach':'Stomach (rumen)',20:'Intestines',21:'Liver',22:'Lungs',23:'Heart',24:'Kidney'};
 const FIB={1:[-22,26,0],2:[-10,-22,2],3:[0,1,0],4:[.8,-.6,0],5:[1,.02,0],6:[.8,-.6,.1],7:[.75,.66,0],8:[-.38,-.92,.1],9:[-.22,-.97,0],10:[-.5,-.86,.1],11:[.68,-.73,0],12:[1,.02,0],14:[.93,-.36,0]};
 const cache={};let tex;
 // The same photo-made surfaces as the pictures, wrapped round the live deer.

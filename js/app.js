@@ -1,5 +1,5 @@
 import {S,save,backup,restore,wipe,CARVE} from './store.js';import {$,esc,go,toast,pic,partAt} from './ui.js';import * as Game from './game.js';import * as Course from './course.js';import * as Shop from './shop.js';import * as Hunt from './hunt.js';import * as Room from './room.js';import {plan,split,ageing,boneless} from './plan.js';import {choices,canSaw,GEAR,ITEMS,CAPS,tool,cooling} from '../data/gear.js';import {PHOTOS} from '../data/photos.js';import {search,CATALOGUE} from '../data/animals.js';
-import {MORE,CUTS,USES,FIT,EXTRAS,COOL,STAGES,SAFETY,SOURCES,JOBS,HARM,TROUBLE,LINE,KIND,A,PACKS,DEER,I,NOTE,setKind} from '../data/animal.js';
+import {MORE,CUTS,USES,FIT,EXTRAS,COOL,STAGES,SAFETY,SOURCES,JOBS,HARM,TROUBLE,LINE,KIND,A,PACKS,DEER,WILD,I,NOTE,setKind} from '../data/animal.js';
 const app=$('app'),APK=window.CutAboveApp||null; // set when running inside the Android app
 const SKIN=[['White skin and fat','Annetlekuru','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Skinning_of_a_goat.jpg'],['Fat','Knowledge and philosophy','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Slaughtered_cow_showing_internal_organs.jpg'],['Meat','Gloria Cabada-Leman','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Raw_venison_shoulder_meat,_2012.jpg'],['Meat','kteague','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Chop_neck_meat_of_venison-01.jpg'],['Hide','Kai Hendry','CC BY 2.0','https://www.flickr.com/photos/hendry/1372673611']];
 let viewer=null,page='',openCat=new Set(['Knives']),kitTab='home',query='',lock=null;
@@ -128,7 +128,7 @@ function fitSoon(){for(const t of[60,350,800])setTimeout(fit,t)}
 addEventListener('resize',fit);document.fonts?.ready.then(fit);
 // Each animal is a full set of guides, pictures and levels, so changing it starts the app again on that animal.
 function choose(k){if(k===KIND)return go('deer');setKind(k);history.replaceState(null,'','#deer');location.reload()}
-function setSpecies(a){P().species=a.name;P().wild=DEER||/^Wild/.test(a.name);P().weighed='gutted';P().kg=Math.round(a.kg*(A.yield?A.yield.live/A.yield.gutted:.73));save()}
+function setSpecies(a){P().species=a.name;P().wild=DEER||WILD||/^Wild/.test(a.name);P().weighed='gutted';P().kg=Math.round(a.kg*(A.yield?A.yield.live/A.yield.gutted:.73));save()}
 {const n=sessionStorage.species,a=n&&SP.find(x=>x.name===n);if(n)delete sessionStorage.species;if(a&&P().species!==n)setSpecies(a)}
 let armed=0;
 document.addEventListener('click',async e=>{const an=e.target.closest('[data-animal]');if(an){const n=an.dataset.animal;sessionStorage.soon=n;const a=SP.find(x=>x.name===n);if(a&&P().species!==n)setSpecies(a);const o=!a&&CATALOGUE.find(x=>x.name===n&&x.ready);if(o){e.preventDefault();sessionStorage.species=n;return choose(o.ready)}}

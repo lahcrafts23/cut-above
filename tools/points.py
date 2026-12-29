@@ -3,7 +3,7 @@ Writes data/points.js. The binary comes from tools/deer.c."""
 import sys,os,json,subprocess
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');B=os.path.abspath(sys.argv[1])
 J=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import('./data/moves.js').then(m=>console.log(JSON.stringify(m.JOBS)))"],cwd=R));out={}
-for sp in ['sheep','goat','pig','cattle']:
+for sp in ['sheep','goat','pig','cattle','tahr','chamois']:
     q=[];ref=[]
     for j,o in J.items():
         for i,m in enumerate(o['moves']):

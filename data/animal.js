@@ -7,21 +7,24 @@ export const PACKS={
  sheep:{a:'sheep',the:'sheep',many:'sheep',name:'Sheep',meat:'lamb or mutton',kg:55,sexes:['Ewe','Wether','Ram'],yield:{live:.33,gutted:.42,carcass:.66},ages:['Lamb, under 1 year','Hogget, 1 to 2 years','Mutton, over 2 years']},
  goat:{a:'goat',the:'goat',many:'goats',name:'Goat',meat:'goat meat',kg:40,sexes:['Nanny','Wether','Billy'],yield:{live:.32,gutted:.42,carcass:.62},ages:['Kid, under 1 year','Adult, 1 to 4 years','Old, over 4 years']},
  pig:{a:'pig',the:'pig',many:'pigs',name:'Pig',meat:'pork',kg:90,sexes:['Sow or gilt','Barrow (castrated)','Boar'],yield:{live:.5,gutted:.62,carcass:.68},ages:['Porker, under 6 months','Baconer, 6 to 12 months','Old sow or boar']},
- cattle:{a:'beast',the:'beast',many:'cattle',name:'Cattle',meat:'beef',kg:500,sexes:['Heifer or cow','Steer','Bull'],yield:{live:.36,gutted:.48,carcass:.68},ages:['Young, under 2 years','Prime, 2 to 3 years','Old, over 5 years']}};
+ cattle:{a:'beast',the:'beast',many:'cattle',name:'Cattle',meat:'beef',kg:500,sexes:['Heifer or cow','Steer','Bull'],yield:{live:.36,gutted:.48,carcass:.68},ages:['Young, under 2 years','Prime, 2 to 3 years','Old, over 5 years']},
+ tahr:{a:'tahr',the:'tahr',many:'tahr',name:'Tahr',meat:'tahr meat',kg:70,sexes:['Nanny','Young bull','Bull'],yield:{live:.33,gutted:.43,carcass:.64},ages:['Young, under 2 years','Adult, 2 to 5 years','Old, over 5 years']},
+ chamois:{a:'chamois',the:'chamois',many:'chamois',name:'Chamois',meat:'chamois meat',kg:30,sexes:['Doe','Young buck','Buck'],yield:{live:.35,gutted:.46,carcass:.66},ages:['Young, under 2 years','Adult, 2 to 6 years','Old, over 6 years']}};
 // Animals whose pictures are finished. The rest stay hidden until theirs are.
 const READY=['deer','sheep','goat','pig'];for(const k in PACKS)if(!READY.includes(k))delete PACKS[k];
 const pick=()=>{try{const k=localStorage.getItem('cut-above-animal');return PACKS[k]?k:'deer'}catch{return 'deer'}};
-export const KIND=pick(),A=PACKS[KIND],DEER=KIND==='deer';
+export const KIND=pick(),A=PACKS[KIND],DEER=KIND==='deer',WILD=KIND==='tahr'||KIND==='chamois';
 export const setKind=k=>{try{localStorage.setItem('cut-above-animal',k)}catch{}};
 // Pictures live in img/ for the deer and img/<animal>/ for the rest.
 export const I=DEER?'img/':`img/${KIND}/`;
 const cap=s=>s[0].toUpperCase()+s.slice(1),both=(a,b)=>[[new RegExp(`\\b${a}\\b`,'g'),b],[new RegExp(`\\b${cap(a)}\\b`,'g'),cap(b)]];
 const NAMES={
+ tahr:both('antlers','horns'),chamois:both('antlers','horns'),
  sheep:[...both('haunches','back legs'),...both('haunch','back leg')],
  goat:[...both('haunches','back legs'),...both('haunch','back leg')],
  pig:[...both('haunches','back legs'),...both('haunch','back leg'),...both('backstraps','loins'),...both('backstrap','loin'),...both('hide','skin'),[/\bskin and skin\b/g,'skin']],
  cattle:[...both('haunches','back legs'),...both('haunch','back leg'),...both('backstraps','loins'),...both('backstrap','loin'),...both('tenderloins','eye fillets'),...both('tenderloin','eye fillet'),...both('shanks','shins'),...both('shank','shin')]}[KIND]||[];
-const RULES=DEER?[]:[[/The haunch is the whole back leg\. /g,''],[/other hunters do not take you for a deer/g,'other hunters can see you'],[/\ba deer\b/g,'a '+A.a],[/\bdeer fat\b/g,{sheep:'the hard outside fat',goat:'goat fat',pig:'gland fat',cattle:'hard kidney fat'}[KIND]],[/\bdeer\b/g,A.the],[/\bDeer\b/g,cap(A.the)],[/a venison steak/g,KIND==='pig'?'a pork steak':KIND==='cattle'?'a beef steak':`a ${A.a} steak`],[/\bvenison\b/g,KIND==='sheep'?'lamb':A.meat],[/\bVenison\b/g,cap(KIND==='sheep'?'lamb':A.meat)],...NAMES,...(KIND==='sheep'?[[/\bhairs\b/g,'wool'],[/\bhair\b/g,'wool'],[/\bHair\b/g,'Wool']]:[]),[/\bcreek water\b/g,'hose water'],[/\ba creek\b/g,'water'],[/\bthe creek\b/g,'the trough'],[/Hunters call it bone sour/g,'It is called bone sour'],[/bullet fragments|lead fragments/g,'bone splinters'],[/Boning and hunting knives/g,'Boning knives'],[/Works well in the bush\. /g,'It works. '],[/ and hunting party/g,''],[/from field to freezer/g,'from start to freezer'],[/You reach the /g,'The '],[/other hunters do not take you for a [a-z]+/g,'other hunters can see you'],[/bloodshot/g,'bloody'],[/Bloodshot/g,'Bloody']];
+const RULES=DEER?[]:[[/The haunch is the whole back leg\. /g,''],[/other hunters do not take you for a deer/g,'other hunters can see you'],[/\ba deer\b/g,'a '+A.a],[/\bdeer fat\b/g,{sheep:'the hard outside fat',goat:'goat fat',pig:'gland fat',cattle:'hard kidney fat'}[KIND]||A.a+' fat'],[/\bdeer\b/g,A.the],[/\bDeer\b/g,cap(A.the)],[/a venison steak/g,KIND==='pig'?'a pork steak':KIND==='cattle'?'a beef steak':`a ${A.a} steak`],[/\bvenison\b/g,KIND==='sheep'?'lamb':A.meat],[/\bVenison\b/g,cap(KIND==='sheep'?'lamb':A.meat)],...NAMES,...(KIND==='sheep'?[[/\bhairs\b/g,'wool'],[/\bhair\b/g,'wool'],[/\bHair\b/g,'Wool']]:[]),[/\bcreek water\b/g,'hose water'],[/\ba creek\b/g,'water'],[/\bthe creek\b/g,'the trough'],[/Hunters call it bone sour/g,'It is called bone sour'],[/bullet fragments|lead fragments/g,'bone splinters'],[/Boning and hunting knives/g,'Boning knives'],[/Works well in the bush\. /g,'It works. '],[/ and hunting party/g,''],[/from field to freezer/g,'from start to freezer'],[/You reach the /g,'The '],[/other hunters do not take you for a [a-z]+/g,'other hunters can see you'],[/bloodshot/g,'bloody'],[/Bloodshot/g,'Bloody']];
 // Turns one line of deer text into the same line for this animal.
 export const tx=s=>RULES.reduce((t,[a,b])=>t.replace(a,b),s);
 const IDS=new Set(['id','img','lift','end','line','how','cut','k','do','kind','axis','tool','kit','cap','best','piece','part','after','need','needs']);
@@ -40,6 +43,13 @@ if(!DEER){
  const pig=KIND==='pig',cow=KIND==='cattle',sheep=KIND==='sheep',goat=KIND==='goat',the=A.the;
  // Cut lines were drawn on the deer pictures. PTS holds the same spots carried over to this animal's body.
  const P=PTS[KIND]||{};for(const j in P)for(const m in P[j]){const v=JOBS[j].moves[m],w=P[j][m];if(w.pts)v.pts=w.pts;if(w.zoom)v.zoom=w.zoom}
+ if(WILD){
+  // Hunted like deer, so the bush route, kits and ageing stay. Only what is not true of them changes.
+  const gone=/In (tahr|chamois), bovine TB/;for(const s of STAGES)for(const x of s.steps)if(x.do)x.do=x.do.map(d=>gone.test(d)?'Lumps with cream or gritty yellow pus can be bovine TB, which people can catch.':d);
+  SAFETY[1]=['Keep dogs away from raw offal',['Never feed raw offal or raw meat from these animals to dogs. It can spread tapeworm','Boil offal for at least 30 minutes, or freeze it at -10°C or colder for at least 10 days first','Wash your hands well after handling guts and dogs']];
+  if(KIND==='tahr')CUTS.neck.trim='Skin a bull’s mane off with great care. The long hair sticks to everything, so roll the skin outwards and wipe the knife often.';
+  EXTRAS.items[2]=[cap(A.a)+' fat','There is little of it, and it tastes strong. Trim it off before you mince.'];
+ }else{
  // ----- farmed animals are killed at home, so the whole job is done with the home kit
  for(const k in LINE)LINE[k].kit='home';
  STAGES=STAGES.filter(s=>s.id!=='carry'||goat||pig);for(const s of STAGES)if(s.id!=='carry')s.kit='home';
@@ -116,5 +126,6 @@ if(!DEER){
   cow||pig?SAFETY[1]:['Keep dogs away from raw offal',['Never feed raw offal or raw sheep or goat meat to dogs. It spreads tapeworm','Boil offal for at least 30 minutes, or freeze it at -10°C or colder for at least 10 days first','Wash your hands well after handling guts and dogs']],
   ['Temperatures',['Carcass: 0 to 7°C','Fridge: 5°C or colder. Freezer: -18°C',pig?'Pork: cook it right through, to 75°C in the middle':'Mince, sausages and rolled meat: 75°C in the middle',pig?'Mince and sausages: 75°C in the middle':'Whole steaks and roasts: germs are mostly on the surface, so sear every side. Cook to 75°C for anyone pregnant, elderly, very young or unwell']],
   ['The law in New Zealand',['Homekill is for animals you own and have looked after day to day for at least 28 days','You, your family and your farm workers can eat it. You cannot sell, swap or give it away as a prize','A homekill service provider you pay must be listed with MPI','The animal must be killed humanely. If you are not sure how, pay someone who knows',...(goat||pig?['Wild animals you hunt follow the rules for recreational catch. You cannot sell or trade that meat either']:[]),...(pig?['Do not feed pigs food waste that contains or has touched meat, unless it has been heated to 100°C for an hour']:[])]],SAFETY[4]];
+ }
 }
 export const NOTE=DEER?'':KIND==='cattle'?'The 3D beast shares its skeleton and seams with the deer, reshaped to beef size. The cuts sit in the same places, but details such as the number of ribs can differ.':`The 3D ${A.the} shares its skeleton and seams with the deer, reshaped to fit. The cuts sit in the same places, but small details can differ from a real one.`;

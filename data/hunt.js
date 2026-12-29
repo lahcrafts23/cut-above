@@ -21,4 +21,4 @@ export const SHOTS={
  rear:{q:1,t:'Much too far back',say:'You hit the back leg. It ran, and you had to track it and finish it with a second shot. The biggest piece of meat is ruined.',lost:['topside','silverside','rump']},
  leg:{q:0,t:'Too low',say:'You hit a leg and it ran off. You followed the blood until dark and did not find it. A wounded animal is worse than a miss. If you are not steady, do not shoot.'},
  miss:{q:0,t:'Missed',say:'It is gone. Get closer next time, and squeeze when the cross is settled.'}};
-export const WHERE={deer:'Red deer, above the bush line',sheep:'Feral sheep, on the back faces',goat:'Wild goats, on the slips',pig:'Pig, on the scrub edge',cattle:'Wild cattle, on the river flats'};
+export const WHERE={deer:'Red deer, above the bush line',sheep:'Feral sheep, on the back faces',goat:'Wild goats, on the slips',pig:'Pig, on the scrub edge',cattle:'Wild cattle, on the river flats',tahr:'Tahr, up in the bluffs',chamois:'Chamois, on the high scree'};
