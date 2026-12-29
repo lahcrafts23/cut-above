@@ -1,0 +1,2 @@
+<resources><color name="blood">#4a1015</color>
+<style name="App" parent="@android:style/Theme.DeviceDefault.DayNight"><item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item><item name="android:windowBackground">@color/blood</item><item name="android:statusBarColor">@color/blood</item><item name="android:navigationBarColor">@color/blood</item><item name="android:windowLightStatusBar">false</item><item name="android:windowLightNavigationBar">false</item></style></resources>

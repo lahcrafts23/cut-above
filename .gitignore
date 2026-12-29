@@ -1,2 +1,5 @@
 __pycache__/
 tools/deer
+*.apk
+*.p12
+*.jks
