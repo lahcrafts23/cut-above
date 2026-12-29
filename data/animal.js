@@ -1,7 +1,7 @@
 // The animal you are working on. The deer guide is the master copy; sheep, goat, pig and cattle share its joints, seams and moves,
 // so they start from it and change what is different: names, hygiene and health checks, skinning, ageing, fat, cooking and the law.
 // The choice is read once when the app starts. Switching animals saves it and reloads.
-import {PIECES as P0} from './pieces.js';import * as D from './deer.js';import * as C from './course.js';import {JOBS as J0} from './moves.js';import {CUTS as L0} from './cuts.js';import {HARM as H0} from './harm.js';import * as G from './levels.js';import {VIEWS as V0} from './views.js';import {PTS} from './points.js';
+import {PIECES as P0} from './pieces.js';import * as D from './deer.js';import * as C from './course.js';import {JOBS as J0} from './moves.js';import {CUTS as L0} from './cuts.js';import {HARM as H0} from './harm.js';import * as G from './levels.js';import {offal} from './offal.js';import {VIEWS as V0} from './views.js';import {PTS} from './points.js';
 export const PACKS={
  deer:{a:'deer',the:'deer',many:'deer',name:'Deer',meat:'venison',kg:100,list:null},
  sheep:{a:'sheep',the:'sheep',many:'sheep',name:'Sheep',meat:'lamb or mutton',kg:55,sexes:['Ewe','Wether','Ram'],yield:{live:.33,gutted:.42,carcass:.66},ages:['Lamb, under 1 year','Hogget, 1 to 2 years','Mutton, over 2 years']},
@@ -27,7 +27,11 @@ export const tx=s=>RULES.reduce((t,[a,b])=>t.replace(a,b),s);
 const IDS=new Set(['id','img','lift','end','line','how','cut','k','do','kind','axis','tool','kit','cap','best','piece','part','after','need','needs']);
 const walk=(o,k)=>typeof o==='string'?(IDS.has(k)||/^[a-z_0-9]+$/.test(o)?o:tx(o)):Array.isArray(o)?o.map(x=>walk(x,k==='on'||k==='need'||k==='needs'?'id':k==='do'?'':k)):o&&typeof o==='object'&&!(o instanceof RegExp)?Object.fromEntries(Object.entries(o).map(([a,b])=>[a,walk(b,a)])):o;
 const T=o=>DEER?o:walk(o);
+// Animals whose offal has been filmed.
+const OFFAL=['deer','sheep','pig'].includes(KIND)?offal(KIND):null;
+export const MORE=OFFAL&&{list:OFFAL.more,rules:OFFAL.rules};
 export const CUTS=T(D.CUTS),USES=T(D.USES),FIT=T(D.FIT),EXTRAS=T(D.EXTRAS),COOL=T(D.COOL),SOURCES=D.SOURCES,FIRST=T(C.FIRST),WORDS=T(C.WORDS),LESSONS=T(C.LESSONS),JOBS=T(J0),LINE=T(L0),HARM=T(H0),LEVELS=T(G.LEVELS),FULL=T(G.FULL),TROUBLE=T(G.TROUBLE),VIEWS=V0,PIECES=T(P0);
+if(OFFAL){Object.assign(JOBS,OFFAL.jobs);Object.assign(LINE,OFFAL.cuts);Object.assign(HARM,OFFAL.harm);Object.assign(TROUBLE,OFFAL.trouble);LESSONS.push(OFFAL.lessons)}
 export let STAGES=T(D.STAGES),SAFETY=T(D.SAFETY);
 // Animals whose pieces have been filmed cut open.
 const SLICED=['deer','sheep','pig'];if(!SLICED.includes(KIND))for(const k in PIECES)delete PIECES[k].open;
