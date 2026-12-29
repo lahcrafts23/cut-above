@@ -2,7 +2,7 @@
 "version": "1.12",
 "shell": 2,
 "notes": "Sheep added, with its own pictures, cuts and 3D model. Smoother, more natural coats on the 3D animals.",
-"build": 29,
+"build": 30,
 "files": {
 "css/app.css": "311935c7f42e69971f20c84c686fd6f0ceb80d30881b766a1668ee66fd718837",
 "data/animal.js": "3aee9c1dc59ef9d8ee236645231e7a2c2dd79a4c2f24047ed5920e873c5bd2f5",
@@ -404,7 +404,7 @@
 "js/app.js": "ef6d8e00dc2b5aed767de72559c6404448d6a90b3bfeeef849f73988a69bee6b",
 "js/course.js": "e93d623eab9e50c342124872b2a8160d46fc65f9b48bd641496fa43a08f76c94",
 "js/find.js": "79da83efbfd8ce68e387a430f70c53664b0563c40a7d82401e41a4a04c190978",
-"js/game.js": "f42373819e8909ecd8ac76948e190f9b3c62798b080e555987bd2879f0fb1c20",
+"js/game.js": "0322f886880cd864b23198f04749d1a6d7d9adedf0ca0787aa00a30c2319ea00",
 "js/harm.js": "552ef8ab2f8cc3e65166971a02d44a20a925c46a8fb0257032beec8c4db3a62e",
 "js/plan.js": "e619766a48cb0186156bb1094b44d3d1341248a8ab7417badecb5f319ffefbef",
 "js/store.js": "f5aeafdc5e4ab125b90b7e6dc97f9ad9ce4be53e586946f7ee636e4b748be188",
