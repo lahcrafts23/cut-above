@@ -16,7 +16,7 @@ def shoot(fn,out):
     lin=(c[:,:3]/255.)**2.2;I=c[:,3];q=np.ones((nv,4),np.float32);q[:,:3]=lin;attr('col','FLOAT_COLOR','color',q);attr('rest','FLOAT_VECTOR','vector',rst)
     meat=(I>=1)&(I<=12);organ=((I>=19)&(I<=25))|(I==27);bone=I==13;hide=(I==14)|(I==26);HASMEAT=meat.any()
     rg=np.full(nv,.75);rg[I==16]=.05;rg[I==18]=.32;rg[I==15]=.42;rg[I==17]=.5;rg[bone]=.42;rg[organ]=.24;rg[I==25]=.30
-    if SP=='pig':rg[hide]=.42
+    if SP=='pig':rg[hide]=.62
     attr('meat','FLOAT','value',meat);attr('wet','FLOAT','value',meat|organ|bone);attr('rgh','FLOAT','value',rg);attr('blood','FLOAT','value',np.where(bone,.55 if HASMEAT else .06,np.where(organ,.30,0)))
     if hide.any():
         q2=q.copy();k=hide|(I==16)*0>0;q2[k,:3]*=1 if SP=='pig' else .85 if COAT else .62;m.attributes['col'].data.foreach_set('color',q2.ravel())
