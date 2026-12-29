@@ -258,10 +258,10 @@ static R map1(V p){if(SP){RAW=p;p=warp(p);SRC=p;}if(POSED){p=pose(p);SRC=p;}R r=
  if(SP)r.d*=SP==PIG?.50f:.70f;
  return r;}
 // where the lifted piece came from: lets colour and fibres stay with the meat
-static R map(V p){SRC=p;if(!S.mv)return map1(p);Scene k=S;S.off|=k.mv;S.mv=0;if(k.mvlimb&LOWER)S.limb|=UPPER;else{if(k.mvlimb&FORE)S.limb|=NOFORE;if(k.mvlimb&HIND)S.limb|=NOHIND;}R a=map1(p);S=k;
+static R map(V p){SRC=p;if(!S.mv)return map1(p);Scene k=S;S.off|=k.mv;S.mv=0;if(k.mvlimb&LOWER)S.limb|=UPPER;else{if(k.mvlimb&FORE)S.limb|=NOFORE;if(k.mvlimb&HIND)S.limb|=NOHIND;}R a=map1(p);S=k;V sa=SRC;
  V q=sub(sub(p,k.t),k.piv);float c=cosf(k.rot),n=sinf(k.rot);q=v(q.x*c+q.y*n,-q.x*n+q.y*c,q.z);c=cosf(k.rx);n=sinf(k.rx);q=add(v(q.x,q.y*c+q.z*n,-q.y*n+q.z*c),k.piv);
  float slope=1;if(k.bend!=0){float e=cl(dot(sub(q,k.piv),k.ba)/k.bl,0,1.1f);q=sub(q,mul(k.bd,k.bend*e*e));float g=1.5f*len(k.bd)*k.bend/k.bl;slope=1/sqrtf(1+g*g);}
- S.mv=0;S.off=~k.mv;S.limb=k.mvlimb;S.near=1;S.half=0;S.organs=0;R b=map1(q);S=k;b.d*=slope;if(b.d<a.d){SRC=q;return b;}return a;}
+ S.mv=0;S.off=~k.mv;S.limb=k.mvlimb;S.near=1;S.half=0;S.organs=0;SRC=q;R b=map1(q);S=k;b.d*=slope;if(b.d<a.d)return b;SRC=sa;return a;}
 static V grad(V p){float e=.12f;return norm(v(map(v(p.x+e,p.y,p.z)).d-map(v(p.x-e,p.y,p.z)).d,map(v(p.x,p.y+e,p.z)).d-map(v(p.x,p.y-e,p.z)).d,map(v(p.x,p.y,p.z+e)).d-map(v(p.x,p.y,p.z-e)).d));}
 static V fibre(int id,V p){switch(id){case NECK:return norm(v(-22,26,0));case SHOULDER:return norm(v(-10,-22,2));case FSHANK:return v(0,1,0);case BACKSTRAP:case TENDER:return norm(v(1,.02f,.05f));case RIBS:return norm(v(.8f,-.6f,0));case FLANK:return norm(v(.75f,.66f,0));case RUMP:return norm(v(.8f,-.6f,.1f));case SILVER:return norm(v(-.38f,-.92f,.1f));case KNUCKLE:return norm(v(-.22f,-.97f,0));case TOPSIDE:return norm(v(-.5f,-.86f,.1f));case HSHANK:return norm(v(.68f,-.73f,0));}return v(1,0,0);}
 static V blood(V p,V c,float amt){float b=ss(.52f,.68f,fbm(v(p.x*.22f+5,p.y*.10f,p.z*.22f)));return mx(c,v(.20f,.012f,.014f),b*amt);}
