@@ -1,6 +1,6 @@
 // "Learn every cut": meet it, watch it come off, do it yourself, then name it.
 import {S,save} from './store.js';import {FIRST,WORDS,LESSONS} from '../data/course.js';import {JOBS} from '../data/moves.js';import {CUTS as MEAT} from '../data/deer.js';import {CUTS} from '../data/cuts.js';
-import {ITEMS,choices,canSaw} from '../data/gear.js';import {$,esc,mix,pic,maskOf} from './ui.js';import {strip,drawLift} from './work.js';
+import {ITEMS,choices,canSaw} from '../data/gear.js';import {$,esc,mix,pic,maskOf} from './ui.js';import {strip,drawLift} from './work.js';import {forJob} from './real.js';
 const ALL=LESSONS.flatMap(g=>g.items),find=id=>ALL.find(x=>x.id===id),nameOf=x=>x.name||(x.cut?MEAT[x.cut].name:JOBS[x.id].name);
 const L=()=>S.learn||(S.learn={did:[],named:[],first:false});
 export function done(id){if(id==='neckjoint')id='neckbone';const l=L();if(!l.did.includes(id))l.did.push(id);save()}
@@ -19,7 +19,7 @@ export function lesson(id){const naming=id.endsWith('-name');id=id.replace('-nam
  return `<div class="pad"><a href="#learn">All cuts</a><h1 style="margin-top:8px">${esc(nameOf(x))}</h1>${x.aka?`<p><b>Also called:</b> ${esc(x.aka)}</p>`:''}</div>
  ${x.piece?`<div class="stage"><div data-pic="${x.piece}"></div></div>`:''}<div class="pad"><dl class="words"><dt>What it is</dt><dd>${esc(x.what||m.where)}</dd>${x.you?`<dt>On your own body</dt><dd>${esc(x.you)}</dd>`:''}<dt>What it looks like</dt><dd>${esc(x.looks)}</dd><dt>What it is for</dt><dd>${esc(x.use)}</dd></dl></div>
  ${x.on?`<div class="stage"><div data-pic="${x.on[0]}" data-part="${x.on[1]}"></div></div><div class="pad" style="padding-bottom:0"><p class="sm">Lit up: where it is on the deer.</p></div>`:''}
- <div class="pad"><h2>How to do it</h2><p><b>Use:</b> ${esc(ITEMS[K.best||c.best].name.toLowerCase())}. ${esc(K.best?K.why:c.why)}</p><button class="go wide" data-one="${id}">Do it yourself</button></div>
+ <div class="pad">${forJob(x.id)}<h2>How to do it</h2><p><b>Use:</b> ${esc(ITEMS[K.best||c.best].name.toLowerCase())}. ${esc(K.best?K.why:c.why)}</p><button class="go wide" data-one="${id}">Do it yourself</button></div>
  ${job.moves.map((v,k)=>`<div class="mv"><div class="stage"><div data-mv="${job===JOBS.neckjoint?'neckjoint':id}.${k}"></div></div><div class="pad"><p class="sm step"><b>Move ${k+1} of ${job.moves.length}</b> · ${esc(v.from)}</p><h3>${esc(v.t)}</h3><p>${esc(v.say)}</p>${v.hand?`<p><b>Other hand:</b> ${esc(v.hand)}</p>`:''}${v.see?`<p><b>You should see:</b> ${esc(v.see)}</p>`:''}${v.lift?'<button data-watch>Watch it</button>':''}</div></div>`).join('')}
  <div class="pad"><p><b>It should feel like:</b> ${esc(c.feel)}</p><p><b>Watch out:</b> ${esc(c.avoid)}</p><p><b>Then:</b> ${esc(c.next)}</p>
  ${m?`<div class="card"><h3>After it is off</h3><p><b>Trim:</b> ${esc(m.trim)}</p><p><b>Grain:</b> ${esc(m.grain)}</p><p><b>Bone:</b> ${esc(m.bone)}</p><p><b>Ageing:</b> ${esc(m.age)}</p></div>`:''}
