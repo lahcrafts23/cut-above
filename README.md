@@ -21,3 +21,5 @@ Raise `shell` in `version.json`, `SHELL` in `Main.java` and the APK version code
 Gear pictures are in `img/gear`. `data/photos.js` lists the real photos and their photographers (CC BY 2.0); the rest are computer-made.
 
 `data/cuts.js` holds the tool choice and step-by-step detail for every cut in the game. `img/tools` holds the knife cut-outs.
+
+`data/harm.js` holds the real-life consequences of each bad cut, and `js/harm.js` paints the damage and handles trimming it away.
