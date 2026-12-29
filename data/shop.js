@@ -9,3 +9,16 @@ export const ASK={
  sausage:['I’m making my own sausages. What should I use?','I’ve bought a sausage filler. What goes in it?'],
  smoke:['I’m making jerky. What have you got that’s lean?','I’ve built a smoker. What should I put in it?']};
 export const SAY={3:['Perfect. That’s just what I was after.','You know your stuff!','Spot on, thank you.'],2:['That’ll do nicely.','Good choice, thanks.'],1:['Hmm, all right. I’ll give it a go.','If you say so…'],0:['No, that won’t work for me.','I don’t think that’s right.'],late:['Sorry, I can’t wait any longer.']};
+// Everything in the shop starts basic and gets better one step at a time. Level 0 is what you start with.
+export const TRACKS=[
+ {id:'bench',n:'Bench',L:[['Planks on sawhorses','Your tray holds 8 portions.'],['Butcher’s block',70,'A solid maple block. Your tray holds 14 portions.'],['Steel bench',350,'One more portion from every piece you cut here. Your tray holds 20.']]},
+ {id:'rail',n:'Hanging place',L:[['Rope over a beam','Holds one animal.'],['Chain hoist',90,'Lifts the animal to the right height, so you save one more portion from every piece you take off it.'],['Overhead rail',420,'Two animals can hang at once.']]},
+ {id:'cold',n:'Cold storage',L:[['Chilly bin and ice','Holds 6 portions.'],['Old fridge',80,'Holds 14 portions.'],['Walk-in chiller',500,'Holds 40 portions, and a whole skinned animal can hang inside to age.'],['Ageing racks',900,'Holds 60 portions. Every cut in the chiller gains a star after a day.']]},
+ {id:'count',n:'Counter',L:[['Folding table','Shows 6 portions. Meat left out loses a star each day.'],['Wooden counter',60,'Shows 14 portions. Meat left out still loses a star each day.'],['Glass display fridge',380,'Shows 30 portions and keeps them cold, so nothing goes off.']]},
+ {id:'shell',n:'The building',L:[['Tin shed','Bare concrete and one light bulb.'],['Painted boards',120,'A sealed floor, proper lights and a window. Customers pay 10% more.'],['White tiles',600,'Tiled walls and floor that wash down clean. Customers pay 25% more.']]}];
+// People you can hire. Each needs a rank first, so you learn the job before you hand it over.
+export const STAFF=[
+ {id:'shelf',n:'Mere',job:'Shelf hand',p:150,rank:100,d:'Carries your tray to the counter, puts the rest in the cold, and fills the gaps.'},
+ {id:'cutter',n:'Tama',job:'Apprentice',p:400,rank:350,d:'Does the cutting jobs you have already done at three stars. The rest are still yours to learn.'},
+ {id:'seller',n:'June',job:'Counter hand',p:700,rank:900,d:'Sells from the counter for you, at a little under your price.'},
+ {id:'hunter',n:'Joe',job:'Hunter',p:1200,rank:1800,d:'Brings in an animal when there is nothing hanging.'}];

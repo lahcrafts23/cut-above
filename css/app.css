@@ -87,3 +87,8 @@ button.gp{width:76px;height:76px;min-height:0;padding:0;border:0;flex:none;borde
 #say{position:absolute;left:50%;top:70px;translate:-50% 0;width:max-content;max-width:min(86%,460px);background:#1c0e0fd9;border-radius:9px;padding:8px 14px;text-align:center;font-weight:700;pointer-events:none}#say:empty{display:none}
 #wp{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#1c0e0f66;padding:12px;z-index:3}#wp .card{background:var(--card);color:var(--ink);border-radius:12px;padding:16px 20px;width:min(480px,100%);max-height:100%;overflow:auto;border:0}#wp h1{margin:0 0 6px;font-size:1.6rem}#wp ul{margin:0 0 12px;padding-left:20px}#wp li{margin:4px 0}#wp .big{margin:0 0 4px;font-size:2rem;line-height:1.1}
 @media(max-height:380px){#wp .card{font-size:.94rem;padding:12px 18px}#wp h1{font-size:1.35rem}}
+
+.room .wt a.btn{background:#1c0e0fd9;color:#fff;border:1.5px solid #ffffff59;min-height:46px;font-weight:700}.room .hint:empty{display:none}.room .hint{color:#ffd45e;font-weight:700}#signs button{position:absolute;white-space:nowrap;translate:-50% -100%;min-height:40px;padding:4px 14px;font-size:.98rem;z-index:1}#signs button.on{background:#ffd45e;color:#2b0b0e;border-color:#ffd45e}#signs button[hidden]{display:none}
+#act{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:14px;z-index:2;width:min(300px,46%);background:#1c0e0fe6;border-radius:12px;padding:12px;display:grid;gap:8px}#act[hidden]{display:none}#act p{margin:0;font-size:.98rem;line-height:1.35}#act b{display:block;font-size:1.1rem}
+@media(orientation:portrait){#act{left:12px;right:12px;width:auto;bottom:12px}.room #stick{top:calc(100% - 300px)}.room .hint{display:none}}
+#app .cl:disabled{opacity:.8}
