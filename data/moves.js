@@ -107,7 +107,7 @@ fshank:{name:'Take off the fore shank',end:'i_fshank',moves:[
  {lift:'p_elbow',from:'Outside of the shoulder',do:'pull',t:'Bend the elbow',say:'The fore shank is the forearm. Bend it and feel for the elbow. The gap is at the crease.',pts:[[.5,.85],[.58,.8],[.65,.74]],see:'The arm folds at one place. Cut at that crease.'},
  {img:'s_out',from:'Outside of the shoulder',do:'cut',key:1,t:'Cut round the elbow',say:'Cut across over the gap, following the white line.',zoom:[.49,.66,1.9],pts:[[.418,.645],[.45,.67],[.495,.672],[.545,.65]]},
  {img:'s_in',from:'Turned over, inside',do:'cut',t:'Finish on the inside',say:'Turn it over and join the cut up. Then push the tip through the joint, and bend it until it lets go.',zoom:[.51,.64,1.9],pts:[[.455,.64],[.49,.612],[.54,.61],[.585,.635]],bad:'You missed the joint and hit bone.'},
- {lift:'p_fshank',from:'Outside of the shoulder',do:'pull',t:'Pull the shank off',say:'Pull the forearm straight down, away from the elbow.',pts:[[.5,.68],[.49,.8],[.47,.95]],see:'The elbow joint, clean and white.'}]},
+ {lift:'p_fshank',from:'Outside of the shoulder',do:'pull',t:'Pull the shank off',say:'Pull the forearm straight down, away from the elbow.',pts:[[.5,.66],[.49,.78],[.47,.92]],see:'The elbow joint, clean and white.'}]},
 boneout:{name:'Bone out the shoulder',end:'s_out2',moves:[
  {img:'s_out2',from:'Outside of the shoulder',do:'tap',t:'Feel for the ridge',say:'The shoulder blade is a flat bone with a sharp ridge down its middle. Feel for that ridge through the meat and tap it.',pts:[[.52,.28]]},
  {img:'s_out2',from:'Outside of the shoulder',do:'cut',key:1,t:'Down one side of the ridge',say:'Cut down one side of the ridge, all the way to the flat bone.',pts:[[.43,.12],[.475,.23],[.525,.34],[.575,.45]]},
