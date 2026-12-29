@@ -30,40 +30,13 @@ typedef struct{int skin,muscle,bones,organs,open;unsigned off;float skinx;int ha
  // bend: the piece curls by bd, more the further it is from piv along ba (bl = how far to the end). org: how far the insides have slid.
  float bend;V bd,ba;float bl;V org;}Scene;
 enum{NOFORE=1,NOHIND=2,FORE=4,HIND=8,NECKB=16,NOBONE=32,TAILUP=64,KEEP=128,LOWER=256,UPPER=512};
-static __thread Scene S;static int MESH=0; // meshes skip fur detail; the shader adds it
+static int POSED=0,COARSE=0,FILMING=0;static __thread V SRC;static __thread Scene S;static int MESH=0; // meshes skip fur detail; the shader adds it
 #define OFF(i) (S.off>>(i)&1)
 typedef struct{float d;int id;float r1,r2;}R; // r1,r2: two nearest parts, for the seams between them
 static __thread float GAP=9;
 static void u(R*r,float d,int id,float k){if(d<r->r1){r->r2=r->r1;r->r1=d;}else if(d<r->r2)r->r2=d;if(d<r->d)r->id=id;r->d=k>0?smin(r->d,d,k):fminf(r->d,d);}
 static float torso(V p){ // smooth trunk volume, used by hide, ribs and cavity
  float d=ell(p,v(-22,80,0),v(33,24.5f,13.6f));d=smin(d,ell(p,v(12,82,0),v(33,20.5f,16)),14);d=smin(d,ell(p,v(38,88,0),v(18,15,12)),10);return d;}
-static float bonesF(V p,int inner){V m=p;m.z=fabsf(p.z);float d=1e9;int only=S.limb&(FORE|HIND|NECKB);if(S.limb&NOBONE)return d;
- if(!only){
- // spine
- float sx=cl(p.x,-44,46);float sy=96+2.2f*sinf((sx+10)*.045f);float kn=.35f*cosf(p.x*2*M_PI/4.2f);
- d=len(v(p.x-sx,p.y-sy,p.z))-1.9f-kn;
- {float cx=roundf(p.x/4.2f)*4.2f;cx=cl(cx,-42,42);float h=cx<-14?8.5f:5.f;d=fminf(d,cone(p,v(cx,sy,0),v(cx+1.4f,sy+h,0),.75f,.7f));if(cx>8&&cx<34)d=fminf(d,cone(m,v(cx,sy-.5f,0),v(cx-.5f,sy-1.2f,6.6f),.75f,.6f));}
- }
- // neck bones
- if(!only||(only&NECKB)){V a=v(-44,94,0),b=v(-66,116,0),q=sub(p,a),e=sub(b,a);float t=cl(dot(q,e)/dot(e,e),0,1);d=smin(d,len(sub(q,mul(e,t)))-2.3f-.7f*cosf(t*2*M_PI*6),1);}
- if(!only){
- // ribs: 13 curved rods lying just inside the trunk surface
- {float tr=torso(p);float lean=(p.y-80)*.28f;float rx=(p.x+lean);float i=cl(roundf((rx+42)/4.1f),0,12);float off=rx+42-i*4.1f;float low=58+fmaxf(0,i-7)*4.2f;float dd=sqrtf(off*off+(tr+1.3f)*(tr+1.3f))-.95f;dd=fmaxf(dd,low-p.y);dd=fmaxf(dd,p.y-97);d=smin(d,dd,.8f);}
- d=fminf(d,cone(p,v(-45,63,0),v(-14,57.5f,0),1.5f,1.4f));} // breastbone
- // fore limb
- if(only?only&FORE:!(S.limb&NOFORE)&&(!OFF(SHOULDER)||!S.muscle)){
- if(!(S.limb&LOWER)){float bl=cone(m,v(-31,95,8.2f),v(-45,71,10.5f),4.6f,1.5f);bl=fmaxf(bl,fabsf(m.z-(8.2f+(95-m.y)*.096f))-.55f);d=fminf(d,bl);d=fminf(d,cone(m,v(-37,86,9.4f),v(-44.5f,72,11.3f),.5f,.9f));}
- if(!(S.limb&LOWER))d=smin(d,cone(m,v(-46,69,10.5f),v(-34,57,9.4f),2.1f,1.9f),1.2f);if(!(S.limb&UPPER)){d=smin(d,cone(m,v(-34,57,9),v(-36,34,8),1.7f,1.5f),1);d=fminf(d,cone(m,v(-31,61,9),v(-34,53,9),1.1f,.8f));
- d=smin(d,cone(m,v(-36,32,8),v(-36,9,8),1.5f,1.3f),1);}}
- // pelvis
- if(!only){
- d=smin(d,cone(m,v(30,98,9),v(45,87,8),1.8f,2.2f),1.5f);d=smin(d,cone(m,v(45,87,8),v(57,85,5),2,1.6f),1.5f);d=smin(d,cone(m,v(45,86,7),v(43,77,0),1.4f,1.3f),1.2f);}
- // hind limb
- if(only?only&HIND:!(S.limb&NOHIND)){
- if(!(S.limb&LOWER)){d=fminf(d,len(sub(m,v(45,86,9.6f)))-2.4f);d=smin(d,cone(m,v(45,85,10.4f),v(33,62,10),1.8f,2.3f),1.2f);d=fminf(d,ell(m,v(29.5f,61,10),v(1.4f,2.2f,1.4f)));}
- if(!(S.limb&UPPER)){d=smin(d,cone(m,v(33,59,9.6f),v(52,44,8),1.9f,1.4f),1);d=fminf(d,cone(m,v(52,44,8),v(56.5f,49,8),1.5f,1.4f));d=smin(d,cone(m,v(52,42,8),v(48,9,8),1.7f,1.3f),1);}}
- if(!only&&!S.muscle&&!S.skin&&!inner){d=smin(d,cone(p,v(-68,120,0),v(-91,108,0),5.2f,2.2f),2);d=fmaxf(d,-(len(sub(m,v(-74,120,4.6f)))-1.7f));d=fminf(d,cone(m,v(-69,112,3),v(-89,104.5f,1),1.5f,.9f));}
- return d;}
 // A bent branch, thinning to the tip. Red stag antlers are all curves.
 static float branch(V p,V a,V b,V c,float r1,float r2){float d=1e9f;V q=a;float k=r1;for(int i=1;i<=7;i++){float t=i/7.f;V n=add(add(mul(a,(1-t)*(1-t)),mul(b,2*t*(1-t))),mul(c,t*t));float e=mixf(r1,r2,powf(t,1.25f));d=smin(d,cone(p,q,n,k,e),.25f);q=n;k=e;}return d;}
 static float antler(V m){if(m.y<121||len(sub(m,v(-65,143,13)))>38)return fmaxf(2,len(sub(m,v(-65,143,13)))-30);
@@ -72,6 +45,51 @@ static float antler(V m){if(m.y<121||len(sub(m,v(-65,143,13)))>38)return fmaxf(2
  d=smin(d,branch(m,v(-66,127.4f,4.4f),v(-78,125.5f,8),v(-83,135.5f,8.5f),1.25f,.22f),.9f);d=smin(d,branch(m,v(-62.2f,130.6f,7),v(-74,130.5f,12.5f),v(-78.5f,141,13),1.1f,.22f),.9f);
  d=smin(d,branch(m,v(-56.4f,142.5f,15.8f),v(-65,142,20.5f),v(-70.5f,151.5f,21),1.1f,.2f),.8f);d=smin(d,branch(m,v(-55.6f,152,18.2f),v(-50,157,20),v(-49,162.5f,21),1.05f,.22f),.7f);
  V q=v(m.x*2.1f,m.y*.42f,m.z*2.1f);return d+.16f*(noise(q)-.5f)+.12f*(noise(mul(m,2.6f))-.5f);}
+static float smax(float a,float b,float k){return -smin(-a,-b,k);}
+// A flat plate of bone between two points: w wide along s, th thick.
+static float blade(V p,V a,V b,V s,float wa,float wb,float th){V e=sub(b,a),q=sub(p,a);float l=len(e);e=mul(e,1/l);float t=dot(q,e);s=norm(sub(s,mul(e,dot(s,e))));V n=v(e.y*s.z-e.z*s.y,e.z*s.x-e.x*s.z,e.x*s.y-e.y*s.x);float x=fabsf(dot(q,s))-mixf(wa,wb,cl(t/l,0,1)),y=fabsf(dot(q,n))-th,z=fabsf(t-l*.5f)-l*.5f;return hypotf(hypotf(fmaxf(x,0),fmaxf(y,0)),fmaxf(z,0))+fminf(fmaxf(x,fmaxf(y,z)),0)-.22f;}
+static float bonesF(V p,int inner){V m=p;m.z=fabsf(p.z);float d=1e9;int only=S.limb&(FORE|HIND|NECKB);if(S.limb&NOBONE)return d;V X=v(1,0,0);
+ if(!only){ // spine: a drum for each bone, a blade on top, wings to the side
+  float per=4.2f,i=cl(roundf(p.x/per),-10,10),cx=i*per,sy=96+2.2f*sinf((cx+10)*.045f),q=p.x-cx;
+  d=fmaxf(hypotf(p.y-sy,p.z*.95f)-1.45f-.13f*q*q,fabsf(q)-1.93f)-.12f;
+  d=smin(d,len(sub(m,v(cx,sy+1.7f,.9f)))-.85f,.8f); // arch
+  for(int k=-1;k<=1;k++){float c2=(i+k)*per;if(c2<-43||c2>43)continue;float s2=96+2.2f*sinf((c2+10)*.045f),h=c2<-14?6.4f+2.9f*expf(-powf((c2+32)/9,2)):4.3f,ln=c2<-6?2.6f:-.9f;if(c2>30)h=2.8f;
+   d=smin(d,blade(p,v(c2+.2f,s2+1.4f,0),v(c2+ln,s2+h,0),X,1.15f,c2<-6?.62f:1.15f,.14f),.7f);
+   d=smin(d,len(sub(m,v(c2+2,s2+2.1f,1.0f)))-.62f,.6f);
+   if(c2>8&&c2<32)d=smin(d,blade(m,v(c2,s2-.2f,1),v(c2-1.6f,s2-1.0f,6.4f),X,.95f,.60f,.10f),.6f);else if(c2<8)d=smin(d,len(sub(m,v(c2-.6f,s2+1.0f,2.3f)))-.72f,.8f);}}
+ if(!only||(only&NECKB)){V a=v(-44,94,0),b=v(-65,115,0),e=sub(b,a),q=sub(p,a);float l=len(e);e=mul(e,1/l);V up=v(e.y,-e.x,0);if(up.y<0)up=mul(up,-1);float t=dot(q,e),per=l/6,i=cl(floorf(t/per),0,5),c=(i+.5f)*per,h=dot(q,up),u2=t-c;
+  float k=fmaxf(hypotf(h,p.z*.85f)-1.75f-.09f*u2*u2,fabsf(u2)-per*.47f)-.15f;V o=add(a,mul(e,c));k=smin(k,blade(m,add(o,v(0,0,.8f)),add(add(o,mul(up,-1.1f)),v(1.2f,-.8f,3.3f)),e,1.5f,1.0f,.25f),.8f);k=smin(k,blade(p,add(o,mul(up,1.2f)),add(o,mul(up,2.9f)),e,1.5f,.9f,.2f),.7f);k=smin(k,len(sub(m,add(add(o,mul(up,1.1f)),v(-.9f,.9f,1.7f))))-.85f,.7f);d=fminf(d,k);}
+ if(!only){ // ribs are flat straps; gristle carries them to the breastbone
+ {float tr=torso(p),lean=(p.y-80)*.28f,rx=p.x+lean,i=cl(roundf((rx+42)/4.1f),0,12),off=rx+42-i*4.1f,low=58+fmaxf(0,i-7)*4.2f;float w=.62f+.38f*ss(88,66,p.y),dd=hypotf(off/w,(tr+1.3f)/.42f);dd=(dd-1)*.42f;dd=fmaxf(dd,low-p.y);dd=fmaxf(dd,p.y-96.5f);d=smin(d,dd,.5f);}
+ {float x=cl(p.x,-45,-14),t=(x+45)/31;d=smin(d,len(v(p.x-x,(p.y-(62.5f-5*t)),p.z*.62f))-1.15f-.22f*cosf(p.x*1.55f),.6f);}}
+ if(only?only&FORE:!(S.limb&NOFORE)&&(!OFF(SHOULDER)||!S.muscle)){
+ if(!(S.limb&LOWER)){ // shoulder blade with its ridge, then the upper arm
+  V t=v(-31,95,8.2f),g=v(-45,71.4f,10.5f),e=norm(sub(g,t)),s=norm(v(e.y,-e.x,0));V q=sub(m,t);float L=len(sub(g,t)),a=dot(q,e),b=dot(q,s),w=mixf(6.1f,1.4f,powf(cl(a/L,0,1),.72f)),n=m.z-(8.2f+a/L*2.3f)-.02f*b*b*.5f;
+  float bl=smax(smax(fabsf(b+.6f)-w,-a-.3f,1.6f),a-L,1.2f);bl=smax(bl,fabsf(n)-.30f-.22f*ss(L-9,L,a),.25f);bl=smin(bl,ell(m,v(-45,71.6f,10.5f),v(1.9f,1.7f,1.7f)),1);float rd=fmaxf(fabsf(b+1.4f-.02f*a)-.2f,fmaxf(fabsf(n-.9f*ss(1,L*.7f,a))-1.0f*ss(0,L*.6f,a),fmaxf(-a+2,a-L+2.5f)));bl=smin(bl,rd-.12f,.5f);d=fminf(d,bl);
+  float h=cone(m,v(-45.2f,68.6f,10.5f),v(-35,58,9.5f),1.45f,1.35f);h=smin(h,ell(m,v(-44.8f,69,10.2f),v(2.4f,2.3f,2.2f)),1);h=smin(h,ell(m,v(-46.8f,69.8f,12),v(1.3f,1.6f,1)),.7f);h=smin(h,cone(m,v(-35,57.6f,8.3f),v(-35,57.6f,10.7f),1.55f,1.45f),1);d=fminf(d,h);}
+ if(!(S.limb&UPPER)){float f=cone(m,v(-34.6f,55.6f,9),v(-35.8f,35,8),1.25f,1.2f);f=smin(f,cone(m,v(-34.6f,55.4f,8),v(-34.6f,55.4f,10),1.35f,1.3f),1);f=smin(f,cone(m,v(-36,34.6f,7.1f),v(-36,34.6f,8.9f),1.35f,1.35f),1);
+  f=smin(f,cone(m,v(-29.8f,61.6f,9),v(-32.6f,53,9),.95f,.8f),.6f);f=smin(f,cone(m,v(-32.6f,53,9),v(-34.4f,40,8.4f),.75f,.45f),.4f); // elbow point
+  for(int k=0;k<4;k++)f=fminf(f,ell(m,v(-36.3f+(k&1)*.3f,(k&2)?31.3f:32.9f,(k&1)?7.1f:8.9f),v(1.25f,.85f,.95f)));
+  f=fminf(f,smin(cone(m,v(-36,29.4f,8),v(-36,13,8),1.35f,1.15f),fminf(cone(m,v(-36,11.8f,7.1f),v(-36,11.8f,7.3f),1.15f,1.15f),cone(m,v(-36,11.8f,8.7f),v(-36,11.8f,8.9f),1.15f,1.15f)),.7f));
+  if(!S.skin&&!S.muscle)for(int k=0;k<2;k++){float z=k?9.1f:6.9f;f=fminf(f,smin(cone(m,v(-36.6f,9.6f,z),v(-37.8f,6.6f,z),.95f,.75f),fminf(cone(m,v(-38.2f,5.6f,z),v(-38.7f,4.4f,z),.8f,.8f),cone(m,v(-38.4f,2.6f,z),v(-40.8f,1.5f,z),1.05f,.5f)),.2f));}d=fminf(d,f);}}
+ if(!only){ // pelvis: flared wing, socket, seat bone, floor
+ float w=blade(m,v(29.5f,98.6f,7.2f),v(41,89.6f,8),v(.5f,.65f,.35f),3.3f,1.0f,.28f);w=smin(w,cone(m,v(27.6f,97,10),v(29,97.4f,8.6f),.9f,1.0f),1.2f);w=smin(w,cone(m,v(39,91,8),v(45,87,7.9f),1.35f,2.1f),1.5f);w=smin(w,cone(m,v(46,87,7.4f),v(56.5f,85.4f,5.4f),1.4f,1.35f),1.2f);w=smin(w,cone(m,v(56,86.5f,5.8f),v(58,83.4f,5),1.2f,.9f),.8f);w=smin(w,cone(m,v(45,86,6.8f),v(42.5f,78.6f,.6f),1.15f,.95f),1);w=smin(w,cone(m,v(42.5f,78.4f,.6f),v(54,79.6f,.6f),1.0f,.8f),1);w=smin(w,cone(m,v(54,79.8f,.8f),v(56.4f,84,4.6f),.9f,1.0f),1);d=smin(d,w,.8f);}
+ if(only?only&HIND:!(S.limb&NOHIND)){
+ if(!(S.limb&LOWER)){float f=len(sub(m,v(45,86,9.4f)))-1.95f;f=smin(f,cone(m,v(45,85.6f,9.6f),v(43.4f,83.6f,11.6f),1.15f,1.4f),.8f);f=smin(f,ell(m,v(45.6f,86.6f,12.6f),v(1.6f,2.4f,1.15f)),1.2f);f=smin(f,cone(m,v(43.4f,82.6f,11.4f),v(34.6f,65,10),1.45f,1.45f),1.2f);f=smin(f,cone(m,v(34.6f,62.4f,8.6f),v(35.4f,61.6f,8.7f),1.65f,1.6f),1);f=smin(f,cone(m,v(34.6f,62.4f,11.3f),v(35.4f,61.6f,11.2f),1.65f,1.6f),1);d=fminf(d,f);if(!S.muscle||!OFF(KNUCKLE))d=fminf(d,ell(m,v(31.5f,62.6f,10),v(1.05f,1.9f,1.35f)));}
+ if(!(S.limb&UPPER)){float f=cone(m,v(34.4f,58.6f,8.8f),v(34.6f,58.6f,11),1.6f,1.6f);f=smin(f,cone(m,v(35,58,9.8f),v(50.6f,45.4f,8),1.45f,1.15f),1.4f);f=smin(f,cone(m,v(32.6f,58.6f,10),v(38.6f,53.4f,9.4f),.95f,.6f),.9f);f=smin(f,cone(m,v(51,45,7.1f),v(51,45,9),1.3f,1.3f),.9f);
+  f=fminf(f,smin(cone(m,v(52.4f,42.6f,8.5f),v(55.6f,48.2f,8.6f),1.05f,.95f),ell(m,v(56.1f,49.2f,8.6f),v(1.15f,1.3f,1.1f)),.6f));f=smin(f,ell(m,v(51.6f,42,8),v(1.75f,1.6f,1.55f)),.4f);f=fminf(f,ell(m,v(51.3f,39.6f,8),v(1.7f,.8f,1.6f)));
+  f=fminf(f,smin(cone(m,v(51,38,8),v(48.8f,13,8),1.4f,1.15f),fminf(cone(m,v(48.6f,11.8f,7.1f),v(48.6f,11.8f,7.3f),1.15f,1.15f),cone(m,v(48.6f,11.8f,8.7f),v(48.6f,11.8f,8.9f),1.15f,1.15f)),.7f));
+  if(!S.skin&&!S.muscle)for(int k=0;k<2;k++){float z=k?9.1f:6.9f;f=fminf(f,smin(cone(m,v(48,9.6f,z),v(46.8f,6.6f,z),.95f,.75f),fminf(cone(m,v(46.4f,5.6f,z),v(45.9f,4.4f,z),.8f,.8f),cone(m,v(46.2f,2.6f,z),v(43.8f,1.5f,z),1.05f,.5f)),.2f));}d=fminf(d,f);}}
+ if(!only&&!S.muscle&&!S.skin&&!inner){ // skull
+  float k=ell(p,v(-69.5f,118,0),v(6.3f,4.5f,4.1f));k=smin(k,cone(p,v(-75,117,0),v(-88,109.4f,0),3.7f,1.7f),2);k=smin(k,blade(p,v(-84,110.6f,0),v(-92,106.6f,0),v(0,0,1),1.5f,1.1f,.35f),1);k=smin(k,cone(m,v(-79,112.6f,2.6f),v(-86,109,1.6f),1.35f,.8f),1.4f);
+  {V q=sub(m,v(-76.6f,117.6f,3.7f));float rg=hypotf(q.x*.88f,q.y);float ring=hypotf(rg-2.35f,(q.z-.3f)*.8f)-.55f;k=smin(k,ring,.8f);k=smax(k,-(hypotf(rg,fmaxf(-q.z-1.2f,0))-1.95f),.35f);} // eye socket
+  k=smin(k,blade(m,v(-79,114,4.3f),v(-69.4f,115,4.7f),v(0,1,0),.65f,.4f,.18f),.5f);k=smax(k,-ell(p,v(-90,109.4f,0),v(3.4f,1.1f,1.05f)),.3f); // cheek arch, nose opening
+  k=smin(k,cone(m,v(-66.5f,121.4f,3),v(-65.6f,125.6f,3.9f),1.6f,1.45f),1.1f);k=smin(k,ell(m,v(-63.6f,115,1.4f),v(1.3f,1.5f,1.1f)),.7f);
+  float j=blade(m,v(-69.6f,115,4.1f),v(-70.6f,107.4f,3.5f),X,1.0f,1.9f,.22f);j=smin(j,cone(m,v(-71.6f,107.8f,3.4f),v(-84,105,1.5f),1.25f,.75f),1);j=smin(j,cone(m,v(-84,105,1.5f),v(-91.2f,104,.55f),.7f,.5f),.6f);
+  for(int i=0;i<6;i++){float x=-74.2f-i*1.65f;V q=sub(m,v(x,111.2f+i*-.42f,2.75f-i*.20f));j=fminf(j,fmaxf(fmaxf(fabsf(q.x)-.70f,fabsf(q.z)-.45f),fabsf(q.y+.1f)-1.5f+.35f*fabsf(q.x))-.06f);} // cheek teeth
+  if(p.x<-89)j=fminf(j,blade(p,v(-91,104.3f,0),v(-92.4f,105.6f,0),v(0,0,1),.95f,1.15f,.10f));
+  if(!FILMING)k=fminf(k,antler(m));d=fminf(d,fminf(k,j));}
+ return d-.10f*(noise(mul(p,.9f))-.5f);}
 // The body with its hide off: one smooth surface that all the muscles share.
 static float flesh(V p){V m=p;m.z=fabsf(p.z);float d=torso(p)-.5f;
  d=smin(d,cone(m,v(-31,92,6.2f),v(-43,70,9.6f),9.6f,8.2f),8);d=smin(d,cone(m,v(-44,67,9.6f),v(-34,58,9),6.8f,4.7f),6);d=smin(d,cone(m,v(-34,58,9.2f),v(-35.6f,44,8.3f),4.6f,2.5f),4);d=smin(d,cone(m,v(-35.6f,44,8.3f),v(-36,30,8),2.3f,1.5f),2);d=smin(d,cone(m,v(-32.6f,50,8.6f),v(-33.6f,30,8),.9f,.55f),.8f);d=smin(d,ell(m,v(-36.2f,35,8),v(2.5f,2.4f,2.5f)),1.2f);
@@ -81,23 +99,25 @@ static float flesh(V p){V m=p;m.z=fabsf(p.z);float d=torso(p)-.5f;
  d=smin(d,cone(m,v(-20,100,2.2f),v(36,99.5f,3.6f),3.6f,4.2f),6);
  return d;}
 // Head and lower legs, shaped from red deer proportions.
-static float headF(V p){V m=p;m.z=fabsf(p.z);
- float d=ell(p,v(-71.5f,118.2f,0),v(7.6f,5.4f,5.3f)); // braincase
- d=smin(d,cone(p,v(-74,117,0),v(-90.5f,107.4f,0),5.2f,2.7f),2.5f); // long nose
- d=smin(d,cone(m,v(-90.2f,107.2f,.8f),v(-92.4f,105.6f,1.0f),2.35f,1.9f),1.6f); // muzzle pad
- d=smin(d,cone(m,v(-70,113.2f,3.1f),v(-88.5f,102.8f,1.1f),2.7f,1.25f),2.2f); // lower jaw
- d=smin(d,ell(m,v(-73,113.4f,3.6f),v(5.6f,4.4f,2.3f)),2); // cheek muscle
- d=smin(d,ell(m,v(-76.2f,120.5f,3.9f),v(3.4f,.9f,1.5f)),2.f); // brow
- d=smin(d,cone(m,v(-79,115.6f,3.7f),v(-85.5f,111,2.3f),1.2f,.8f),1.6f); // cheekbone
- d=smin(d,cone(m,v(-66.4f,123,3.4f),v(-65.6f,125.6f,3.9f),2,1.7f),1.4f); // antler stalks
- d+=.55f*expf(-powf(len(sub(m,v(-80.3f,115.9f,4.3f)))/.95f,2))*.8f; // tear gland in front of the eye
- {V q=sub(p,v(-90.9f,104.7f,0));float ln=fabsf(q.y-.52f*q.x);if(p.x<-82.5f&&p.x>-94)d+=.26f*expf(-ln*ln*22)*ss(-81.5f,-84.5f,p.x);} // mouth
- d+=.85f*expf(-powf(len(sub(m,v(-92.9f,107.3f,1.75f)))/.78f,2)); // nostril
- {V q=v((m.x+77.1f)*.70f+(m.y-118.05f)*.18f,(m.y-118.05f)*1.12f,(m.z-5.4f)*.4f);float l=len(q);d+=1.5f*expf(-powf(l/1.12f,4))-.22f*expf(-powf((l-1.62f)/.36f,2));} // eye opening with a lid round it
+static float headF(V p){V m=p;m.z=sqrtf(p.z*p.z+.05f);
+ float d=ell(p,v(-71,118.0f,0),v(7.4f,5.5f,5.2f)); // braincase
+ d=smin(d,cone(p,v(-74,116.6f,0),v(-89.4f,107.9f,0),4.9f,2.75f),3); // long nose, nearly straight
+ d=smin(d,cone(m,v(-88.6f,107.6f,1.0f),v(-91.2f,105.9f,1.35f),2.35f,2.05f),2.2f); // blunt, square muzzle
+ d=smin(d,cone(m,v(-69.6f,113.0f,3.0f),v(-86.8f,103.7f,1.0f),2.9f,1.25f),3); // lower jaw
+ d=smin(d,ell(p,v(-88.2f,103.3f,0),v(2.1f,1.15f,1.7f)),1.3f); // chin, set back from the top lip
+ d=smin(d,ell(m,v(-73,113.2f,3.5f),v(6,4.8f,2.2f)),2.4f); // cheek muscle
+ d=smin(d,ell(m,v(-76,119.6f,3.8f),v(4.0f,1.4f,1.7f)),2.6f); // bone over the eye
+ d=smin(d,cone(m,v(-78.5f,115.4f,3.7f),v(-85,111,2.4f),1.15f,.8f),2.2f); // cheekbone
+ d=smin(d,cone(m,v(-66.4f,122.6f,3.4f),v(-65.6f,125.6f,3.9f),2.1f,1.8f),2); // antler stalks
+ {V q=sub(m,v(-81.3f,115.3f,3.9f));float t=q.x*.80f+q.y*.60f,c=-q.x*.60f+q.y*.80f;d+=.42f*expf(-t*t*.55f-c*c*5);} // slit of the tear gland
+ {V q=sub(p,v(-91,104.9f,0));float ln=fabsf(q.y-.40f*q.x+.035f*q.x*q.x*(q.x>0?-.55f:0));if(p.x<-83.5f&&p.x>-94)d+=.20f*expf(-ln*ln*34)*ss(-83.6f,-86.5f,p.x);} // closed mouth
+ {V q=sub(m,v(-92.7f,107.7f,1.95f));float t=q.y*.9f+q.x*.35f,c=q.x*.6f+q.z*.5f;d+=1.0f*expf(-t*t*1.5f-c*c*2.6f);d-=.16f*expf(-powf((hypotf(t*.8f,c*1.3f)-1.15f)/.35f,2));} // nostril with a soft rim
+ d+=.18f*expf(-p.z*p.z*7)*ss(-91.5f,-92.8f,p.x); // groove between the nostrils
+ {V q=v((m.x+77.1f)*.66f+(m.y-118.05f)*.24f,(m.y-118.05f)*1.10f,(m.z-5.4f)*.35f);float l=len(q);d+=1.5f*expf(-powf(l/1.14f,4))-.20f*expf(-powf((l-1.62f)/.33f,2));d-=.10f*expf(-powf((l-2.2f)/.22f,2))*(m.y>118?1:.6f);} // eye with lids and a fold above
  return d;}
 static float ear(V m){V b=v(-64.8f,121.6f,4.3f),ax=norm(v(.42f,.46f,.80f)),up=norm(v(-.66f,.72f,-.07f));V e=sub(m,b);float t=dot(e,ax),L=16.5f;V sd=norm(v(ax.y*up.z-ax.z*up.y,ax.z*up.x-ax.x*up.z,ax.x*up.y-ax.y*up.x));float a=dot(e,up),c=dot(e,sd),k=cl(t/L,0,1);
  float w=3.5f*powf(sinf(M_PI*powf(.04f+.93f*k,.72f)),.8f)+.25f;float cup=(.34f-.16f*k)*(a*a)/fmaxf(w,.6f)*1.1f; // rolled at the base, open at the tip
- float th=.36f-.16f*k;float dd=hypotf(fmaxf(fabsf(a)-w,0),fmaxf(fabsf(c+cup-1.1f*(1-k))-th,0));dd=fmaxf(dd-.10f,fmaxf(-t-1,t-L));float base=cone(m,b,add(b,mul(ax,4)),1.9f,1.3f);return smin(dd*.6f,base,1.2f);}
+ float th=.36f-.16f*k+(COARSE?.45f:0);float dd=hypotf(fmaxf(fabsf(a)-w,0),fmaxf(fabsf(c+cup-1.1f*(1-k))-th,0));dd=fmaxf(dd-.10f,fmaxf(-t-1,t-L));float base=cone(m,b,add(b,mul(ax,4)),1.9f,1.3f);return smin(dd*.6f,base,1.2f);}
 static float shins(V m){float d=1e9f;
  // front: forearm, knee, cannon, fetlock, pastern
  d=cone(m,v(-34.4f,50,8.6f),v(-35.7f,34,8),3.1f,2.0f);d=smin(d,ell(m,v(-36.4f,32.4f,8),v(2.35f,3.5f,2.35f)),1.6f);d=smin(d,cone(m,v(-36,30,8),v(-36,13,8),1.55f,1.4f),1.4f);d=smin(d,cone(m,v(-34.4f,30,8),v(-34.2f,13,8),.85f,.9f),.9f);
@@ -110,9 +130,13 @@ static float hoof(V m,float x){float d=1e9f;for(int k=0;k<2;k++){float z=k?9.35f
   float top=5.6f+(q.x)*.36f,len2=3.3f;float w=1.32f*sqrtf(cl(1-powf((q.x+.4f)/len2,2)*.86f,.04f,1))*(1-.055f*(q.y-1));float h=fmaxf(q.y-top,.35f-q.y);float fr=-(q.x+3.5f-(q.y)*.46f);h=fmaxf(h,fr*.9f);h=fmaxf(h,q.x-2.5f-.15f*q.y);h=fmaxf(h,fabsf(q.z)-w);d=fminf(d,h-.12f);
   d=fminf(d,ell(m,v(x+3.6f,8.9f,k?9.2f:6.9f),v(.75f,1.15f,.65f)));} // dewclaws
  return d*.7f;}
+static V pose(V p){
+ if(p.z>1.5f&&p.y<66){float k=ss(66,30,p.y)*.55f+.45f*cl((66-p.y)/66,0,1);k*=ss(1.5f,4,p.z);if(p.x>4)p.x+=11.5f*k;else p.x-=9.f*k;} // far hind leg forward, far front leg back
+ if(p.x<-38&&p.y>76){float t=ss(-40,-72,p.x-(p.y-100)*.35f);t*=ss(76,96,p.y);float a=-.42f*t,c=cosf(a),n=sinf(a);V q=sub(p,v(-52,100,0));p=add(v(q.x*c-q.z*n,q.y,q.x*n+q.z*c),v(-52,100,0));float b=.07f*t;q=sub(p,v(-62,116,0));c=cosf(b);n=sinf(b);p=add(v(q.x*c+q.y*n,-q.x*n+q.y*c,q.z),v(-62,116,0));}
+ return p;}
 static void hide(V p,R*r){V m=p;m.z=fabsf(p.z);float d=torso(p)-1.6f;
  {float f=flesh(p)-1.0f+4*ss(50,41,p.y);d=smin(d,f,2);}
- {V n=p;n.z*=1.2f;d=smin(d,cone(n,v(-42,87,0),v(-66.5f,113.6f,0),16.4f,9.2f),9);d=smin(d,cone(m,v(-50,80,1),v(-69,109,1),6,4.6f),4);}
+ {V n=p;n.z*=1.2f;d=smin(d,cone(n,v(-42,87,0),v(-66.5f,113.6f,0),16.4f,9.2f),9);d=smin(d,cone(m,v(-50,79,1),v(-68.5f,107,1),7.4f,5.0f),5);}
  // brisket, flank fold and the dip in front of the thigh
  d=smin(d,ell(p,v(-46,71,0),v(9,8,7.5f)),6);d=smin(d,cone(m,v(27,70,9.5f),v(33,60,9),2.2f,3),6);
  d=smin(d,shins(m),2.6f);
@@ -120,10 +144,10 @@ static void hide(V p,R*r){V m=p;m.z=fabsf(p.z);float d=torso(p)-1.6f;
  if(S.org.x>0&&S.limb&TAILUP){float g=cone(p,v(54,88,0),v(57+S.org.x,88+S.org.y,0),1.7f,2.1f+.25f*sinf(p.x*2));u(r,g,GUT,0);}
  d=smin(d,S.limb&TAILUP?cone(p,v(57,96,0),v(66,109,0),2.7f,1.7f):cone(p,v(56,95,0),v(61.5f,84,0),2.5f,.7f),2.5f);
  float open=1e9;if(S.open){V q=p;q.z*=1;open=ell(q,v(2,58,0),v(40,16,8.5f));float hollow=torso(p)+1.2f;d=fmaxf(d,-smin(open,fmaxf(hollow,p.y-93),.01f));}
- if(S.skinx<900){float e=S.skinx+2.2f*sinf(p.y*.23f)+1.5f*sinf(p.z*.4f+1);d=fmaxf(d,p.x-e);}
+ if(S.skinx<900){float e=S.skinx+2.2f*sinf(p.y*.23f)+1.5f*sinf(p.z*.4f+1);if(S.skinx>-45&&p.x<-12)e=fmaxf(e,-46+22*ss(63,54,p.y));d=fmaxf(d,p.x-e);}
  if(!MESH&&(!S.open||p.y>60))d-=.12f*(noise(v(p.x*.8f,p.y*2.6f,p.z*2.6f))-.5f);
  int id=HIDE;if(p.y<67&&p.x>-30&&p.x<30&&m.z<11)id=BELLYFUR;if(p.x>50&&p.y>70&&p.z*p.z<90)id=BELLYFUR;
- if(S.open&&open<1.6f)id=FAT;if(S.open&&torso(p)<-.2f)id=CAVITY;if(S.skinx<900&&p.x>S.skinx-1.6f)id=FAT;
+ if(S.open&&open<1.6f)id=FAT;if(S.open&&torso(p)<-.2f)id=CAVITY;if(S.skinx<900&&p.x>S.skinx-1.6f&&!(p.y<60&&p.x<-22))id=FAT;
  if(p.x<-91.2f+.35f*noise(mul(p,3))-.12f*p.z*p.z*.35f&&p.y>104.4f&&p.y<109.2f)id=NOSE;
  u(r,d,id,0);
  u(r,len(v((m.x+77.1f)*.93f,(m.y-118.05f)*1.05f,m.z-3.95f))-1.62f,EYE,0);u(r,antler(m),ANTLER,0);
@@ -164,13 +188,12 @@ static void muscles(V p,R*r){V m=p;m.z=fabsf(p.z);V p0=p;p=add(p,v(.5f*(noise(mu
  float E=flesh(p);if(!OFF(TENDER))u(r,cone(m,v(10,92.2f,3.2f),v(40,91,4.4f),1.1f,2.3f),TENDER,.4f);
  if(E>4&&r->d>4){u(r,E,NECK,0);r->r2=r->r1+9;return;} // far away: the shared surface is near enough
  float c[13];claims(p,c);int a=NECK;for(int i=2;i<13;i++)if(c[i]<c[a])a=i;float t=torso(p),near=99;
- for(int i=1;i<13;i++){if(i==TENDER||OFF(i)||c[i]>1e8f)continue;float o=1e9f;for(int k=1;k<13;k++)if(k!=i&&c[k]<o)o=c[k];
-  float cell=(c[i]-o)*.5f,gap=fabsf(c[i]-o);float dent=0;if(E>-2&&E<2){dent=.50f*expf(-gap*gap*.45f);float bg=bundles(i,p);dent+=.30f*expf(-bg*bg*.35f)-.12f;}float d=fmaxf(E+dent,cell-.06f);if(i!=RIBS&&i!=FLANK)d=fmaxf(d,c[i]-9);
-  int trunk=i==RIBS||i==FLANK;
+ for(int i=1;i<13;i++){if(i==TENDER||OFF(i)||c[i]>1e8f)continue;float o=1e9f,on=1e9f,of=1e9f;for(int k=1;k<13;k++)if(k!=i){if(c[k]<o)o=c[k];if(OFF(k)){if(c[k]<of)of=c[k];}else if(c[k]<on)on=c[k];}int trunk=i==RIBS||i==FLANK;float rn=trunk?.5f:2.4f;
+  float cell=(c[i]-o)*.5f,gap=fabsf(c[i]-o);float dent=0;if(E>-2&&E<2){dent=.50f*expf(-gap*gap*.45f);float bg=bundles(i,p);dent+=.30f*expf(-bg*bg*.35f)-.12f;if(i==BACKSTRAP)dent+=.75f*expf(-m.z*m.z*3.5f)*(.8f+.2f*cosf(p.x*1.5f));}float d=fmaxf(smax(E+dent,(c[i]-of)*.5f,rn),(c[i]-on)*.5f-.06f);(void)cell;if(!trunk)d=smax(d,c[i]-(i==TOPSIDE?6.5f:7.5f),2);
   if(trunk){d=fmaxf(d,-(t+3.4f));d=fmaxf(d,p.y-(i==RIBS?100:99));if(i==RIBS&&E>-2){float rb=(p.x+(p.y-80)*.28f+42)*2*M_PI/4.1f;d=fmaxf(d,E+dent+.16f-.16f*cosf(rb)*ss(98,88,p.y)*ss(56,64,p.y));}}
-  else d=fmaxf(d,i==TOPSIDE||i==KNUCKLE||i==SILVER?-(t+.6f)+(p.x>44?-9:0):-(t+2.2f));
+  else d=smax(d,i==TOPSIDE||i==KNUCKLE||i==SILVER||i==HSHANK?-(t+.6f)-16*ss(31,41,p.x):-(t+2.2f),1.4f);
   if(i==NECK){V k=neckend(p0);float w=.22f*(noise(v(k.x*.9f,3,k.z*.9f))-.5f);d=fmaxf(d,-k.y+w);if(k.y<6){d=fmaxf(d,fminf(1.25f-hypotf(k.x+5.6f,k.z),5-k.y));d=fmaxf(d,fminf(.28f-hypotf(k.x+3.4f,(k.z-1.4f)*.45f),2-k.y));}}
-  if(i==FSHANK)d=fmaxf(d,33-p.y);if(i==HSHANK)d=fmaxf(d,38.f-p.y);if(i==TOPSIDE)d=fmaxf(d,-(m.z-.25f));
+  if(i==FSHANK)d=fmaxf(d,33-p.y);if(i==HSHANK)d=fmaxf(d,38.f-p.y);if(i==TOPSIDE)d=smax(d,-(m.z-.5f),1.2f);
   // shallow dents where two muscles meet, and shallower ones between the bundles of one muscle
   u(r,d*.85f,i,0);if(r->id==i)near=gap;}
  if(near<90)r->r2=r->r1+near;
@@ -181,7 +204,7 @@ static void organs(V p,R*r){V m=p;m.z=fabsf(p.z);
  {float d=ell(p,v(-15,80,1),v(3.6f,12,10.5f));u(r,d,LIVER,.4f);}
  {float d=ell(m,v(-29,85,5.6f),v(12,11,5.6f));u(r,d,LUNG,.4f);} u(r,ell(p,v(-31,69,0),v(6,7.4f,5.4f)),HEART,.3f);
  u(r,ell(m,v(17,91,4.2f),v(4,2.4f,2)),KIDNEY,.2f);}
-static R map1(V p){R r={1e9f,NONE,1e9f,1e9f};
+static R map1(V p){if(POSED){p=pose(p);SRC=p;}R r={1e9f,NONE,1e9f,1e9f};
  if(S.muscle){muscles(p,&r);if(S.skinx<900)r.d=fmaxf(r.d,S.skinx-4-p.x);}
  if(S.bones){float b=bonesF(p,S.skin);if(S.muscle){b=fmaxf(b,dot(sub(p,v(-63,111,0)),norm(v(-22,24,0))));b=fmaxf(b,33-p.y);if(p.x>40)b=fmaxf(b,37.4f-p.y);
    int solo=S.limb&(FORE|HIND|NECKB);if(OFF(NECK)&&!solo)b=fmaxf(b,-(p.x+46));
@@ -193,7 +216,6 @@ static R map1(V p){R r={1e9f,NONE,1e9f,1e9f};
  if(S.half){r.d=fmaxf(r.d,.4f-p.z);r.d=fmaxf(r.d,20-p.x);}
  return r;}
 // where the lifted piece came from: lets colour and fibres stay with the meat
-static __thread V SRC;
 static R map(V p){SRC=p;if(!S.mv)return map1(p);Scene k=S;S.off|=k.mv;S.mv=0;if(k.mvlimb&LOWER)S.limb|=UPPER;else{if(k.mvlimb&FORE)S.limb|=NOFORE;if(k.mvlimb&HIND)S.limb|=NOHIND;}R a=map1(p);S=k;
  V q=sub(sub(p,k.t),k.piv);float c=cosf(k.rot),n=sinf(k.rot);q=v(q.x*c+q.y*n,-q.x*n+q.y*c,q.z);c=cosf(k.rx);n=sinf(k.rx);q=add(v(q.x,q.y*c+q.z*n,-q.y*n+q.z*c),k.piv);
  float slope=1;if(k.bend!=0){float e=cl(dot(sub(q,k.piv),k.ba)/k.bl,0,1.1f);q=sub(q,mul(k.bd,k.bend*e*e));float g=1.5f*len(k.bd)*k.bend/k.bl;slope=1/sqrtf(1+g*g);}
@@ -213,12 +235,12 @@ static V colour(int id,V p,V n){V c;float b=fbm(mul(p,.9f)),a=fbm(mul(p,.17f)),z
  case HIDE:case BELLYFUR:{c=v(.235f,.112f,.052f);V tan=v(.33f,.19f,.10f),pale=v(.60f,.50f,.37f),dark=v(.105f,.06f,.038f);
   #define BL(k,q) c=mx(c,q,k);
   BL(ss(98,64,p.y)*.75f,tan) BL(ss(96,106,p.y)*ss(-54,-36,p.x)*.55f,dark) BL(ss(56,38,p.y)*.7f,dark)
-  BL(ss(72,60,p.y)*ss(-34,-20,p.x)*ss(36,24,p.x)*ss(14,8,z),pale) BL(ss(47,57,p.x)*ss(66,78,p.y)*ss(10.5f,6,z)*.9f,pale) BL(ss(108.5f,104,p.y+(p.x+80)*-.15f)*ss(-66,-74,p.x)*.55f,pale) BL(ss(-60,-72,p.x)*ss(102,112,p.y)*.45f,v(.20f,.125f,.085f)) BL(ss(-50,-62,p.x)*ss(112,100,p.y)*.30f,dark) BL(ss(-85,-90.5f,p.x)*.80f,v(.05f,.036f,.03f)) BL(ss(105.2f,103.6f,p.y)*ss(-84,-88,p.x)*.7f,pale)
-  {float l=len(sub(v(p.x,p.y,z),v(-77.1f,118.05f,5.2f)));BL(ss(3.6f,2.6f,l)*.14f,pale) BL(ss(2.5f,1.7f,l)*.95f,v(.02f,.014f,.011f)) BL(ss(1.9f,.6f,len(sub(v(p.x,p.y,z),v(-80.6f,115.7f,4.4f))))*.7f,dark)}
+  BL(ss(72,60,p.y)*ss(-34,-20,p.x)*ss(36,24,p.x)*ss(14,8,z),pale) BL(ss(47,57,p.x)*ss(66,78,p.y)*ss(10.5f,6,z)*.9f,pale) BL(ss(108.5f,104,p.y+(p.x+80)*-.15f)*ss(-66,-74,p.x)*.55f,pale) BL(ss(-60,-72,p.x)*ss(102,112,p.y)*.45f,v(.20f,.125f,.085f)) BL(ss(-50,-62,p.x)*ss(112,100,p.y)*.30f,dark) BL(ss(-87.5f,-90.6f,p.x)*ss(105,106.4f,p.y)*.85f,v(.05f,.036f,.03f)) BL(ss(-84.5f,-86.6f,p.x)*ss(-90.2f,-88,p.x)*.42f,pale) BL(ss(105.6f,104.2f,p.y+(p.x+88)*-.3f)*ss(-83,-86.5f,p.x)*.75f,pale) BL(ss(118,121.5f,p.y)*ss(-62,-68,p.x)*ss(-82,-76,p.x)*.5f,dark) BL(ss(-46,-58,p.x)*ss(112,94,p.y)*.55f,v(.075f,.047f,.032f)) {V e=sub(v(p.x,p.y,z),v(-64.8f,121.6f,4.3f));float t=dot(e,norm(v(.42f,.46f,.80f)));if(t>3&&t<17&&p.y>120)BL(ss(3,6,t)*ss(17,13,t)*(n.x<-.05f?.62f:0),pale)}
+  {float l=len(sub(v(p.x,p.y,z),v(-77.1f,118.05f,5.2f)));BL(ss(3.6f,2.6f,l)*.14f,pale) BL(ss(2.15f,1.72f,l)*.93f,v(.02f,.014f,.011f)) BL(ss(1.9f,.6f,len(sub(v(p.x,p.y,z),v(-80.6f,115.7f,4.4f))))*.7f,dark)}
   if(S.limb&TAILUP&&p.x>48){float q=hypotf(p.y-88,z);c=mx(c,v(.30f,.10f,.085f),ss(4.2f,2.6f,q));c=mx(c,v(.03f,.008f,.008f),ss(1.3f,.5f,q));}
   V f=p.y<52?v(0,-1,0):p.x<-52?norm(v(.75f,-.66f,0)):norm(v(.93f,-.36f,0));V q=sub(p,mul(f,dot(p,f)*.90f));float h=noise(mul(q,4.2f))*.5f+noise(mul(q,8.5f))*.5f,g=fbm(mul(p,.3f));if(MESH)h=.5f;c=mul(c,(MESH?1.f:.80f+.35f*h)*(.80f+.40f*g));if(MESH){float w1=fbm(mul(v(p.x,p.y*1.5f,p.z),.075f)),w2=fbm(add(mul(p,.33f),v(7,7,7)));c=mx(c,v(.13f,.085f,.055f),ss(.46f,.66f,w1)*.30f);c=mul(c,.74f+.26f*w2);}break;}
- case HOOF:c=mul(v(.045f,.036f,.033f),.7f+.6f*b);break;case EYE:c=v(.012f,.007f,.006f);break;case NOSE:{float q=noise(mul(p,5));c=mul(v(.040f,.031f,.029f),.6f+.8f*q);break;}case ANTLER:{float h=noise(v(p.x*2.2f,p.y*.5f,p.z*2.2f));c=mx(v(.17f,.105f,.06f),v(.55f,.45f,.32f),ss(150,162,p.y)*.7f+.3f*h);break;}
- case BONE:c=mul(v(.70f,.59f,.43f),.74f+.42f*b);if(S.muscle){c=mx(c,v(.42f,.13f,.10f),.30f+.45f*ss(.42f,.62f,a));c=blood(p,c,.6f);}break;
+ case HOOF:c=mul(v(.045f,.036f,.033f),.7f+.6f*b);break;case EYE:{V q=v(p.x+77.1f,p.y-118.05f,0);float ir=hypotf(q.x*.9f,q.y),pu=hypotf(q.x*.62f,q.y*1.5f);c=mx(v(.050f,.022f,.009f),v(.006f,.004f,.004f),ss(1.0f,1.35f,ir));c=mx(c,v(.003f,.003f,.004f),ss(.78f,.60f,pu));break;}case NOSE:{float q=noise(mul(p,5));c=mul(v(.040f,.031f,.029f),.6f+.8f*q);break;}case ANTLER:{float h=noise(v(p.x*2.2f,p.y*.5f,p.z*2.2f));c=mx(v(.17f,.105f,.06f),v(.55f,.45f,.32f),ss(150,162,p.y)*.7f+.3f*h);break;}
+ case BONE:c=mul(v(.62f,.52f,.375f),.70f+.42f*b);if(!S.muscle&&p.y>127){float h=noise(v(p.x*2.2f,p.y*.5f,p.z*2.2f));c=mx(v(.17f,.105f,.06f),v(.55f,.45f,.32f),ss(150,162,p.y)*.7f+.3f*h);}if(S.muscle){c=mx(c,v(.42f,.13f,.10f),.30f+.45f*ss(.42f,.62f,a));c=blood(p,c,.6f);}break;
  case RUMEN:{c=mul(v(.30f,.265f,.20f),.72f+.5f*b);float ve=fabsf(fbm(mul(p,.42f))-.5f);c=mx(c,v(.33f,.05f,.05f),ss(.022f,.003f,ve)*.45f*ss(.42f,.6f,b));c=mx(c,v(.72f,.62f,.42f),ss(.58f,.7f,a)*.6f);break;}
  case GUT:{c=mul(v(.50f,.30f,.25f),.75f+.45f*b);float ve=fabsf(fbm(mul(p,.7f))-.5f);c=mx(c,v(.36f,.03f,.04f),ss(.022f,.004f,ve)*.5f);break;}
  case LIVER:c=mul(v(.135f,.022f,.022f),.85f+.3f*b);break;case LUNG:c=mx(v(.62f,.27f,.24f),v(.40f,.09f,.09f),ss(.4f,.65f,b));break;case HEART:c=mx(v(.25f,.022f,.026f),v(.78f,.62f,.38f),ss(.54f,.66f,a)*.7f);break;case KIDNEY:c=v(.17f,.03f,.028f);break;
@@ -239,7 +261,9 @@ static V colour(int id,V p,V n){V c;float b=fbm(mul(p,.9f)),a=fbm(mul(p,.17f)),z
   // white connective tissue where one muscle meets the next
   {float g=GAP+.35f*(s1-.5f)+.5f*(a-.5f);c=mx(c,v(.50f,.37f,.33f),ss(2.2f,.2f,g)*.55f);c=mx(c,v(.10f,.02f,.02f),ss(.22f,0,g)*.5f);}
   if((id==FSHANK&&p.y<44)||(id==HSHANK&&p.y<54)){float te=noise(v(p.x*1.6f,p.y*.10f,p.z*1.6f));V tn=mx(v(.30f,.13f,.12f),v(.52f,.44f,.42f),ss(.35f,.62f,te+.2f*(s1-.5f)));c=mx(c,mul(tn,.8f+.35f*s2),.85f*ss(id==FSHANK?47:56,id==FSHANK?38:47,p.y));}
+  if(id==BACKSTRAP){float w=ss(1.15f,.25f,z+.35f*(s1-.5f)+.15f*cosf(p.x*1.5f));c=mx(c,v(.56f,.44f,.38f),w*.85f*ss(-1.5f,-.2f,flesh(p)));c=mx(c,v(.08f,.016f,.016f),ss(.28f,.05f,fabsf(z-1.25f)+.3f*(s2-.5f))*.6f);}
   if(id==RIBS){float rb=(p.x+(p.y-80)*.28f+42)*2*M_PI/4.1f;c=mx(c,v(.56f,.38f,.32f),.40f*ss(.3f,1,cosf(rb))*(.5f+.7f*b)*ss(98,88,p.y));}
+  if(id!=RIBS&&id!=FLANK&&id!=TENDER){float in=ss(-.7f,-2.0f,flesh(p));if(in>0){V k=mul(v(.115f,.0125f,.0145f),.66f+.42f*lo+.20f*s1+.16f*s2);float w=fbm(add(mul(q,.10f),v(9,2,6)))*.6f+fbm(mul(p,.09f))*.4f+.05f*(s2-.5f);k=mx(k,v(.36f,.20f,.19f),ss(.53f,.66f,w)*(.50f+.25f*s1));c=mx(c,k,in);}}
   float ve=fabsf(fbm(mul(add(p,v(4,1,9)),.21f))-.5f);c=mx(c,v(.10f,.008f,.018f),ss(.010f,.002f,ve)*.45f*ss(.48f,.56f,b));
   c=blood(p,c,.38f);}}
  return c;}
@@ -260,12 +284,13 @@ static void strands(float*rgb,float*dep,unsigned char*ids,V*pos,V*nor,V*spos,int
     if(id0[o]!=id){if(!fur)break;if(id0[o]&&id0[o]!=HIDE&&id0[o]!=BELLYFUR&&dep[o]<dep[q]-.4f)break;}else if(fabsf(dep[o]-dep[q])>4)break;
     float g[3]={c[0]*sh,c[1]*sh*(fur?.94f+.10f*warm:1),c[2]*sh*(fur?.86f+.22f*warm:1)};if(!ids[o]){if(!fur)break;ids[o]=id;for(int z=0;z<3;z++)rgb[o*3+z]=g[z];}else for(int z=0;z<3;z++)rgb[o*3+z]+=(g[z]-rgb[o*3+z])*al;}}
  free(L);free(src);free(id0);(void)c0;(void)f;}
-static void render(const char*out,Shot sh,int W,int H){Scene SC=sh.s;S=SC;V f=norm(sh.dir),rt,up;V ur=sh.up;rt=norm(v(f.y*ur.z-f.z*ur.y,f.z*ur.x-f.x*ur.z,f.x*ur.y-f.y*ur.x));up=v(rt.y*f.z-rt.z*f.y,rt.z*f.x-rt.x*f.z,rt.x*f.y-rt.y*f.x);
- int SS=2,w=W*SS,h=H*SS;float*rgb=calloc(w*h*3,4),*dep=calloc(w*h,4);unsigned char*ids=calloc(w*h,1);V*pos=calloc(w*h,sizeof(V)),*nor=calloc(w*h,sizeof(V)),*spos=calloc(w*h,sizeof(V));float px=sh.w/w;
+static void film(const char*out,Shot sh,float cells);
+static void render(const char*out,Shot sh,int W,int H){if(getenv("FILM")){film(out,sh,atof(getenv("FILM")));return;}Scene SC=sh.s;S=SC;POSED=SC.skin&&!SC.open&&!SC.limb&&norm(sh.dir).z>.9f;V f=norm(sh.dir),rt,up;V ur=sh.up;rt=norm(v(f.y*ur.z-f.z*ur.y,f.z*ur.x-f.x*ur.z,f.x*ur.y-f.y*ur.x));up=v(rt.y*f.z-rt.z*f.y,rt.z*f.x-rt.x*f.z,rt.x*f.y-rt.y*f.x);
+ int IDS=getenv("IDS")!=0,SS=IDS?1:2,w=W*SS,h=H*SS;float*rgb=calloc(w*h*3,4),*dep=calloc(w*h,4);unsigned char*ids=calloc(w*h,1);V*pos=calloc(w*h,sizeof(V)),*nor=calloc(w*h,sizeof(V)),*spos=calloc(w*h,sizeof(V));float px=sh.w/w;
  V L=norm(add(add(mul(f,-.75f),mul(up,.8f)),mul(rt,-.55f)));
  #pragma omp parallel for schedule(dynamic,4)
  for(int j=0;j<h;j++){S=SC;for(int i=0;i<w;i++){V o=add(add(add(sh.c,mul(rt,(i-w*.5f)*px)),mul(up,(h*.5f-j)*px)),mul(f,-140));float t=0;R r={9,0,9,9};int hit=0;for(int k=0;k<260&&t<280;k++){r=map(add(o,mul(f,t)));if(r.d<.03f){hit=1;break;}t+=fmaxf(r.d*.62f,.02f);}
-  int q=j*w+i;dep[q]=1e4;if(!hit||!r.id)continue;V p=add(o,mul(f,t)),n=grad(p),n0=n;GAP=r.r2-r.r1;map(p);V P0=SRC;V c=colour(r.id,P0,n);
+  int q=j*w+i;dep[q]=1e4;if(!hit||!r.id)continue;if(IDS){dep[q]=t;ids[q]=r.id;continue;}V p=add(o,mul(f,t)),n=grad(p),n0=n;GAP=r.r2-r.r1;map(p);V P0=SRC;V c=colour(r.id,P0,n);
   int fl=r.id>=NECK&&r.id<=TENDER,wet=fl||(r.id>=RUMEN&&r.id<=CAVITY)||r.id==FAT||(r.id==BONE&&S.muscle),fur=r.id==HIDE||r.id==BELLYFUR;
   {V fb=fl?fibre(r.id,P0):fur?(p.y<52?v(0,-1,0):norm(v(.93f,-.36f,0))):v(1,0,0);float st=fl||fur?(fur?.90f:.965f):0;float fq=fl?3.1f:fur?5.f:1.3f,am=fl?.34f:fur?.30f:r.id==EYE?0:.28f;float e=.12f;V gn=v(0,0,0);for(int oc=0;oc<2;oc++){V qq=sub(p,mul(fb,dot(p,fb)*st));float g0=noise(mul(qq,fq));gn=add(gn,mul(v(noise(mul(add(qq,v(e,0,0)),fq))-g0,noise(mul(add(qq,v(0,e,0)),fq))-g0,noise(mul(add(qq,v(0,0,e)),fq))-g0),am/(e*fq*2.2f)*(oc?.6f:1)));fq*=2.3f;}n=norm(sub(n,mul(gn,.55f)));if(dot(n,f)>-.03f)n=norm(sub(n,mul(f,dot(n,f)+.03f)));}
   float ao=1;for(int k=1;k<=6;k++){float hh=k*k*.32f;ao-=fmaxf(0,hh-map(add(p,mul(n,hh))).d)/hh*.27f/(1+k*.25f);}ao=cl(ao,.06f,1);
@@ -277,14 +302,14 @@ static void render(const char*out,Shot sh,int W,int H){Scene SC=sh.s;S=SC;V f=no
   V key=v(2.75f*wr*sha,2.62f*wr*sha,2.42f*wr*sha),amb=v((.30f+.34f*sky)*ao,(.31f+.36f*sky)*ao,(.34f+.42f*sky)*ao);V fill=v(.42f*rim*ao,.45f*rim*ao,.52f*rim*ao);
   float sss=fl?.10f*(1-sha)*ao+.05f+.55f*fmaxf(0,.5f-fabsf(dif-.05f))*(.3f+.7f*sha):0;
   rgb[q*3]=c.x*(key.x+amb.x+fill.x+sss*2)+sp*(sha+.12f)+fres*ao;rgb[q*3+1]=c.y*(key.y+amb.y+fill.y)+sp*(sha+.12f)*.97f+fres*ao;rgb[q*3+2]=c.z*(key.z+amb.z+fill.z)+sp*(sha+.12f)*.93f+fres*ao*1.05f;dep[q]=t;ids[q]=r.id;pos[q]=p;nor[q]=n0;spos[q]=P0;}}
- S=SC;strands(rgb,dep,ids,pos,nor,spos,w,h,px,sh.c,f,rt,up);
+ S=SC;if(!IDS)strands(rgb,dep,ids,pos,nor,spos,w,h,px,sh.c,f,rt,up);
  unsigned char*o=calloc(W*H*4,1),*idm=calloc(W*H,1);
  for(int j=0;j<H;j++)for(int i=0;i<W;i++){float a=0,c[3]={0,0,0};int cnt[NID]={0};for(int sj=0;sj<SS;sj++)for(int si=0;si<SS;si++){int q=(j*SS+sj)*w+i*SS+si;cnt[ids[q]]++;if(!ids[q])continue;a++;for(int m=0;m<3;m++){float x=fmaxf(rgb[q*3+m],0)*.46f;c[m]+=(x*(2.51f*x+.03f))/(x*(2.43f*x+.59f)+.14f);}}
   int q=j*W+i;if(a>0){for(int m=0;m<3;m++)o[q*4+m]=255*powf(cl(c[m]/a,0,1),1/2.2f);o[q*4+3]=255*cl(a/(SS*SS),0,1);}int b=0;for(int m=1;m<NID;m++)if(cnt[m]>cnt[b])b=m;idm[q]=b;}
  char fn[300];sprintf(fn,"%s/%s.rgba",out,sh.name);FILE*F=fopen(fn,"wb");fwrite(o,1,W*H*4,F);fclose(F);sprintf(fn,"%s/%s.id",out,sh.name);F=fopen(fn,"wb");fwrite(idm,1,W*H,F);fclose(F);
  printf("%s %d %d | %g %g %g | rt %g %g %g | up %g %g %g | w %g\n",sh.name,W,H,sh.c.x,sh.c.y,sh.c.z,rt.x,rt.y,rt.z,up.x,up.y,up.z,sh.w);fflush(stdout);free(rgb);free(dep);free(ids);free(pos);free(nor);free(spos);free(o);free(idm);}
 // surface nets mesher: int16 positions, int8 normals, rgb, id
-static void mesh(const char*out,const char*name,Scene s,float st){Scene SC=s;S=s;V lo=v(-96,-1,-24),hi=v(66,s.skin?166:128,24);int nx=(hi.x-lo.x)/st+1,ny=(hi.y-lo.y)/st+1,nz=(hi.z-lo.z)/st+1;float*g=malloc(sizeof(float)*nx*ny*nz);
+static void mesh(const char*out,const char*name,Scene s,float st){COARSE=st>.5f;Scene SC=s;S=s;POSED=s.skin&&!s.open&&!s.limb;V lo=v(-96,-1,s.skin?-34:-24),hi=v(66,s.skin||(s.bones&&!s.muscle)?168:128,s.skin?34:24);int nx=(hi.x-lo.x)/st+1,ny=(hi.y-lo.y)/st+1,nz=(hi.z-lo.z)/st+1;float*g=malloc(sizeof(float)*nx*ny*nz);
  #define G(i,j,k) g[((k)*ny+(j))*nx+(i)]
  #pragma omp parallel for
  for(int k=0;k<nz;k++){S=SC;for(int j=0;j<ny;j++)for(int i=0;i<nx;i++)G(i,j,k)=map(v(lo.x+i*st,lo.y+j*st,lo.z+k*st)).d;}
@@ -296,9 +321,30 @@ static void mesh(const char*out,const char*name,Scene s,float st){Scene SC=s;S=s
  for(int k=1;k<nz-1;k++)for(int j=1;j<ny-1;j++)for(int i=1;i<nx-1;i++){float a=G(i,j,k);if((a<0)!=(G(i+1,j,k)<0))Q(X(i,j-1,k-1),X(i,j,k-1),X(i,j,k),X(i,j-1,k),a>=0);if((a<0)!=(G(i,j+1,k)<0))Q(X(i-1,j,k-1),X(i-1,j,k),X(i,j,k),X(i,j,k-1),a>=0);if((a<0)!=(G(i,j,k+1)<0))Q(X(i-1,j-1,k),X(i,j-1,k),X(i,j,k),X(i-1,j,k),a>=0);}
  char fn[300];sprintf(fn,"%s/%s.mesh",out,name);FILE*F=fopen(fn,"wb");int hd[2]={nv,ni};fwrite(hd,4,2,F);short*ps=malloc(nv*6);signed char*nn=malloc(nv*3);unsigned char*cc=malloc(nv*4);
  #pragma omp parallel for
- for(int i=0;i<nv;i++){S=SC;V p=P[i];for(int k=0;k<3;k++){V n=grad(p);p=sub(p,mul(n,map(p).d*.7f));}V n=grad(p);R r=map(p);GAP=r.r2-r.r1;V c=colour(r.id,p,n);float ao=1;for(int k=1;k<=4;k++){float hh=k*k*.6f;ao-=fmaxf(0,hh-map(add(p,mul(n,hh))).d)*.24f/hh;}c=mul(c,cl(ao,.3f,1));ps[i*3]=p.x*100;ps[i*3+1]=p.y*100;ps[i*3+2]=p.z*100;nn[i*3]=n.x*127;nn[i*3+1]=n.y*127;nn[i*3+2]=n.z*127;cc[i*4]=255*powf(cl(c.x,0,1),1/2.2f);cc[i*4+1]=255*powf(cl(c.y,0,1),1/2.2f);cc[i*4+2]=255*powf(cl(c.z,0,1),1/2.2f);cc[i*4+3]=r.id;}
+ for(int i=0;i<nv;i++){S=SC;V p=P[i];for(int k=0;k<3;k++){V n=grad(p);p=sub(p,mul(n,map(p).d*.7f));}V n=grad(p);R r=map(p);GAP=r.r2-r.r1;V c=colour(r.id,SRC,n);float ao=1;for(int k=1;k<=4;k++){float hh=k*k*.6f;ao-=fmaxf(0,hh-map(add(p,mul(n,hh))).d)*.24f/hh;}c=mul(c,cl(ao,.3f,1));ps[i*3]=p.x*100;ps[i*3+1]=p.y*100;ps[i*3+2]=p.z*100;nn[i*3]=n.x*127;nn[i*3+1]=n.y*127;nn[i*3+2]=n.z*127;cc[i*4]=255*powf(cl(c.x,0,1),1/2.2f);cc[i*4+1]=255*powf(cl(c.y,0,1),1/2.2f);cc[i*4+2]=255*powf(cl(c.z,0,1),1/2.2f);cc[i*4+3]=r.id;}
  fwrite(I,4,ni,F);fwrite(ps,2,nv*3,F);fwrite(nn,1,nv*3,F);fwrite(cc,1,nv*4,F);fclose(F);printf("mesh %s v %d t %d\n",name,nv,ni/3);}
 #define B(i) (1u<<(i))
+// One picture's worth of the scene as a fine mesh for tools/film.py: only what the camera sees, with each point's resting place so the surface travels with the meat.
+static void film(const char*out,Shot sh,float cells){FILMING=1;MESH=1;Scene SC=sh.s;S=SC;V f=norm(sh.dir),rt,up,ur=sh.up;rt=norm(v(f.y*ur.z-f.z*ur.y,f.z*ur.x-f.x*ur.z,f.x*ur.y-f.y*ur.x));up=v(rt.y*f.z-rt.z*f.y,rt.z*f.x-rt.x*f.z,rt.x*f.y-rt.y*f.x);
+ POSED=SC.skin&&!SC.open&&!SC.limb&&f.z>.9f;float st=sh.w/cells,hw=sh.w*.5f+5,hh=sh.w*.375f+5;
+ V lo=v(-110,-1.5f,-62),hi=v(72,168,34);
+ #define AX(m) {float e=fabsf(rt.m)*hw+fabsf(up.m)*hh+fabsf(f.m)*90;lo.m=fmaxf(lo.m,sh.c.m-e);hi.m=fminf(hi.m,sh.c.m+e);}
+ AX(x)AX(y)AX(z)
+ enum{BK=8};int nx=((int)((hi.x-lo.x)/st/BK)+1)*BK,ny=((int)((hi.y-lo.y)/st/BK)+1)*BK,nz=((int)((hi.z-lo.z)/st/BK)+1)*BK;float*g=malloc(sizeof(float)*(size_t)nx*ny*nz);
+ #define G2(i,j,k) g[((size_t)(k)*ny+(j))*nx+(i)]
+ #pragma omp parallel for schedule(dynamic,1) collapse(2)
+ for(int K0=0;K0<nz;K0+=BK)for(int J0=0;J0<ny;J0+=BK){S=SC;for(int I0=0;I0<nx;I0+=BK){V c=v(lo.x+(I0+3.5f)*st,lo.y+(J0+3.5f)*st,lo.z+(K0+3.5f)*st);float d=map(c).d;V q=sub(c,sh.c);int far=fabsf(dot(q,rt))>hw+4*st||fabsf(dot(q,up))>hh+4*st;
+  if(far||fabsf(d)*.5f>st*7.2f){float w=far?9:d;for(int k=0;k<BK;k++)for(int j=0;j<BK;j++)for(int i=0;i<BK;i++)G2(I0+i,J0+j,K0+k)=w;}
+  else for(int k=0;k<BK;k++)for(int j=0;j<BK;j++)for(int i=0;i<BK;i++)G2(I0+i,J0+j,K0+k)=map(v(lo.x+(I0+i)*st,lo.y+(J0+j)*st,lo.z+(K0+k)*st)).d;}}
+ int*ix=malloc(sizeof(int)*(size_t)nx*ny*nz);memset(ix,-1,sizeof(int)*(size_t)nx*ny*nz);int nv=0,ni=0;V*P=malloc(sizeof(V)*6000000);unsigned*I=malloc(4*40000000l);
+ for(int k=0;k<nz-1;k++)for(int j=0;j<ny-1;j++)for(int i=0;i<nx-1;i++){float c[8];int m=0;for(int q=0;q<8;q++){c[q]=G2(i+(q&1),j+(q>>1&1),k+(q>>2&1));if(c[q]<0)m|=1<<q;}if(m==0||m==255||nv>5999990)continue;V a=v(0,0,0);int n=0;for(int e=0;e<8;e++)for(int b=1;b<8;b<<=1)if(!(e&b)){int f2=e|b;if((c[e]<0)!=(c[f2]<0)){float t=c[e]/(c[e]-c[f2]);a.x+=(e&1)+(b==1?t:0);a.y+=(e>>1&1)+(b==2?t:0);a.z+=(e>>2&1)+(b==4?t:0);n++;}}
+  P[nv]=v(lo.x+(i+a.x/n)*st,lo.y+(j+a.y/n)*st,lo.z+(k+a.z/n)*st);ix[((size_t)k*ny+j)*nx+i]=nv++;}
+ #define X2(i,j,k) ix[((size_t)(k)*ny+(j))*nx+(i)]
+ for(int k=1;k<nz-1;k++)for(int j=1;j<ny-1;j++)for(int i=1;i<nx-1;i++){float a=G2(i,j,k);if((a<0)!=(G2(i+1,j,k)<0))Q(X2(i,j-1,k-1),X2(i,j,k-1),X2(i,j,k),X2(i,j-1,k),a>=0);if((a<0)!=(G2(i,j+1,k)<0))Q(X2(i-1,j,k-1),X2(i-1,j,k),X2(i,j,k),X2(i,j,k-1),a>=0);if((a<0)!=(G2(i,j,k+1)<0))Q(X2(i-1,j-1,k),X2(i,j-1,k),X2(i,j,k),X2(i-1,j,k),a>=0);}
+ float*o=malloc(nv*24l);unsigned char*cc=malloc(nv*4l);
+ #pragma omp parallel for schedule(dynamic,256)
+ for(int i=0;i<nv;i++){S=SC;V p=P[i],p0=p;for(int k=0;k<2;k++){V n=grad(p);float d=cl(map(p).d,-st,st);p=sub(p,mul(n,d*.7f));}if(len(sub(p,p0))>st*1.2f)p=p0;V n=grad(p);R r=map(p);GAP=r.r2-r.r1;V s0=SRC;V c=colour(r.id,s0,n);float ao=1;for(int k=1;k<=4;k++){float hq=k*k*.6f;ao-=fmaxf(0,hq-map(add(p,mul(n,hq))).d)*.24f/hq;}c=mul(c,cl(ao,.3f,1));o[i*6]=p.x;o[i*6+1]=p.y;o[i*6+2]=p.z;o[i*6+3]=s0.x;o[i*6+4]=s0.y;o[i*6+5]=s0.z;cc[i*4]=255*powf(cl(c.x,0,1),1/2.2f);cc[i*4+1]=255*powf(cl(c.y,0,1),1/2.2f);cc[i*4+2]=255*powf(cl(c.z,0,1),1/2.2f);cc[i*4+3]=r.id;}
+ char fn[300],tm[320];sprintf(fn,"%s/%s.film",out,sh.name);sprintf(tm,"%s.part",fn);FILE*F=fopen(tm,"wb");int hd[2]={nv,ni};float cam[10]={f.x,f.y,f.z,up.x,up.y,up.z,sh.c.x,sh.c.y,sh.c.z,sh.w};fwrite(hd,4,2,F);fwrite(cam,4,10,F);fwrite(I,4,ni,F);fwrite(o,24,nv,F);fwrite(cc,4,nv,F);fclose(F);rename(tm,fn);printf("%s v %d t %d\n",sh.name,nv,ni/3);fflush(stdout);free(g);free(ix);free(P);free(I);free(o);free(cc);MESH=0;}
 int main(int c,char**a){const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3?atof(a[3]):1;
  Scene skin={1,0,0,0,0,0,999},mus={0,1,1,0,0,0,999},bone={0,0,1,0,0,0,999},org={0,0,1,1,0,0,999};
  Scene opn={1,0,0,1,1,0,999},gutted={1,0,0,0,1,0,999},half={1,1,1,0,0,0,-6};
@@ -406,9 +452,9 @@ int main(int c,char**a){const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3
  // Every cut and every group of bones as its own closed 3D piece.
  if(only&&!strcmp(only,"fine")){MESH=1;mesh(o,"f_skin",(Scene){1,0,0,0,0,0,999},.35f);mesh(o,"f_meat",(Scene){0,1,0,0,0,0,999},.3f);return 0;}
  if(only&&!strcmp(only,"parts")){MESH=1;char nm[20];for(int i=NECK;i<=TENDER;i++){sprintf(nm,"q%02d",i);mesh(o,nm,(Scene){0,1,0,0,0,~B(i),999},1.05f);}
-  mesh(o,"q28",(Scene){0,1,1,0,0,~0u,999,0,NECKB},1.05f);mesh(o,"q29",(Scene){0,1,1,0,0,~0u,999,0,HIND},1.05f);mesh(o,"q30",(Scene){0,1,1,0,0,~0u,999,0,FORE},1.05f);mesh(o,"q13",(Scene){0,1,1,0,0,~0u,999,0,NOFORE|NOHIND|KEEP},1.05f);
+  mesh(o,"q28",(Scene){0,1,1,0,0,~0u,999,0,NECKB},.6f);mesh(o,"q29",(Scene){0,1,1,0,0,~0u,999,0,HIND},.6f);mesh(o,"q30",(Scene){0,1,1,0,0,~0u,999,0,FORE},.6f);mesh(o,"q13",(Scene){0,1,1,0,0,~0u,999,0,NOFORE|NOHIND|KEEP},.6f);
    // the same legs on one side only, whole
-  int leg[]={2,3,6,8,9,10,11};for(int k=0;k<7;k++){sprintf(nm,"n%02d",leg[k]);mesh(o,nm,(Scene){0,1,0,0,0,~B(leg[k]),999,0,0,1},1.05f);}mesh(o,"n29",(Scene){0,1,1,0,0,~0u,999,0,HIND,1},1.05f);mesh(o,"n30",(Scene){0,1,1,0,0,~0u,999,0,FORE,1},1.05f);
+  int leg[]={2,3,6,8,9,10,11};for(int k=0;k<7;k++){sprintf(nm,"n%02d",leg[k]);mesh(o,nm,(Scene){0,1,0,0,0,~B(leg[k]),999,0,0,1},1.05f);}mesh(o,"n29",(Scene){0,1,1,0,0,~0u,999,0,HIND,1},.6f);mesh(o,"n30",(Scene){0,1,1,0,0,~0u,999,0,FORE,1},.6f);
   mesh(o,"q31",(Scene){1,0,0,0,0,0,-64},1.3f);mesh(o,"open",(Scene){1,0,0,0,1,0,999},1.3f);return 0;}
  int nf=c>4?atoi(a[4]):0;if(nf){for(int i=0;i<(int)(sizeof sq/sizeof*sq);i++){Seq z=sq[i];if(only){char pat[80],hay[4000];sprintf(pat,",%s,",z.name);snprintf(hay,4000,",%s,",only);if(strcmp(only,"all")&&!strstr(hay,pat))continue;}
   if(!z.w)for(int j=0;j<(int)(sizeof sh/sizeof*sh);j++)if(!strcmp(sh[j].name,"opened")){z.dir=sh[j].dir;z.up=sh[j].up;z.c=sh[j].c;z.w=sh[j].w;}
@@ -419,5 +465,5 @@ int main(int c,char**a){const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3
    char nm[60];sprintf(nm,"%s.%02d",z.name,f);Shot t={nm,e,z.dir,z.up,z.c,z.w};render(o,t,1280*q,960*q);}}
   return 0;}
  for(int i=0;i<(int)(sizeof sh/sizeof*sh);i++){if(only&&strcmp(only,"all")){char pat[80],hay[4000];sprintf(pat,",%s,",sh[i].name);snprintf(hay,4000,",%s,",only);if(!strstr(hay,pat)&&!(!strcmp(only,"course")&&sh[i].name[1]=='_'))continue;}Shot t=sh[i];int W=1280*q,H=960*q;render(o,t,W,H);}
- if(!only||!strcmp(only,"all")||!strcmp(only,"mesh")){MESH=1;mesh(o,"skin",skin,1.3f);mesh(o,"meat",mus,.85f);mesh(o,"bones",bone,1.05f);mesh(o,"organs",(Scene){0,0,0,1,0,0,999},1.4f);}
+ if(!only||!strcmp(only,"all")||!strcmp(only,"mesh")){MESH=1;mesh(o,"skin",skin,.95f);mesh(o,"meat",mus,.85f);mesh(o,"bones",bone,.55f);mesh(o,"organs",(Scene){0,0,0,1,0,0,999},1.0f);}
 }
