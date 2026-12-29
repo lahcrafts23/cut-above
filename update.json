@@ -1,8 +1,8 @@
 {
-"version": "1.5",
+"version": "1.6",
 "shell": 2,
-"notes": "Far more realistic deer. Bad cuts now show the damage, what it means in real life, and you fix it yourself.",
-"build": 15,
+"notes": "Fixes the screen getting stuck sideways.",
+"build": 16,
 "files": {
 "css/app.css": "f0b5c3a0c9b4bb1c9ac081a563967a316bea4f2671c5c3d08fadb1162e2abd19",
 "data/animals.js": "605c50922ab8eac60a599307a07de7098fecc06c85190854dde6bb03f77a6bc7",
@@ -109,7 +109,7 @@
 "img/tools/hunt.webp": "b193ccd1c8670d67e84b65e4cb9c497e18fbcf370899e09eb1ed698bf378e22b",
 "img/tools/skinner.webp": "c2f69133ba3f75de3f109d101b9a973bfd47ceea88461c5da06452c4b9950e50",
 "index.html": "ae7f525a0c217774e348cb9aefe5a1771de5db3a83a6547401632e492d110224",
-"js/app.js": "61f813958645c5f964c6246de93c32ce4ed00b7365d4ba7c1f164a14fa448f1a",
+"js/app.js": "90d05a9d2c3165eeb7883f50b7fee1646432ddbc9016921aa5ffb7e627ddd779",
 "js/game.js": "20797f79b592679cc131c00a9ba2c8902b8a6802743ec3af996ffa522c7b0962",
 "js/harm.js": "85f2ee84ab650fb138e8d62d942a607ed056e12287f147a8f7e06e0bd2a94394",
 "js/plan.js": "b8451ae4c2f4444d8ff7eef0caec2a6e1917ebbb022795f344e0429c2487139a",

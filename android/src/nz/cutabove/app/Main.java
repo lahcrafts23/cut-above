@@ -31,11 +31,12 @@ public class Main extends Activity {
   String saving;
   Updater up;
   JSONObject found;
-  static final int SHELL = 2; // same as versionCode; raise it when this Java code changes
+  static final int SHELL = 3; // same as versionCode; raise it when this Java code changes
   static final String[] BASES = {"https://lahcrafts23.github.io/cut-above/", "https://raw.githubusercontent.com/lahcrafts23/cut-above/main/"};
 
   @Override public void onCreate(Bundle state) {
     super.onCreate(state);
+    turn(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, false);
     try {
       up = new Updater(getFilesDir(), new Updater.Bundled() {
         public java.io.InputStream open(String p) throws IOException { return getAssets().open("www/" + p); }
@@ -133,6 +134,12 @@ public class Main extends Activity {
     runOnUiThread(new Runnable() { public void run() { if (!isDestroyed()) web.evaluateJavascript("dispatchEvent(new CustomEvent('update',{detail:" + d + "}))", null); } });
   }
 
+  /** Leaving the game asks for portrait outright. Just letting go would leave a phone lying flat stuck sideways. */
+  void turn(int way, boolean full) {
+    setRequestedOrientation(way);
+    if (web != null) web.setSystemUiVisibility(full ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : 0);
+  }
+
   /** Called from js/app.js. */
   class Bridge {
     @JavascriptInterface public void started() { up.started(); }
@@ -157,10 +164,11 @@ public class Main extends Activity {
       }}.start();
     }
     @JavascriptInterface public void sideways(final boolean on) {
-      runOnUiThread(new Runnable() { public void run() {
-        setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-        web.setSystemUiVisibility(on ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : 0);
-      }});
+      runOnUiThread(new Runnable() { public void run() { turn(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, on); }});
+    }
+    /** Follow the phone and its rotation lock. */
+    @JavascriptInterface public void free() {
+      runOnUiThread(new Runnable() { public void run() { turn(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, false); }});
     }
     @JavascriptInterface public void awake(final boolean on) {
       runOnUiThread(new Runnable() { public void run() {
