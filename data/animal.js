@@ -9,7 +9,7 @@ export const PACKS={
  pig:{a:'pig',the:'pig',many:'pigs',name:'Pig',meat:'pork',kg:90,sexes:['Sow or gilt','Barrow (castrated)','Boar'],yield:{live:.5,gutted:.62,carcass:.68},ages:['Porker, under 6 months','Baconer, 6 to 12 months','Old sow or boar']},
  cattle:{a:'beast',the:'beast',many:'cattle',name:'Cattle',meat:'beef',kg:500,sexes:['Heifer or cow','Steer','Bull'],yield:{live:.36,gutted:.48,carcass:.68},ages:['Young, under 2 years','Prime, 2 to 3 years','Old, over 5 years']}};
 // Animals whose pictures are finished. The rest stay hidden until theirs are.
-const READY=['deer','sheep'];for(const k in PACKS)if(!READY.includes(k))delete PACKS[k];
+const READY=['deer','sheep','pig'];for(const k in PACKS)if(!READY.includes(k))delete PACKS[k];
 const pick=()=>{try{const k=localStorage.getItem('cut-above-animal');return PACKS[k]?k:'deer'}catch{return 'deer'}};
 export const KIND=pick(),A=PACKS[KIND],DEER=KIND==='deer';
 export const setKind=k=>{try{localStorage.setItem('cut-above-animal',k)}catch{}};
