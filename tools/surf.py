@@ -52,4 +52,7 @@ c=mix((.86,.87,.87),(.92,.925,.925),cl(.5+fb(60)*.2));out('white',c,fb(2)*.05,.8
 sm=cl(fb(40,14)*.5);c=mix((.075,.10,.09),(.20,.23,.22),sm*.55);out('chalk',c)
 d=((xx*8+yy*8)%1);c=mix((.70,.55,.34),(.46,.33,.18),cl(np.abs(d-.5)*2)**2);out('rope',c*(1+.10*R.normal(0,1,(N,N)))[...,None],-np.abs(d-.5)*4,1.)
 g1=fb(3,8);c=mix((.20,.27,.09),(.42,.46,.20),cl(.5+g1*.2+fb(60)*.2));out('grass',c)
-print(sorted(os.listdir(O)),sum(os.path.getsize(O+'/'+f) for f in os.listdir(O))//1000,'KB')
+
+# red brick, and a black and cream chequered floor (these come last, so the ones above stay as they are)
+c,h=tiles(4,12,1,(.40,.185,.125),(.60,.32,.225),(.56,.52,.46),1.6,2.4,.12);sp=cl(fb(3)*.5-.55);c=mix(c,(.27,.13,.10),sp*.6);out('brick',c*(1+.05*R.normal(0,1,(N,N)))[...,None],h*.8+fb(2)*.10,1.4)
+k=(np.floor(xx*4)+np.floor(yy*4))%2;fx=((xx*4)%1)*N/4;fy=((yy*4)%1)*N/4;e=np.minimum(np.minimum(fx,N/4-fx),np.minimum(fy,N/4-fy));v=np.exp(-(fb(60,30)/.10)**2)*.35;c=mix(mix((.80,.77,.70),(.60,.58,.53),v),mix((.085,.085,.09),(.30,.30,.30),v),k);g=1-1/(1+np.exp(-(e-.9)*2.6));out('check',mix(c,(.38,.36,.33),g),-g*1.6,1.1)

@@ -1,4 +1,5 @@
-// Where everything is in each building. 0 is the shed that grows into a shop, 1 the supermarket butchery, 2 the meat works.
+// Where everything is in each of the five buildings: shed, village shop, town butchery (all id 0, with the same bench, hooks,
+// chiller and counter moved about), supermarket (1) and factory (2).
 // x runs left to right, z from the front wall (0) to the back (minus). The big ones are built by tools/hall.py with the same numbers.
 import {lv} from './keep.js';
 const N=(n,f)=>Array.from({length:n},(_,i)=>f(i)),TAU=Math.PI*2;
@@ -23,5 +24,21 @@ const works={id:2,name:'works',box:[-12.6,12.6,-19.6,-.3],pace:5,start:{x:-4.7,z
  door:[7.4,9.4,-11.2],panes:[[6.6,.5,7.9,.98,-3.885],[6.6,.44,7.9,1.0,-4.7],[3.2,1.9,4.8,1.85,.03],[3.2,1.9,8.6,1.85,.03]],
  pos:{bench:[4,6,3,7,2,8,5,1,9,0].map(i=>[-9.8+i*1.5,-12.08,-9.8+i*1.5,-13]),serve:[7.1,8.6,5.8,10].map(x=>[x,-5.12,x,-3.6]),cutter:N(10,i=>[-9.8+i*1.5,-11.6,-9.8+i*1.5,-13]),seller:[7.1,8.6,5.8,10].map(x=>[x,-5.3,x,-3.4]),shelf:[[4.9,-9],[5,-12.6],[4.6,-7],[5.1,-15]].map(([x,z])=>[x,z,0,-9]),hunter:[[-10.6,-2.2],[-8.6,-2.2],[-9.6,-3.2]].map(([x,z])=>[x,z,-9.6,0]),door:[[-4.7,-.5,-4.7,2]],tray:[[-4.6,-11.7,-4.6,-13],[-1.9,-11.7,-1.9,-13]],cold:[[8,-18.2,8,-19.5],[10.5,-18.2,10.5,-19.5]],count:[[5.2,-5.2,5.2,-4],[10.6,-5.2,10.6,-4]],shopper:[[5.8,-3.2,5.8,-4.3],[7.6,-3.2,7.6,-4.3],[9.6,-3.2,9.6,-4.3],[8.6,-1.8,8.6,-4.3]]},
  belt:[-10.4,4.2,-13.3,.905],arms:[[-8.3,-14.35],[-3.8,-14.35],[.7,-14.35]],dock:[-9.6,.35]};
-export const LAYS=[small,market,works];
-export const layout=()=>LAYS[Math.max(0,lv('shell')-4)]||small;
+// How far each fitting is moved from its place in the shed: [x, z].
+const st=(p,d)=>[p[0]+d[0],p[1]+d[1],...p.slice(2)],st3=(p,d)=>[p[0]+d[0],p[1],p[2]+d[1]],Z=[0,0];
+export const shift=(l,k)=>l.off?.[k]||Z;
+const BASE={rail:[.36,-4.0,-.35,-4.2],bench:[-3.05,-4.05,-3.0,-4.95],serve:[1.12,-2.72,1.2,-1.6],cutter:[-1.75,-3.9,-.6,-2.2],seller:[1.12,-2.72,.2,-3.6],shelf:[2.5,-3.15,.4,-3.0],hunter:[-3.25,-1.1,-1.2,-2.6],door:[-2.3,-.4,-2.3,2],tray:[-1.6,-3.9,-2.6,-4.9],cold:[2.55,-3.95,3.0,-5.2],count:[1.75,-2.75,1.75,-1.6]};
+const both=(p,d)=>[p[0]+d[0],p[1]+d[1],p[2]+d[0],p[3]+d[1]];
+function shop(o){const f=o.off,q=k=>({cutter:'bench',tray:'bench',serve:'count',seller:'count',shelf:'cold'})[k]||k;
+ return{...small,...o,hang:small.hang.map(p=>st(p,f.rail)),by:small.by.map(p=>st(p,f.rail)),chill:small.chill.map(p=>st(p,f.cold)),mill:[.62+f.mill[0],-5.45+f.mill[1]],
+  SP:Object.fromEntries(Object.entries(small.SP).map(([k,s])=>[k,{...s,near:st(s.near,f[k]),sign:st3(s.sign,f[k])}])),at:Object.fromEntries(Object.entries(BASE).map(([k,p])=>[k,both(p,f[q(k)]||f.door)]))}}
+const village=shop({name:'village',box:[-4.62,4.62,-7.12,-.28],pace:2.6,start:{x:-.6,z:-1.5,yaw:-.1},probe:[0,-1.5,3.6],doorX:-.6,exposure:1.25,
+ off:{door:[1.7,0],bench:[-.7,-1.4],rail:[0,-1.1],cold:[.9,-1.4],count:[1.2,-.4],mill:[.25,-1.4],desk:[-.9,-.6],bin:[0,-1.4],hooks:[-.9,-.6],chairs:[.9,-.35],rack:[-.7,-1.4]},
+ rects:[[-4.4,-.36,-1.8,0],[.6,-.36,4.4,0]],panes:[[2.4,1.6,-3.1,1.55,.03],[3.6,1.6,2.5,1.55,.03]],pos:{shopper:[[.4,-1.6,2.6,-2.2],[-3.0,-1.3,-3.0,0],[1.9,-1.4,2.6,-2.4],[-2.4,-3.0,-4.9,-1.4],[3.6,-1.4,3.4,-2.4]]}});
+const town=shop({name:'town',box:[-5.92,5.92,-9.12,-.28],pace:2.9,start:{x:-2.7,z:-1.5,yaw:-.25},probe:[-.4,-1.5,4.6],doorX:-2.7,exposure:1.2,
+ off:{door:[-.4,-.1],bench:[-1.6,-3.4],rail:[-.5,-2.6],cold:[2.2,-3.4],count:[2.0,-1.4],mill:[.7,-3.4],desk:[-2.2,-2.0],bin:[-.6,-3.4],hooks:[-2.2,-2.0],chairs:[.2,-.35],rack:[-1.6,-3.4]},
+ rects:[[-5.9,-.36,-3.9,0],[-1.4,-.36,1.9,0],[2.3,-.36,5.8,0],[-1.5,-3.26,.7,-2.14],[5.45,-2.98,6.2,-.92],[-3.12,-5.67,-2.88,-5.43],[1.83,-5.67,2.07,-5.43]],panes:[[1.8,2.2,-4.9,1.65,.03],[3.1,2.2,.25,1.65,.03],[3.3,2.2,4.05,1.65,.03]],
+ island:grid(-1.3,.5,-2.92,-2.48,6,2,.768),pos:{shopper:[[-.4,-3.7,-.4,-2.7],[4.9,-1.9,6,-1.9],[2.8,-2.3,3.6,-3.4],[-.4,-1.5,-.4,-2.7],[-4.8,-1.5,-6.2,-1.5],[4.2,-2.4,4.2,-3.4],[1.2,-2.7,-.4,-2.7]]}});
+export const LAYS=[small,village,town,market,works],SHOPS=['Tin shed','Village butcher','Big town butchery','Supermarket','Giant factory'];
+// Which of the five shops you have, from the level of the building.
+export const shopNo=(l=lv('shell'))=>[0,0,1,1,2,3,4][l]??0,layout=()=>LAYS[shopNo()];

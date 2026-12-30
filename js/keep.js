@@ -26,7 +26,7 @@ export function move(from,to){let r=CAP[to]()-total(S[KEY[to]]),m=0;const F=S[KE
 const KEY={tray:'tray',cold:'cold',count:'stock'};
 export const pieceOf=id=>{const x=LESSONS.flatMap(g=>g.items).find(x=>x.id===id);return x?.cut&&CUTS[x.cut]?x.cut:null};
 // A finished job on a hunted animal: how many portions it gives, and onto the tray they go.
-export function piece(id,s,q,ideal,C=S.carc){const k=kind(C),at=KINDS[k]?.card[id],c=at?.c||pieceOf(id);if(!c)return null;const O=C?.own;if(O){O.n=(O.n||0)+1;O.got=(O.got||0)+Math.max(1,s);save();return{c,n:0,own:O.who}}const n=1+(C?.fat?1:0)+(s===3)+(ideal?1:0)+(BENCH.includes(id)?[0,0,1,2,4][lv('bench')]:[0,1,1,2,4][lv('rail')])+(C?.aged&&lv('cold')>3?2:0);add(S.tray,`${k}.${c}`,n,Math.max(1,Math.min(s,q)),at||card(c));save();return{c,n}}
+export function piece(id,s,q,ideal,C=S.carc){const k=kind(C),at=KINDS[k]?.card[id],c=at?.c||pieceOf(id);if(!c)return null;const O=C?.own;if(O){O.n=(O.n||0)+1;O.got=(O.got||0)+Math.max(1,s);save();return{c,n:0,own:O.who}}const n=1+(C?.fat?1:0)+(C?.big>=1.3?2:C?.big>=1.12?1:0)+(s===3)+(ideal?1:0)+(BENCH.includes(id)?[0,0,1,2,4][lv('bench')]:[0,1,1,2,4][lv('rail')])+(C?.aged&&lv('cold')>3?2:0);add(S.tray,`${k}.${c}`,n,Math.max(1,Math.min(s,q)),at||card(c));save();return{c,n}}
 export function did(id,c=S.carc){let paid;if(!c)return;id=id==='neckjoint'?'neckbone':id;c.done.push(id);if(!left(c).length){if(c.own)paid=Stead.settle(c);S.wait=S.wait.filter(x=>x!==c);if(c===S.carc)nextUp()}save();return paid}
 // The next animal for you: one that nobody else is working on.
 export function nextUp(){const i=S.wait.findIndex(c=>c.by==null);S.carc=i<0?null:S.wait.splice(i,1)[0]}
@@ -65,7 +65,7 @@ export function turnAway(){S.offer=null;save()}
 export const quick=id=>(S.mast[id==='neckjoint'?'neckbone':id]||0)>=60?lv('fast'):0;
 export const mastered=id=>skill(id)>=60||id==='neckbone'&&skill('neckjoint')>=60;
 // The supermarket comes after the best of everything in the shop, and the factory machines need the factory.
-export const blocked=id=>id==='shell'&&lv('shell')===4&&['bench','rail','cold','count'].some(t=>lv(t)<4)?'Get the best bench, rail, cold store and counter first':AUTO.some(t=>t.id===id)&&big()<2?'Needs the meat works':'';
+export const blocked=id=>id==='shell'&&lv('shell')===4&&['bench','rail','cold','count'].some(t=>lv(t)<4)?'Get the best bench, rail, cold store and counter first':AUTO.some(t=>t.id===id)&&big()<2?'Needs the factory':'';
 export function buy(id){const t=EVERYTHING.find(t=>t.id===id),x=t?.L[lv(id)+1];if(x){if(S.money<x[1]||id==='stuff'&&!lv('mill')||['fence','water','barn'].includes(id)&&!lv('land')||blocked(id))return null;S.money-=x[1];S.fit[id]=lv(id)+1;if(id==='land')Stead.ready();save();return x[0]}const h=STAFF.find(s=>s.id===id);if(h&&count(id)<limit(id)&&S.money>=wage(h)&&S.earned>=h.rank){S.money-=wage(h);const n=count(id)+1;if(n===1)S.staff.push(id);(S.crew??={})[id]=n;S.seen_at=Date.now();save();return n===1?`${h.n} starts today`:id==='cutter'?`${HANDS[n-1]} starts today`:`You now have ${n}`}return null}
 // Too few kinds of meat to open, and no room for more: the pub takes the lot at half price.
 export const pubPrice=()=>Math.round(Object.keys(S.stock).reduce((a,c)=>a+S.stock[c].n*S.stock[c].p*(.45+.18*S.stock[c].q)*.5,0));

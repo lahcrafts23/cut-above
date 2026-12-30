@@ -5,7 +5,7 @@ from scipy.ndimage import gaussian_filter,median_filter
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 D=sys.argv[1];O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','img','room')
-SIZE=dict(conc=2.6,sealed=2.4,tin=1.0,plank=.60,stud=.42,board=.9,tile=.80,quarry=.80,steel=.8,maple=.55,white=1.2,wood=.5,ply=1.1,rope=.10,chalk=1.,grass=2.5) # metres one picture covers
+SIZE=dict(conc=2.6,sealed=2.4,tin=1.0,plank=.60,stud=.42,board=.9,tile=.80,quarry=.80,steel=.8,maple=.55,white=1.2,wood=.5,ply=1.1,rope=.10,chalk=1.,grass=2.5,brick=.92,check=1.2) # metres one picture covers
 LONG={'stud','plank','wood','maple','rope','steel','ply'}
 for f in sorted(glob.glob(D+'/*.npz')):
     n=os.path.basename(f)[:-4];z=np.load(f);p,nr,u,tri,mi,mats=z['p'],z['n'],z['u'],z['tri'],z['mi'],[str(m) for m in z['mats']]
