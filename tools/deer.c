@@ -210,7 +210,7 @@ static float ear(V m){if(BEAR){V b=v(-65.0f,125.0f,5.4f),q=sub(m,b);float e=hypo
 static V hsp(V p){V q=sub(p,v(-74,116.6f,0));return v(q.x*-.866f+q.y*-.5f,q.x*-.5f+q.y*.866f,p.z);}
 static V eyeAt(void){return SP==PIG?v(7.4f,1.3f,4.75f):v(6.6f,1.7f,6.35f);}
 static float leaf(V m,V b,V ax,V nr,float L,float W,float tip,float cup,float th){ax=norm(ax);nr=norm(sub(nr,mul(ax,dot(nr,ax))));V sd=v(ax.y*nr.z-ax.z*nr.y,ax.z*nr.x-ax.x*nr.z,ax.x*nr.y-ax.y*nr.x),e=sub(m,b);float t=dot(e,ax),a=dot(e,sd),k=cl(t/L,0,1);
- float w=W*powf(sinf(M_PI*powf(.10f+.89f*k,tip)),.85f)+.2f,c=dot(e,nr)-cup*(a*a)/W*(1-.45f*k)+.9f*k*k,x=fabsf(a)-w,y=fabsf(c)-th*(1-.5f*k);float d=hypotf(fmaxf(x,0),fmaxf(y,0))+fminf(fmaxf(x,y),0)-.12f;d=fmaxf(d,fmaxf(-t-1,t-L));return smin(d*.7f,cone(m,b,add(b,mul(ax,3.2f)),2.0f,1.2f),1.6f);}
+ float w=W*powf(sinf(M_PI*powf(.10f+.89f*k,tip)),.85f)+.2f,c=dot(e,nr)-cup*(a*a)/W*(1-.45f*k)+.9f*k*k,x=fabsf(a)-w,y=fabsf(c)-(th+(COARSE?.34f:0))*(1-.5f*k);float d=hypotf(fmaxf(x,0),fmaxf(y,0))+fminf(fmaxf(x,y),0)-.12f;d=fmaxf(d,fmaxf(-t-1,t-L));return smin(d*.7f,cone(m,b,add(b,mul(ax,3.2f)),2.0f,1.2f),1.6f);}
 static float ownhead(V p){V h=hsp(p),m=h;m.z=sqrtf(h.z*h.z+.05f);float d;
  if(SP==CATTLE){
   d=cone(m,v(-2.5f,.2f,2.6f),v(8,.4f,2.4f),4.4f,3.8f);            // broad, flat forehead
@@ -239,7 +239,7 @@ static float ownhead(V p){V h=hsp(p),m=h;m.z=sqrtf(h.z*h.z+.05f);float d;
   {float ln=fabsf(h.y+6.9f-.018f*(h.x-17)*(h.x-17)*(h.x<17));d+=.36f*expf(-ln*ln*14)*ss(8.0f,10.5f,h.x)*ss(21.4f,20,h.x);}
  }
  // eye: a shallow socket, two lids and a fold above
- {V e=eyeAt(),q=sub(m,e);float s=SP==PIG?.98f:1.36f;float l=hypotf(hypotf(q.x/(s*1.45f),(q.y+.10f*q.x)/s),q.z/(s*2.2f));d+=1.0f*s*expf(-powf(l/.86f,4))-.30f*s*expf(-powf((l-1.24f)/.26f,2))-(SP==PIG?.03f:.10f)*s*expf(-powf((l-1.8f)/.22f,2))*(q.y>0);}
+ {V e=eyeAt(),q=sub(m,e);float s=SP==PIG?.98f:1.36f;float l=hypotf(hypotf(q.x/(s*1.45f),(q.y+.10f*q.x)/s),q.z/(s*2.2f));d+=(MESH&&!FILMING?.30f:1.0f)*s*expf(-powf(l/.86f,4))-(MESH&&!FILMING?.12f:.30f)*s*expf(-powf((l-1.24f)/.26f,2))-(SP==PIG?.03f:.10f)*s*expf(-powf((l-1.8f)/.22f,2))*(q.y>0);}
  return d;}
 static float ownear(V p){V h=hsp(p),m=h;m.z=fabsf(h.z);return SP==PIG?leaf(m,v(-4.2f,5.0f,4.5f),v(.30f,.74f,.60f),v(.92f,-.10f,-.30f),12.5f,5.2f,.62f,.16f,.42f):leaf(m,v(-6.0f,1.0f,5.4f),v(-.16f,-.10f,.98f),v(.90f,.42f,.12f),13.5f,4.4f,.74f,.30f,.42f);}
 static float paw(V m,float x){float d=ell(m,v(x+1.6f,2.6f,8),v(6.4f,2.9f,4.1f));for(int k=0;k<4;k++)d=smin(d,ell(m,v(x-3.6f+.45f*fabsf(k-1.5f),2.0f,5.2f+k*1.87f),v(2.3f,1.9f,1.05f)),.45f);return smin(d,cone(m,v(x+2.6f,4,8),v(x+4.4f,13,8),3.4f,3.0f),2.5f);}
@@ -646,7 +646,7 @@ static void render(const char*out,Shot sh,int W,int H){if(getenv("FILM")){film(o
  char fn[300];sprintf(fn,"%s/%s.rgba",out,sh.name);FILE*F=fopen(fn,"wb");fwrite(o,1,W*H*4,F);fclose(F);sprintf(fn,"%s/%s.id",out,sh.name);F=fopen(fn,"wb");fwrite(idm,1,W*H,F);fclose(F);
  printf("%s %d %d | %g %g %g | rt %g %g %g | up %g %g %g | w %g\n",sh.name,W,H,sh.c.x,sh.c.y,sh.c.z,rt.x,rt.y,rt.z,up.x,up.y,up.z,sh.w);fflush(stdout);free(rgb);free(dep);free(ids);free(pos);free(nor);free(spos);free(o);free(idm);}
 // surface nets mesher: int16 positions, int8 normals, rgb, id
-static void mesh(const char*out,const char*name,Scene s,float st){COARSE=st>.5f;Scene SC=s;S=s;POSED=s.skin&&!s.open&&!s.limb&&!SPLAY;float zz=SPLAY?76:s.skin?34:SP?33:24;if(VR&&s.skin)zz=VR==MOOSE?66:VR==ELEPHANT?48:44;V lo=v(VR==ELEPHANT?-110:-104,VR==MOOSE||VR==GIRAFFE?-24:-1,VR&&s.skin?-zz:SP&&s.skin&&!SPLAY?-50:-zz),hi=v(VR==ROO||VR==CROC?110:VR>=DUCK?84:66,s.skin||(s.bones&&!s.muscle)?168:128,zz);int nx=(hi.x-lo.x)/st+1,ny=(hi.y-lo.y)/st+1,nz=(hi.z-lo.z)/st+1;float*g=malloc(sizeof(float)*nx*ny*nz);
+static void mesh(const char*out,const char*name,Scene s,float st){COARSE=st>.5f||(OWNHEAD&&s.skin);Scene SC=s;S=s;POSED=s.skin&&!s.open&&!s.limb&&!SPLAY;float zz=SPLAY?76:s.skin?34:SP?33:24;if(VR&&s.skin)zz=VR==MOOSE?66:VR==ELEPHANT?48:44;V lo=v(VR==ELEPHANT?-110:-104,VR==MOOSE||VR==GIRAFFE?-24:-1,VR&&s.skin?-zz:SP&&s.skin&&!SPLAY?-50:-zz),hi=v(VR==ROO||VR==CROC?110:VR>=DUCK?84:66,s.skin||(s.bones&&!s.muscle)?168:128,zz);int nx=(hi.x-lo.x)/st+1,ny=(hi.y-lo.y)/st+1,nz=(hi.z-lo.z)/st+1;float*g=malloc(sizeof(float)*nx*ny*nz);
  #define G(i,j,k) g[((k)*ny+(j))*nx+(i)]
  #pragma omp parallel for
  for(int k=0;k<nz;k++){S=SC;for(int j=0;j<ny;j++)for(int i=0;i<nx;i++)G(i,j,k)=map(v(lo.x+i*st,lo.y+j*st,lo.z+k*st)).d;}
@@ -802,13 +802,13 @@ int main(int c,char**a){{const char*e=getenv("SPECIES");if(e){for(int i=0;i<NSP;
   SP=0;BODY=0;S=e;float best=-1;for(int ring=0;ring<14&&best<0;ring++)for(int k=0;k<(ring?12:1)&&best<0;k++){V o2=add(add(add(cc,mul(rt,(fx-.5f)*w+ring*.8f*cosf(k*.5236f))),mul(uu,(.5f-fy)*w*.75f+ring*.8f*sinf(k*.5236f))),mul(f,-140));float t=0;for(int q=0;q<400&&t<280;q++){float g=map(add(o2,mul(f,t))).d;if(g<.04f){best=t;break;}t+=fmaxf(g*.6f,.03f);}}
   if(best<0)best=130;V P=add(add(add(add(cc,mul(rt,(fx-.5f)*w)),mul(uu,(.5f-fy)*w*.75f)),mul(f,-140)),mul(f,best)),Q=P;SP=sp;BODY=1;for(int q=0;q<400;q++)Q=sub(Q,mul(sub(warp(Q),P),.35f));V h=sub(Q,cc);printf("%.4f %.4f\n",dot(h,rt)/w+.5f,.5f-dot(h,uu)/(w*.75f));}return 0;}
  // Every cut and every group of bones as its own closed 3D piece.
- if(only&&!strcmp(only,"herd")){MESH=1;mesh(o,"herd",skin,.95f);return 0;}
+ if(only&&!strcmp(only,"herd")){MESH=1;mesh(o,"herd",skin,OWNHEAD?.55f:.95f);return 0;}
  if(only&&!strcmp(only,"fine")){MESH=1;mesh(o,"f_skin",(Scene){1,0,0,0,0,0,999},.35f);mesh(o,"f_meat",(Scene){0,1,0,0,0,0,999},.3f);return 0;}
  if(only&&!strcmp(only,"parts")){MESH=1;char nm[20];for(int i=NECK;i<=TENDER;i++){sprintf(nm,"q%02d",i);mesh(o,nm,(Scene){0,1,0,0,0,~B(i),999},1.05f);}
   mesh(o,"q28",(Scene){0,1,1,0,0,~0u,999,0,NECKB},.6f);mesh(o,"q29",(Scene){0,1,1,0,0,~0u,999,0,HIND},.6f);mesh(o,"q30",(Scene){0,1,1,0,0,~0u,999,0,FORE},.6f);mesh(o,"q13",(Scene){0,1,1,0,0,~0u,999,0,NOFORE|NOHIND|KEEP},.6f);
    // the same legs on one side only, whole
   int leg[]={2,3,6,8,9,10,11};for(int k=0;k<7;k++){sprintf(nm,"n%02d",leg[k]);mesh(o,nm,(Scene){0,1,0,0,0,~B(leg[k]),999,0,0,1},1.05f);}mesh(o,"n29",(Scene){0,1,1,0,0,~0u,999,0,HIND,1},.6f);mesh(o,"n30",(Scene){0,1,1,0,0,~0u,999,0,FORE,1},.6f);
-  mesh(o,"q31",(Scene){1,0,0,0,0,0,-64},1.3f);SPLAY=1;mesh(o,"open",(Scene){1,0,0,0,1,0,999},1.3f);mesh(o,"lay",(Scene){1,0,0,0,0,0,999},1.3f);SPLAY=0;return 0;}
+  mesh(o,"q31",(Scene){1,0,0,0,0,0,-64},1.3f);SPLAY=1;mesh(o,"open",(Scene){1,0,0,0,1,0,999},OWNHEAD?.55f:1.3f);mesh(o,"lay",(Scene){1,0,0,0,0,0,999},OWNHEAD?.55f:1.3f);SPLAY=0;return 0;}
  int nf=c>4?atoi(a[4]):0;if(nf){for(int i=0;i<(int)(sizeof sq/sizeof*sq);i++){Seq z=sq[i];if(only){char pat[80],hay[4000];sprintf(pat,",%s,",z.name);snprintf(hay,4000,",%s,",only);if(strcmp(only,"all")&&!strstr(hay,pat))continue;}
   if(!z.w)for(int j=0;j<(int)(sizeof sh/sizeof*sh);j++)if(!strcmp(sh[j].name,"opened")){z.dir=sh[j].dir;z.up=sh[j].up;z.c=sh[j].c;z.w=sh[j].w;}
   for(int f=0;f<nf;f++){float u=2.f*f/(nf-1);int h=u>=1;K A=z.k[h],Z=z.k[h+1];u-=h;
@@ -818,5 +818,5 @@ int main(int c,char**a){{const char*e=getenv("SPECIES");if(e){for(int i=0;i<NSP;
    char nm[60];sprintf(nm,"%s.%02d",z.name,f);Shot t={nm,e,z.dir,z.up,z.c,z.w};render(o,t,1280*q,960*q);}}
   return 0;}
  for(int i=0;i<(int)(sizeof sh/sizeof*sh);i++){if(only&&strcmp(only,"all")){char pat[80],hay[4000];sprintf(pat,",%s,",sh[i].name);snprintf(hay,4000,",%s,",only);if(!strstr(hay,pat)&&!(!strcmp(only,"course")&&sh[i].name[1]=='_'))continue;}Shot t=sh[i];int W=1280*q,H=960*q;render(o,t,W,H);}
- if(!only||!strcmp(only,"all")||!strcmp(only,"mesh")){MESH=1;mesh(o,"skin",skin,.95f);mesh(o,"meat",mus,.85f);mesh(o,"bones",bone,.55f);mesh(o,"organs",(Scene){0,0,0,1,0,0,999},1.0f);}
+ if(!only||!strcmp(only,"all")||!strcmp(only,"mesh")){MESH=1;mesh(o,"skin",skin,OWNHEAD?.38f:.95f);mesh(o,"meat",mus,.85f);mesh(o,"bones",bone,.55f);mesh(o,"organs",(Scene){0,0,0,1,0,0,999},1.0f);}
 }
