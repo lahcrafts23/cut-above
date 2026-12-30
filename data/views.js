@@ -1,5 +1,6 @@
 // Written by tools/parts.py. For every picture: the way you look (d), which way is up (u), the middle (c) and width (w) in cm, and which pieces are still there.
 export const VIEWS={
+w_pipe:{"d":[0.0,0.0,1.0],"u":[0.0,1.0,0.0],"c":[-44,92,0],"w":84,"ids":[13,28,31],"skin":0,"org":1,"sx":999,"near":0},
 skin:{"d":[0.0,0.0,1.0],"u":[0.0,1.0,0.0],"c":[-14,81.5,0],"w":221,"ids":[],"skin":1,"org":0,"sx":999,"near":0},
 meat:{"d":[0.0,0.0,1.0],"u":[0.0,1.0,0.0],"c":[-5,74,0],"w":132,"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,29,28,31,30],"skin":0,"org":0,"sx":999,"near":0},
 belly:{"d":[0.0,1.0,0.0],"u":[0.0,0.0,1.0],"c":[-14,60,0],"w":158,"ids":[],"skin":1,"org":0,"sx":999,"near":0},

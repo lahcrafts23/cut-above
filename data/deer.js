@@ -27,7 +27,7 @@ export const CUTS={
 // Uses. fit: 0 unsuitable, 1 workable, 2 good, 3 best. how: the exact treatment of that cut for that use.
 export const USES={
  steak:{name:'Steaks',needs:['slice','trim'],size:'2.5 to 3 cm thick, all the same.',general:'Cut across the grain. Thicker steaks are easier to keep juicy.',keep:'Fridge 3 to 5 days. Freezer 6 to 12 months.',pack:'Pack flat, one meal per bag.'},
- roast:{name:'Roasts',needs:['trim'],size:'Whole muscles of 1 to 2 kg.',general:'Keep muscles whole and tie them into an even shape so they cook evenly.',keep:'Fridge 3 to 5 days. Freezer 6 to 12 months.',pack:'Pad any bone ends so they do not pierce the bag.'},
+ roast:{name:'Roasts',needs:['trim'],size:'Whole muscles. 1 to 2 kg feeds a family, but smaller ones roast well and cook faster.',general:'Keep muscles whole and tie them into an even shape so they cook evenly.',keep:'Fridge 3 to 5 days. Freezer 6 to 12 months.',pack:'Pad any bone ends so they do not pierce the bag.'},
  curry:{name:'Curries',needs:['slice','trim'],size:'3 to 4 cm cubes. They shrink as they cook.',general:'Working cuts beat steak cuts here. Sinew inside the muscle melts, but outside silverskin does not.',keep:'Fridge 1 to 2 days once diced. Freezer 4 to 6 months.',pack:'Freeze flat in 500 g bags.'},
  slow:{name:'Slow cook and stews',needs:['bone'],size:'On the bone, or 5 cm chunks.',general:'Leave in the inner sinew and the bone. They give the sauce its body.',keep:'Fridge 3 to 5 days whole. Freezer 6 to 12 months.',pack:'Pad bone ends with folded paper.'},
  mince:{name:'Mince',needs:['mince','trim'],size:'3 cm strips, nearly frozen.',general:'Keep meat and mincer parts ice cold. Mince coarse first, then fine. Venison is very lean, so add 10 to 20% beef or pork fat if you want burgers to hold together.',keep:'Fridge 1 to 2 days. Freezer 3 to 4 months at its best.',pack:'Press flat in the bag. It freezes and thaws faster.',cook:'Mince must be cooked right through, to 75°C in the middle.'},
@@ -71,7 +71,7 @@ export const STAGES=[
 {id:'carry',name:'Carrying it out',lvl:4,kit:'bush',optional:true,steps:[
  {t:'Leave the head and upper neck',img:'skin',need:['cut'],do:['Cut through the neck below the jaw glands, by finding the gap between two neck bones.','Leave the head and upper neck at the kill site.'],why:'OSPRI advises this because it is the most likely place for TB. It also saves weight. If you want the antlers, keep the head in its own bag, away from the meat.'},
  {t:'Choose how to carry it',img:'meat',do:['Small deer, short walk: carry it whole, gutted.','Longer walk: take four legs, backstraps and tenderloins, neck meat and rib trim.','Far from the road: bone it out. That roughly halves the weight of the quarters.'],why:'Plan by what you can carry safely. Two light trips beat one bad fall.'},
- {t:'Bag and load it',img:'hind',need:['carry','bag'],do:['Put each piece in a cloth bag. Keep hair, dirt and bare meat apart.','Put the heaviest piece high and close to your back.','Tie something bright on the outside so that other hunters do not take you for a deer.'],why:'A high, close load is easier to balance.'}]},
+ {t:'Bag and load it',img:'h_out',need:['carry','bag'],do:['Put each piece in a cloth bag. Keep hair, dirt and bare meat apart.','Put the heaviest piece high and close to your back.','Tie something bright on the outside so that other hunters do not take you for a deer.'],why:'A high, close load is easier to balance.'}]},
 {id:'skin',name:'Skinning',lvl:5,kit:'home',steps:[
  {t:'Hang it and open the legs',img:'skin',need:['hang','skin'],do:['Hang it by the hind legs through the gap behind the hock tendon.','Cut a ring round each leg below the hock. Cut the skin down the inside of each leg to the belly opening.'],why:'Hanging lets gravity pull the hide and keeps hair off clean meat. Take care not to cut the tendon that holds the weight.'},
  {t:'Peel the hide down',img:'skinning',need:['skin'],do:['Pull down hard with one hand and push your fist between hide and meat.','Only cut where it sticks, with the edge turned towards the hide.','Cut through the tail bone and keep pulling to the shoulders.'],why:'Your fist does not cut meat or make holes in the hide.'},
@@ -87,14 +87,14 @@ export const STAGES=[
  {t:'Take off both shoulders',cut:'shoulder',img:'meat',after:'noshoulder',line:'shoulder',need:['bone','cutglove']},
  {t:'Lift off both backstraps',cut:'backstrap',img:'noshoulder',after:'noloin',line:'loin',need:['bone']},
  {t:'Take off the neck',cut:'neck',img:'noloin',after:'noneck',line:'neck',how:'neck neckbone',need:['bone','saw']},
- {t:'Take the flanks and rib meat',cut:'ribs',img:'noneck',after:'hind',line:'flank',how:'flank ribs',need:['bone','saw']},
- {t:'Split off the haunches',img:'q_in',line:'haunch',need:['bone','cutglove'],do:['Work from the inside, following the pelvis with the tip of the knife.','Find the ball joint of the hip. Turn the leg to open it, then cut the short ligament inside.','Carry on round the bone until the leg comes away. Hold its weight before the last cut.'],why:'The hip is a ball in a socket. If you are sawing or forcing it, you have missed the joint.'}]},
+ {t:'Take the flanks and rib meat',cut:'ribs',img:'noneck',after:'hind',line:'flank',how:'flank ribs',need:['bone']},
+ {t:'Split off the haunches',img:'q_in',line:'haunch',need:['bone','cutglove'],do:['If it is hanging from these legs, lay it on a clean bench or table first. Otherwise the rest will fall when a leg comes off.','Work from the inside, following the pelvis with the tip of the knife.','Find the ball joint of the hip. Turn the leg to open it, then cut the short ligament inside.','Carry on round the bone until the leg comes away. Hold its weight before the last cut.'],why:'The hip is a ball in a socket. If you are sawing or forcing it, you have missed the joint.'}]},
 {id:'seam',name:'Seaming the haunch',lvl:7,kit:'home',steps:[
  {t:'Take off the topside',cut:'topside',img:'h_in',line:'topside',need:['bone','board']},
  {t:'Take off the rump',cut:'rump',img:'h_out',line:'rump',need:['bone']},
  {t:'Take off the knuckle',cut:'knuckle',img:'h_out2',line:'knuckle',need:['bone']},
  {t:'Take off the silverside',cut:'silverside',img:'h_out3',line:'silverside',need:['bone']},
- {t:'Take off the shanks',cut:'hindshank',img:'h_out4',line:'shank',how:'shank fshank',need:['bone','saw']},
+ {t:'Take off the shanks',cut:'hindshank',img:'h_out4',line:'shank',how:'shank fshank',need:['bone']},
  {t:'Clean the silverskin',how:'silver',img:'loin1',need:['trim'],do:['Slide the tip under the silver sheet and lift a tab.','Hold the tab tight, tilt the edge slightly up into the silver, and slide the knife along in one long stroke.'],why:'Tilting up wastes silver, not meat.'}]},
 {id:'uses',name:'Cut it for your plan',lvl:7,kit:'home',plan:true,steps:[]},
 {id:'pack',name:'Packing and storage',lvl:8,kit:'home',steps:[

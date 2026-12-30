@@ -11,7 +11,7 @@ async function make(){const R=new T.WebGLRenderer({antialias:true,alpha:true});R
  return{R,sc,cam,c,g,W:230,layers:{}}}
 // Which triangles belong to what is still on the deer.
 function filter(m,keep){const g=m.mesh.geometry,full=m.full??=g.index.array,p=g.attributes.position.array,o=new Uint32Array(full.length);let n=0;for(let i=0;i<full.length;i+=3){const a=full[i];if(keep(m.id[a],p[a*3],p[a*3+2])){o[n++]=a;o[n++]=full[i+1];o[n++]=full[i+2]}}g.setIndex(new T.BufferAttribute(o.slice(0,n),1))}
-async function state(v){const key=JSON.stringify([v.ids,v.skin,v.org,v.sx,v.near]);if(F.key===key)return;const want={};if(v.ids.length)want.parts=1;if(v.skin==='open')want.open=1;else if(v.skin)want.skin=1;if(v.org)want.organs=1;
+async function state(v){const key=JSON.stringify([v.ids,v.skin,v.lay,v.org,v.sx,v.near]);if(F.key===key)return;const want={};if(v.ids.length)want.parts=1;if(v.skin==='open')want.open=1;else if(v.skin&&v.lay)want.lay=1;else if(v.skin)want.skin=1;if(v.org)want.organs=1;
  const L=await Promise.all(Object.keys(want).map(async n=>[n,await mesh(n)]));if(!F)return;for(const k in F.layers)F.layers[k].mesh.visible=false;
  for(const [n,m] of L){F.layers[n]=m;F.g.add(m.mesh);if(n==='parts')Object.assign(m.mesh.material,{clearcoat:.2,roughness:.52});m.mesh.visible=true;if(n==='parts'){const S=new Set(v.ids);filter(m,(id,x,z)=>S.has(id)&&(!v.near||id>40||z<.3))}if(n==='skin')filter(m,(id,x)=>x<v.sx)}F.key=key}
 function size(){const b=F.box,w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;F.R.setSize(w,h,false);const a=w/h;F.ar=a;F.half=a>4/3?F.W*.75/2:F.W/a/2;Object.assign(F.cam,{top:F.half,bottom:-F.half,left:-F.half*a,right:F.half*a});F.cam.updateProjectionMatrix();F.dirty=true}
@@ -20,7 +20,7 @@ const at=p=>{const q=p.clone().project(F.cam);return[(q.x+1)/2,(1-q.y)/2]};
 const wide=()=>F.half*2*4/3/F.cam.zoom; // width in cm of the picture you see now
 const dir=()=>F.cam.getWorldDirection(new T.Vector3);
 // o: {view, zoom:[x,y,k], box, ask(state), done(), keepCam, whole, spot, parts}
-export async function start(o){F??=await make();const v=o.world?{...VIEWS.meat,near:0}:VIEWS[o.view];F.box=o.box;F.o=o;F.v=v;F.end=false;F.auto=null;o.box.append(F.R.domElement);F.c.enabled=true;size();await state(v);if(!F||F.o!==o)return;
+export async function start(o){F??=await make();const v=o.world?{...VIEWS.meat,near:0}:VIEWS[o.view];F.box=o.box;F.o=o;F.v=v;F.end=false;F.auto=null;o.box.append(F.R.domElement);F.c.enabled=true;size();if(v.d[1]>.98&&v.skin===1)v.lay=1;await state(v);if(!F||F.o!==o)return;
  // Pictures from above the belly show the deer on its back, so lay the 3D one on its back too.
  const flip=v.d[1]>.98&&v.skin?1:0,X=p=>flip?new T.Vector3(p.x,-p.y,-p.z):p;if(flip!==F.flip)F.last=null;F.flip=flip;F.g.rotation.x=flip?Math.PI:0;F.g.updateMatrixWorld(true);
  const f=X(V(v.d)),u=X(V(v.u)),r=f.clone().cross(u).normalize();F.up=u;F.f=f;F.tw=v.w;F.mid=X(V(v.c));if(o.zoom){const [x,y,k]=o.zoom,g=t=>Math.max(0,Math.min(1,(t*k-.5)/(k-1)))*(1-1/k)+.5/k;F.mid.add(r.clone().multiplyScalar((g(x)-.5)*v.w)).add(u.clone().multiplyScalar(-(g(y)-.5)*v.w*.75));F.tw=v.w/k}

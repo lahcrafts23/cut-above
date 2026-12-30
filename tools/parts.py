@@ -9,8 +9,8 @@ for i in [*range(1,14),28,29,30,31]+[40+x for x in (2,3,6,8,9,10,11,29,30)]:
     nv,ix,p,n,c=load(f'{d}/n{i-40:02d}.mesh' if i>40 else f'{d}/q{i:02d}.mesh');c[:,3]=i;I.append(ix+b);P.append(p);N.append(n);C.append(c);b+=nv
 ix=np.concatenate(I).astype(np.uint32);D=R+'/img/'+('' if AN=='deer' else AN+'/')+'3d';os.makedirs(D,exist_ok=True)
 open(f'{d}/parts.mesh','wb').write(np.array([b,len(ix)],np.uint32).tobytes()+ix.tobytes()+b''.join(x.tobytes() for x in P+N+C))
-for n in ['parts','open','skin','meat','bones','organs']:pack(f'{d}/{n}.mesh',f'{D}/{n}.bin')
-print(AN,round(sum(os.path.getsize(f'{D}/{n}.bin') for n in ['parts','open','skin','meat','bones','organs'])/1e6,2),'MB')
+for n in ['parts','open','lay','skin','meat','bones','organs']:pack(f'{d}/{n}.mesh',f'{D}/{n}.bin')
+print(AN,round(sum(os.path.getsize(f'{D}/{n}.bin') for n in ['parts','open','lay','skin','meat','bones','organs'])/1e6,2),'MB')
 if AN!='deer':sys.exit()
 NOBONE= int(eval(re.search(r'\bNOBONE=([\w<]+)',open(R+'/tools/deer.c').read()).group(1)))
 used=set(re.findall(r"(?:img|lift):'(\w+)'",open(R+'/data/moves.js').read()));used|={'meat','skin'};alias={'p_loin1':'b_up','p_topside2':'h_roll'};out={}

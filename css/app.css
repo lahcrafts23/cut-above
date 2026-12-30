@@ -115,3 +115,6 @@ button.gp{width:76px;height:76px;min-height:0;padding:0;border:0;flex:none;borde
 @media(orientation:landscape) and (max-height:540px){.job [data-mv]{width:min(100%,calc((100dvh - 70px)*4/3))}}
 .job header .btn,.job header button{white-space:nowrap;padding-inline:12px}.job header>b{min-width:0}
 .job header .row{flex:none}
+.job .hung{position:relative;height:50vh;aspect-ratio:3/4;margin:auto;overflow:hidden}.job .hung .hturn{position:absolute;left:50%;top:50%;width:133.334%;height:75%;transform:translate(-50%,-50%) rotate(var(--a))}.job .hung .hturn>*{width:100%;height:100%;max-width:none;max-height:none;margin:0;aspect-ratio:auto}.job .hung .hturn .pic{width:100%;height:100%;max-height:none;aspect-ratio:auto}
+@media(orientation:landscape) and (max-height:540px){.job .hung{height:calc(100dvh - 70px);max-width:100%}}
+.zbox{overflow:hidden;max-width:900px;margin:auto}.job .zbox{width:min(100%,calc(46vh*4/3));aspect-ratio:4/3}.job .zbox .pic{height:100%!important;max-height:none!important;width:100%}.job .hung .zbox{width:100%;height:100%;max-width:none;aspect-ratio:auto}@media(orientation:landscape) and (max-height:540px){.job .zbox{width:min(100%,calc((100dvh - 70px)*4/3))}}

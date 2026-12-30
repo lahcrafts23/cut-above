@@ -35,12 +35,16 @@ const OFFAL=['deer','sheep','goat','pig','cattle'].includes(KIND)?offal(KIND):nu
 export const MORE=OFFAL&&{list:OFFAL.more,rules:OFFAL.rules};
 export const CUTS=T(D.CUTS),USES=T(D.USES),FIT=T(D.FIT),EXTRAS=T(D.EXTRAS),COOL=T(D.COOL),SOURCES=D.SOURCES,FIRST=T(C.FIRST),WORDS=T(C.WORDS),LESSONS=T(C.LESSONS),JOBS=T(J0),LINE=T(L0),HARM=T(H0),LEVELS=T(G.LEVELS),FULL=T(G.FULL),TROUBLE=T(G.TROUBLE),VIEWS=V0,PIECES=T(P0);
 if(OFFAL){Object.assign(JOBS,OFFAL.jobs);Object.assign(LINE,OFFAL.cuts);Object.assign(HARM,OFFAL.harm);Object.assign(TROUBLE,OFFAL.trouble);LESSONS.push(OFFAL.lessons)}
+import {addSteps} from './plain.js';
 export let STAGES=T(D.STAGES),SAFETY=T(D.SAFETY);
 // Animals whose pieces have been filmed cut open.
 const SLICED=['deer','sheep','goat','pig','cattle','chamois','tahr'];if(!SLICED.includes(KIND))for(const k in PIECES)delete PIECES[k].open;
 const q=(q,o,why)=>({k:'quiz',q,o,why}),lesson=id=>LESSONS.flatMap(g=>g.items).find(x=>x.id===id),swap=(l,test,v)=>{const i=l.findIndex(test);if(i<0)console.warn('nothing to swap',String(test));else l.splice(i,1,...(v?[v]:[]))};
 // Cut lines were drawn on the first deer pictures. PTS holds the same spots carried over to each body as it is now.
-{const P=PTS[KIND]||{};for(const j in P)for(const m in P[j]){const v=JOBS[j].moves[m],w=P[j][m];if(w.pts)v.pts=w.pts;if(w.zoom)v.zoom=w.zoom}}
+{const tube={sheep:[[.55,.42],[.57,.50],[.58,.60]],pig:[[.545,.49],[.57,.55],[.58,.64]],cattle:[[.55,.43],[.575,.50],[.59,.60]]}[KIND],w=JOBS.gutout.moves.find(m=>m.img==='w_pipe');if(tube&&w)w.pts=tube}
+{const P=PTS[KIND]||{},BACK=['belly','opened','gutted','p_gut','w_pipe'];for(const j in P)for(const m in P[j]){const v=JOBS[j].moves[m],w=P[j][m];if(BACK.includes(v.img||v.lift))continue;if(w.pts)v.pts=w.pts;if(w.zoom)v.zoom=w.zoom}}
+// The ring sits on the anus of each animal.
+{const [x,y]={sheep:[-.038,-.054],pig:[.005,-.033],cattle:[0,-.028]}[KIND]||[0,0];JOBS.bung.moves[0].pts=JOBS.bung.moves[0].pts.map(p=>[+(p[0]+x).toFixed(3),+(p[1]+y).toFixed(3)])}
 if(!DEER){
  const pig=KIND==='pig',cow=KIND==='cattle',sheep=KIND==='sheep',goat=KIND==='goat',the=A.the;
  if(WILD){
@@ -65,8 +69,8 @@ if(!DEER){
  sk[2].do=sk[2].do.filter(x=>!/cape/.test(x));
  if(sheep)sk[1].do=['Pull the skin away from the meat and push your fist in behind it. Sheep skin punches off well while it is warm.','Keep the wool side rolled outwards, so it never touches the meat.','Cut through the tail and keep going to the shoulders.'];
  if(pig){sk[0].do=['Hang it by the back legs through the gap behind the hock tendon.','Cut a ring round each leg below the hock. Cut the skin down the inside of each leg to the belly opening.'];sk[1].do=['Pig skin does not peel. The fat is joined to it, so you have to cut the whole way.','Pull the skin tight with one hand and shave along just under it with the curve of the blade.','Leave as much fat on the meat as you can.'];sk[1].why='The fat is worth keeping for roasts, sausages and lard.';sk[1].t='Cut the skin away';
-  gut.unshift({t:'Scald it or skin it?',img:'skin',do:['To keep the skin on for crackling, bacon and ham, scald it before you gut it.','Use water at 60 to 65°C. Dip or pour it over for 3 to 6 minutes, until the bristles pull out easily. Hotter water sets the hair in.','Scrape the bristles off with a bell scraper or a blunt knife, then singe the rest and rinse.','If you cannot heat that much water, skin it. The steps and pictures here show it skinned.'],why:'Scalding keeps the skin. Skinning is easier at home.'})}
- if(pig){PIECES.belly.labels=[[.4,.49,'Heart','l'],[.435,.55,'Lungs','l'],[.485,.46,'Liver','u'],[.54,.53,'Stomach','d'],[.68,.48,'Gut','u']];PIECES.belly.tell='The big coiled mass is the gut, and the stomach sits just in front of it. They are full, so do not cut them. The liver is dark red. The lungs and heart sit in the chest, behind a thin sheet of muscle.';PIECES.gutout.labels=[[.455,.4,'Stomach','d'],[.28,.5,'Gut','d'],[.5,.31,'Liver','u'],[.57,.36,'Lungs','r'],[.585,.47,'Heart','r'],[.29,.285,'Kidney','u']]}
+  gut.unshift({t:'Scald it or skin it?',img:'skin',do:['To keep the skin on for crackling, bacon and ham, scald it before you gut it.','Use water at 60 to 65°C. Dip or pour it over for 3 to 6 minutes, until the bristles pull out easily. Hotter water sets the hair in.','Scrape the bristles off with a bell scraper or a blunt knife, then singe the rest and rinse.','If you cannot heat that much water, take the skin off. Choose which one you are doing below, and the steps will match. The pictures show a skinned pig.'],why:'Scalding keeps the skin. Skinning is easier at home.'})}
+ if(pig){PIECES.belly.labels=[[.5,.5,'Liver','l'],[.545,.53,'Stomach','d'],[.68,.48,'Gut','u']];PIECES.belly.tell='The big coiled mass is the gut, and the stomach sits just in front of it. They are full, so do not cut them. The liver is dark red. You cannot see the lungs and heart yet. They are further forward in the chest, behind a thin sheet of muscle.';PIECES.gutout.labels=[[.455,.4,'Stomach','d'],[.28,.5,'Gut','d'],[.5,.31,'Liver','u'],[.57,.36,'Lungs','r'],[.585,.47,'Heart','r'],[.29,.285,'Kidney','u']]}
  // ----- names of the cuts
  const N={sheep:{haunch:'Back leg'},goat:{},pig:{backstrap:'Loin',neck:'Neck (scotch)',flank:'Flank (thin end of the belly)',ribs:'Belly and spare ribs',hindshank:'Hind shank (hock)',foreshank:'Fore shank (hock)'},cattle:{backstrap:'Loin (scotch fillet and sirloin)',tenderloin:'Eye fillet',knuckle:'Thick flank (knuckle)',ribs:'Ribs and brisket',neck:'Neck and chuck',foreshank:'Shin (front)',hindshank:'Shin (back)',shoulder:'Shoulder (blade and bolar)'}}[KIND];
  for(const k in N)if(CUTS[k])CUTS[k].name=N[k];
@@ -130,3 +134,4 @@ if(!DEER){
  }
 }
 export const NOTE=DEER?'':KIND==='cattle'?'The 3D beast shares its skeleton and seams with the deer, reshaped to beef size. The cuts sit in the same places, but details such as the number of ribs can differ.':`The 3D ${A.the} shares its skeleton and seams with the deer, reshaped to fit. The cuts sit in the same places, but small details can differ from a real one.`;
+addSteps(STAGES,KIND);
