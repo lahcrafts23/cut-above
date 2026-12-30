@@ -109,3 +109,9 @@ button.gp{width:76px;height:76px;min-height:0;padding:0;border:0;flex:none;borde
 .sg_.m-aim .xh path{display:none}.sg_.m-aim .xh{border:3px solid #0b0b0bb0;border-radius:50%;width:min(24vh,24vw);height:min(24vh,24vw);inset:0;margin:auto}
 .walk.sg_ .sc{visibility:hidden}
 #sm .st3{font-size:24px;margin-bottom:4px;line-height:1;letter-spacing:4px;color:#ffd45e}
+
+.job [data-mv]{width:min(100%,calc(46vh*4/3));aspect-ratio:4/3;margin:auto;overflow:hidden}.job [data-mv] .pic{height:auto;max-height:none;aspect-ratio:4/3;width:100%}.job .mv{border:0}.job [data-mv] canvas{object-fit:contain}.job header .row{gap:8px;flex-wrap:nowrap}
+.jl{display:grid;gap:6px}.jl button{display:grid;grid-template-columns:44px 1fr;gap:8px;text-align:left;justify-items:start;font-size:19px;min-height:52px}.jl .sub{margin-left:28px;font-size:17px;min-height:48px;font-weight:400}.jl [aria-current]{outline:3px solid #ffd45e;outline-offset:1px}
+@media(orientation:landscape) and (max-height:540px){.job [data-mv]{width:min(100%,calc((100dvh - 70px)*4/3))}}
+.job header .btn,.job header button{white-space:nowrap;padding-inline:12px}.job header>b{min-width:0}
+.job header .row{flex:none}
