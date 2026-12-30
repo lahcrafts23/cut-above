@@ -43,7 +43,7 @@ export const CREW=[{id:'train',n:'Butcher training',L:[['Learning on the job','E
 // People you can hire. Each needs a rank first, so you learn the job before you hand it over.
 export const STAFF=[
  {id:'shelf',n:'Mere',job:'Shelf hand',p:150,rank:100,d:'Carries your tray to the counter, puts the rest in the cold, and fills the gaps. Does not sell.'},
- {id:'cutter',n:'Tama',job:'Apprentice',p:400,rank:350,d:'Starts on any animal hanging up, without being told. Jobs you have scored 60% or more on come out better and sell for more.'},
+ {id:'cutter',n:'Tama',job:'Apprentice',p:400,rank:350,d:'Starts on any animal hanging up, without being told. Only does jobs you have scored 60% or more on, unless you change that under People in the shop.'},
  {id:'seller',n:'June',job:'Counter hand',p:700,rank:900,d:'Sells from the counter for you, at a little under your price. A better counter means more sold each time.'},
  {id:'hunter',n:'Joe',job:'Hunter',p:1200,rank:1800,d:'Brings in an animal when there is nothing hanging, or when you send them out.'},
  {id:'farmhand',n:'Rose',job:'Farmhand',p:1500,rank:1800,d:'Fills the water, feeds out and mends the fences. You still pay for the hay.'}];
