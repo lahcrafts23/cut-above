@@ -20,7 +20,7 @@ export const TRACKS=[
 // Only the meat works has room for these. Between them they do every job from the paddock to the delivery truck.
 export const AUTO=[
  {id:'lorry',n:'Animals in',L:[['Hunting and farming only','You bring in every animal.'],['Stock truck',9000,'Brings in a farmed animal every minute and a half, while you have a free hook.'],['Double-deck truck',24000,'One every 40 seconds.'],['Truck and trailer',60000,'One every 20 seconds.']]},
- {id:'robot',n:'Robot arms',L:[['All by hand','Your butchers do the cutting.'],['One robot arm',12000,'Cuts any job you have scored 60% or more on, twice as fast as a person.'],['Three robot arms',32000,'Three animals at once.'],['Fast robot arms',80000,'All three work more than twice as fast.']]},
+ {id:'robot',n:'Robot arms',L:[['All by hand','Your butchers do the cutting.'],['One robot arm',12000,'Cuts any job, twice as fast as a person.'],['Three robot arms',32000,'Three animals at once.'],['Fast robot arms',80000,'All three work more than twice as fast.']]},
  {id:'line',n:'Mince and bacon line',L:[['Worked by hand','You run the machines yourself.'],['Automatic line',10000,'Turns the tough cuts into mince, sausages and bacon on its own, with any of those machines you own.'],['Fast line',26000,'Twice as fast.'],['Non-stop line',64000,'Four times as fast.']]},
  {id:'ship',n:'Packing and delivery',L:[['Shop sales only','Meat only sells over the counter.'],['Packing belt and van',11000,'Sells 6 portions from your cold store every 30 seconds. The counter is left for your customers.'],['Delivery truck',28000,'20 portions every 25 seconds.'],['Delivery fleet',70000,'60 portions every 20 seconds.']]}];
 // Machines. You cannot sell mince or sausages until you own these and have made some.
@@ -40,7 +40,7 @@ export const HUNTING=[
 // People you can hire. Each needs a rank first, so you learn the job before you hand it over.
 export const STAFF=[
  {id:'shelf',n:'Mere',job:'Shelf hand',p:150,rank:100,d:'Carries your tray to the counter, puts the rest in the cold, and fills the gaps.'},
- {id:'cutter',n:'Tama',job:'Apprentice',p:400,rank:350,d:'Does any cutting job you have scored 60% or more on, on any animal. The rest are still yours to learn.'},
+ {id:'cutter',n:'Tama',job:'Apprentice',p:400,rank:350,d:'Starts on any animal hanging up, without being told. Jobs you have scored 60% or more on come out better and sell for more.'},
  {id:'seller',n:'June',job:'Counter hand',p:700,rank:900,d:'Sells from the counter for you, at a little under your price.'},
  {id:'hunter',n:'Joe',job:'Hunter',p:1200,rank:1800,d:'Brings in an animal when there is nothing hanging, or when you send them out.'},
  {id:'farmhand',n:'Rose',job:'Farmhand',p:1500,rank:1800,d:'Fills the water, feeds out and mends the fences. You still pay for the hay.'}];
