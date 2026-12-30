@@ -7,11 +7,12 @@ if len(sys.argv)>1:
     for name,size,pad in [('192',192,.06),('512',512,.06),('mask',512,.17)]:
         i=Image.new('RGBA',(size,size),(74,16,21,255));k=int(size*(1-2*pad));t=b.resize((k,k),Image.LANCZOS);i.alpha_composite(t,(int(size*pad),int(size*pad)));i.convert('RGB').save(f'icons/{name}.png',optimize=True)
 # Animals still hidden in data/animal.js (READY) are left out of every download.
+os.system('node tools/kinds.mjs')
 ready=re.search(r"READY=\[(.*?)\]",open('data/animal.js').read()).group(1)
 hidden=tuple(f'img/{a}/' for a in ('sheep','goat','pig','cattle','tahr','chamois') if a not in ready)
 core=['./','manifest.webmanifest','css/app.css','pack-deer.json']+sorted(glob.glob('js/*.js')+glob.glob('data/*.js')+glob.glob('icons/*.png')+glob.glob('vendor/*.woff2'))+['img/skin.webp','img/meat.webp','img/haunch.webp']
-core.remove('js/view3d.js');core.remove('js/world.js');core.remove('js/room3d.js');core.remove('js/paddock.js')
-pack=['js/view3d.js','js/world.js','js/room3d.js','js/paddock.js','vendor/three.module.min.js','vendor/OrbitControls.js']+sorted(set([f for f in glob.glob('img/**/*.*',recursive=True) if not f.startswith(hidden or ('-',))])-set(core))
+core.remove('js/view3d.js');core.remove('js/world.js');core.remove('js/room3d.js');core.remove('js/paddock.js');core.remove('js/people.js')
+pack=['js/view3d.js','js/world.js','js/room3d.js','js/paddock.js','js/people.js','vendor/three.module.min.js','vendor/OrbitControls.js']+sorted(set([f for f in glob.glob('img/**/*.*',recursive=True) if not f.startswith(hidden or ('-',))])-set(core))
 json.dump({'files':pack,'mb':round(sum(os.path.getsize(f) for f in pack)/1e6,1)},open('pack-deer.json','w'))
 h=hashlib.sha256()
 for f in ['index.html']+core[1:]+pack: h.update(open(f,'rb').read())

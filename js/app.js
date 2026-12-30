@@ -123,6 +123,7 @@ async function turnOn(){turned=true;const live=()=>turned&&wide();fitSoon();if(A
 // The job view and the 3D deer may follow the phone, because both have a sideways layout.
 const loose=()=>page==='job'||page==='deer';
 function turnOff(sure){if(!turned&&!sure)return;if(turned)fitSoon();turned=false;if(APK){if(loose()&&APK.free)APK.free();else APK.sideways(false);return}try{if(alone()&&phone()&&!loose())screen.orientation.lock('portrait').catch(()=>{});else screen.orientation.unlock()}catch{}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+Room.cutter(k=>Game.cutup(k));
 for(const m of [Hunt,Room,Farm])m.sideways(()=>{if(S.side!==false&&phone())turnOn()});
 function orient(){if(Hunt.live()||Room.live()||Farm.live())return;if(page!=='play'&&location.hash!=='#play')return;if(Game.wide()&&S.side!==false&&phone()){if(!turned)turnOn()}else turnOff(true)}
 addEventListener('visibilitychange',()=>{if(document.hidden)return;if(wide()&&turned)turnOn();else if(!wide())turnOff(true)});

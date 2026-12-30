@@ -16,4 +16,4 @@ export const BALE=6;
 // What people pay you to cut up an animal of their own.
 export const FEE={goat:260,sheep:280,chamois:320,pig:340,deer:360,tahr:360,cattle:640};
 // How well known you have to be before they bring you one.
-export const KNOWN=30;
+export const KNOWN=60;

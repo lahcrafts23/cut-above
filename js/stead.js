@@ -30,7 +30,7 @@ export function farmDay(){const hand=S.staff.includes('farmhand');for(const [i,p
 export const news=()=>{const n=S.farm.news||[];S.farm.news=[];if(n.length)save();return n};
 // ---- people who bring you an animal of their own
 export const known=()=>S.rep>=KNOWN;
-export function knock(){if(!known()||S.offer||R()>.8)return;const L=Object.keys(FEE).filter(k=>PACKS[k]&&(k!=='cattle'||S.rep>=60)),a=L[R()*L.length|0];S.offer={a,sex:R()<.5?'f':'m',who:R()*10|0,gutted:R()<.5,fee:Math.round(FEE[a]*(1+Math.min(1,(S.rep-KNOWN)/300))/5)*5}}
+export function knock(){const f=Math.min(1,(S.rep-KNOWN)/340);if(!known()||S.offer||S.day-(S.asked??-9)<(f<.3?4:f<.7?3:2)||R()>.2+.6*f)return;S.asked=S.day;const L=Object.keys(FEE).filter(k=>PACKS[k]&&(k!=='cattle'||S.rep>=150)),a=L[R()*L.length|0];S.offer={a,sex:R()<.5?'f':'m',who:R()*10|0,gutted:R()<.5,fee:Math.round(FEE[a]*(1+Math.min(1,(S.rep-KNOWN)/300))/5)*5}}
 export const fame=n=>{S.rep=Math.max(0,(S.rep||0)+n)};
 // Their animal is finished: they pay for how well it was cut.
 export function settle(c){const o=c.own,avg=o.n?o.got/o.n:1,pay=Math.round(o.fee*(avg>=2.6?1.1:avg>=2?1:avg>=1.3?.75:.45));S.money+=pay;S.earned+=pay;const up=avg>=2.6?8:avg>=2?5:avg>=1.3?1:-6;fame(up);S.paid={who:o.who,a:c.a,pay,up,s:Math.round(avg)}}
