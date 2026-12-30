@@ -63,7 +63,7 @@ export function turnAway(){S.offer=null;save()}
 export const quick=id=>(S.mast[id==='neckjoint'?'neckbone':id]||0)>=60?lv('fast'):0;
 export const mastered=id=>skill(id)>=60||id==='neckbone'&&skill('neckjoint')>=60;
 // The supermarket comes after the best of everything in the shop, and the factory machines need the factory.
-const SOON=true;export const blocked=id=>SOON&&id==='shell'&&lv('shell')===5?'Coming in the next update':id==='shell'&&lv('shell')===4&&['bench','rail','cold','count'].some(t=>lv(t)<4)?'Get the best bench, rail, cold store and counter first':AUTO.some(t=>t.id===id)&&big()<2?'Needs the meat works':'';
+export const blocked=id=>id==='shell'&&lv('shell')===4&&['bench','rail','cold','count'].some(t=>lv(t)<4)?'Get the best bench, rail, cold store and counter first':AUTO.some(t=>t.id===id)&&big()<2?'Needs the meat works':'';
 export function buy(id){const t=EVERYTHING.find(t=>t.id===id),x=t?.L[lv(id)+1];if(x){if(S.money<x[1]||id==='stuff'&&!lv('mill')||['fence','water','barn'].includes(id)&&!lv('land')||blocked(id))return null;S.money-=x[1];S.fit[id]=lv(id)+1;if(id==='land')Stead.ready();save();return x[0]}const h=STAFF.find(s=>s.id===id);if(h&&count(id)<limit(id)&&S.money>=wage(h)&&S.earned>=h.rank){S.money-=wage(h);const n=count(id)+1;if(n===1)S.staff.push(id);(S.crew??={})[id]=n;S.seen_at=Date.now();save();return n===1?`${h.n} starts today`:id==='cutter'?`${HANDS[n-1]} starts today`:`You now have ${n}`}return null}
 // Too few kinds of meat to open, and no room for more: the pub takes the lot at half price.
 export const pubPrice=()=>Math.round(Object.keys(S.stock).reduce((a,c)=>a+S.stock[c].n*S.stock[c].p*(.45+.18*S.stock[c].q)*.5,0));
@@ -77,13 +77,16 @@ const cutJob=c=>c?[next('bench',c),next('rail',c)].filter(Boolean):[],can=c=>cut
 // The animal a butcher is on: the one you gave them, else a spare one, else they help with yours.
  own=i=>S.wait.find(c=>c.by===i),
 space=()=>CAP.cold()>total(S.cold)||CAP.count()>total(S.stock);
-export const target=i=>{const o=own(i);if(o)return o;const F=S.wait.filter(c=>c.by==null&&can(c)),k=[...Array(i).keys()].filter(j=>!own(j)).length;return F[k]||(k===F.length&&S.carc&&!S.carc.mine&&S.carc)||null};
-export function butcher(i){const c=target(i);if(!c)return[0,'Nothing to cut up. Bring an animal home first.'];const L=cutJob(c),j=L.find(mastered);if(!j)return[0,`Has not learned “${jobName(L[0],c)}” yet. Do it yourself once at 60% or more, on any animal.`,1];return !c.own&&full()&&!space()?[0,'The tray, cold store and counter are all full.']:[1,`${PACKS[kind(c)].name}: ${jobName(j,c).toLowerCase()}`]}
+// Nobody stands about: a butcher whose animal needs a job they have not learned moves on, and with no animal of their own they help a mate.
+export const target=i=>{const o=own(i);if(o&&can(o))return o;const F=S.wait.filter(c=>c.by==null&&can(c)),k=[...Array(i).keys()].filter(j=>{const q=own(j);return !(q&&can(q))}).length;if(F[k])return F[k];const P=[...(S.carc&&!S.carc.mine?[S.carc]:[]),...S.wait].filter(can);return P.length?P[(k-F.length)%P.length]:null};
+// How many others are already on the same animal, so the next one takes a different job if there is one.
+const mates=(i,c)=>[...Array(i).keys()].filter(j=>target(j)===c).length,jobFor=(i,c)=>{const L=cutJob(c).filter(mastered);return L[mates(i,c)%(L.length||1)]};
+export function butcher(i){const c=target(i);if(!c){const b=all().find(c=>!c.mine&&cutJob(c).length);return b?[0,`Has not learned “${jobName(cutJob(b)[0],b)}” yet. Do it yourself once at 60% or more, on any animal.`,1]:S.carc?.mine?[0,'The only animal left is yours. Hand it over in Choose animals, or bring home another.']:[0,'Nothing to cut up. Bring an animal home first.']}const j=jobFor(i,c),n=mates(i,c);return !c.own&&full()&&!space()?[0,'The tray, cold store and counter are all full.']:[1,`${PACKS[kind(c)].name}: ${n?'helping to ':''}${jobName(j,c).toLowerCase()}`]}
 // The job a butcher is on: which animal, which cut, where, and which hook it hangs from.
 // Robot arms count as extra pairs of hands after the butchers.
 export const robots=()=>big()>1?[0,1,3,3][lv('robot')]:0,who=i=>i<count('cutter')?HANDS[i]:'A robot arm';
 export const railed=()=>all().filter(c=>onRail(c));
-export function task(i){const c=target(i);if(!c||!butcher(i)[0])return null;const j=cutJob(c).find(mastered),bench=BENCH.includes(j);return{c,j,bench,slot:bench?i:railed().indexOf(c)}}
+export function task(i){const c=target(i);if(!c||!butcher(i)[0])return null;const j=jobFor(i,c),bench=BENCH.includes(j);return{c,j,bench,slot:bench?i:railed().indexOf(c)+100*mates(i,c)}}
 export {can};
 // What each person is doing, or why they are not: [can they work, words].
 export function status(id){if(id==='shelf')return !total(S.tray)&&!total(S.cold)?[0,'Nothing to put away.']:total(S.tray)&&space()||total(S.cold)&&CAP.count()>total(S.stock)?[1,'Ready to put the meat away.']:[0,'The counter and the cold store are full.'];
@@ -93,7 +96,7 @@ if(id==='cutter'){let r=[0,'Nothing to cut up. Bring an animal home first.'];for
  return[0,'Does the farm jobs every day.']}
 // Puts someone to work now. They start at once and work faster until there is nothing left to do.
 export function push(id,say){if(!works(id)||!status(id)[0])return false;(S.boost??={})[id]=1;clock[id]=id==='hunter'?0:HURRY[id];if(id==='cutter')for(let i=0;i<count(id);i++)clock['cutter'+i]=99;save();if(id!=='hunter')work(0,say);return true}
-export function work(dt,say=()=>{}){const did_={},men=count('cutter');for(let i=0;i<men+robots();i++){const k='cutter'+i;clock[k]=(clock[k]||0)+dt;if(clock[k]<(i>=men?lv('robot')>2?9:22:(pushed('cutter')?HURRY:EVERY).cutter))continue;clock[k]=0;const c=target(i),j=cutJob(c).find(mastered);if(!j)continue;if(c!==S.carc)c.by=i;if(full()&&!c.own){move('tray','cold');if(full())move('tray','count')}if(full()&&!c.own)continue;const p=piece(j,2,c.q,false,c);const paid=did(j,c);if(paid)(did_.paid??=[]).push(paid);(did_.cut??=[]).push({i,j,a:kind(c),p})}
+export function work(dt,say=()=>{}){const did_={},men=count('cutter');for(let i=0;i<men+robots();i++){const k='cutter'+i;clock[k]=(clock[k]||0)+dt;if(clock[k]<(i>=men?lv('robot')>2?9:22:(pushed('cutter')?HURRY:EVERY).cutter))continue;clock[k]=0;const c=target(i);if(!c)continue;const j=jobFor(i,c);if(!j)continue;const mine_=own(i);if(mine_&&mine_!==c)delete mine_.by;if(c!==S.carc&&c.by==null)c.by=i;if(full()&&!c.own){move('tray','cold');if(full())move('tray','count')}if(full()&&!c.own)continue;const p=piece(j,2,c.q,false,c);const paid=did(j,c);if(paid)(did_.paid??=[]).push(paid);(did_.cut??=[]).push({i,j,a:kind(c),p})}
  if(pushed('cutter')&&!status('cutter')[0])delete S.boost.cutter;
  for(const id of S.staff){if(id==='cutter')continue;clock[id]=(clock[id]||0)+dt*count(id);if(clock[id]<(pushed(id)?HURRY:EVERY)[id])continue;clock[id]=0;
   if(id==='shelf'){const n=move('tray','count')+move('cold','count')+move('tray','cold');if(n)did_.shelf=n}
