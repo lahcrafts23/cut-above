@@ -83,7 +83,7 @@ export function pub(){const m=pubPrice();S.stock={};S.money+=m;S.earned+=m;save(
 const WILDS=['deer','pig','goat','tahr','chamois'];
 // Left alone, hunters keep one animal ahead of the butchers.
 export const hunting=()=>canHang()&&!S.chill.length&&all().length<(count('cutter')?count('cutter')+count('hunter')-1:1);
-const EVERY={shelf:10,cutter:45,seller:35,hunter:240},HURRY={shelf:5,cutter:12,seller:15,hunter:30},clock={},pushed=id=>S.boost?.[id];
+const EVERY={shelf:10,cutter:45,seller:20,hunter:240},HURRY={shelf:5,cutter:12,seller:9,hunter:30},clock={},pushed=id=>S.boost?.[id];
 const cutJob=c=>c?[next('bench',c),next('rail',c)].filter(Boolean):[],can=c=>cutJob(c).length>0,
 // The animal a butcher is on: the one you gave them, else a spare one, else they help with yours.
  own=i=>S.wait.find(c=>c.by===i),
@@ -102,6 +102,8 @@ export const railed=()=>all().filter(c=>onRail(c));
 export function task(i){const c=target(i);if(!c||!butcher(i)[0])return null;const j=jobFor(i,c),bench=BENCH.includes(j);return{c,j,bench,slot:bench?i:railed().indexOf(c)+100*mates(i,c)}}
 export {can};
 // What each person is doing, or why they are not: [can they work, words].
+// How many pieces a counter hand sells at a time: a better counter serves more people.
+export const serves=()=>1+lv('count');
 export function status(id){if(id==='shelf')return !total(S.tray)&&!total(S.cold)?[0,'Nothing to put away.']:total(S.tray)&&space()||total(S.cold)&&CAP.count()>total(S.stock)?[1,'Ready to put the meat away.']:[0,'The counter and the cold store are full.'];
 if(id==='cutter'){let r=[0,'Nothing to cut up. Bring an animal home first.'];for(let i=0;i<count(id);i++){const x=butcher(i);if(x[0])return x;r=x}return r}
  if(id==='seller')return total(S.stock)?[1,`${total(S.stock)} portions to sell.`]:[0,'Nothing on the counter to sell.'];
@@ -113,7 +115,7 @@ export function work(dt,say=()=>{}){const did_={},men=count('cutter');for(let i=
  if(pushed('cutter')&&!status('cutter')[0])delete S.boost.cutter;
  for(const id of S.staff){if(id==='cutter')continue;clock[id]=(clock[id]||0)+dt*count(id);if(clock[id]<(pushed(id)?HURRY:EVERY)[id])continue;clock[id]=0;
   if(id==='shelf'){const n=move('tray','count')+move('cold','count')+move('tray','cold');if(n)did_.shelf=n}
-  if(id==='seller'){const c=Object.keys(S.stock).filter(c=>S.stock[c].n);if(c.length){const k=c[Math.random()*c.length|0],m=Math.max(2,Math.round(S.stock[k].p*(.45+.18*S.stock[k].q)*.55*earns()));if(--S.stock[k].n<=0)delete S.stock[k];S.money+=m;S.earned+=m;did_.seller=m}}
+  if(id==='seller'){let got=0,n=0;for(;n<serves();n++){const c=Object.keys(S.stock).filter(c=>S.stock[c].n);if(!c.length)break;const k=c[Math.random()*c.length|0],m=Math.max(2,Math.round(S.stock[k].p*(.45+.18*S.stock[k].q)*.55*earns()));if(--S.stock[k].n<=0)delete S.stock[k];S.money+=m;S.earned+=m;got+=m}if(n){did_.seller=got;did_.sold=n}}
   if(id==='hunter'){if(pushed(id)?canHang():hunting()){const k=Math.random()<.5?KIND:WILDS[Math.random()*WILDS.length|0];hang(2,[],'clean',{a:k,sex:Math.random()<.5?'m':'f',big:1});did_.hunter=k}if(S.boost)delete S.boost.hunter}
   if(pushed(id)&&!status(id)[0])delete S.boost[id]}
  if(big()>1)factory(dt,did_);
