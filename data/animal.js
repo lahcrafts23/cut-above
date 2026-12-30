@@ -11,7 +11,7 @@ export const PACKS={
  tahr:{a:'tahr',the:'tahr',many:'tahr',name:'Tahr',meat:'tahr meat',kg:70,sexes:['Nanny','Young bull','Bull'],yield:{live:.33,gutted:.43,carcass:.64},ages:['Young, under 2 years','Adult, 2 to 5 years','Old, over 5 years']},
  chamois:{a:'chamois',the:'chamois',many:'chamois',name:'Chamois',meat:'chamois meat',kg:30,sexes:['Doe','Young buck','Buck'],yield:{live:.35,gutted:.46,carcass:.66},ages:['Young, under 2 years','Adult, 2 to 6 years','Old, over 6 years']}};
 // Animals whose pictures are finished. The rest stay hidden until theirs are.
-const READY=['deer','sheep','goat','pig','cattle'];for(const k in PACKS)if(!READY.includes(k))delete PACKS[k];
+const READY=['deer','sheep','goat','pig','cattle','chamois','tahr'];for(const k in PACKS)if(!READY.includes(k))delete PACKS[k];
 const pick=()=>{try{const k=localStorage.getItem('cut-above-animal');return PACKS[k]?k:'deer'}catch{return 'deer'}};
 export const KIND=pick(),A=PACKS[KIND],DEER=KIND==='deer',WILD=KIND==='tahr'||KIND==='chamois';
 export const setKind=k=>{try{localStorage.setItem('cut-above-animal',k)}catch{}};
@@ -37,7 +37,7 @@ export const CUTS=T(D.CUTS),USES=T(D.USES),FIT=T(D.FIT),EXTRAS=T(D.EXTRAS),COOL=
 if(OFFAL){Object.assign(JOBS,OFFAL.jobs);Object.assign(LINE,OFFAL.cuts);Object.assign(HARM,OFFAL.harm);Object.assign(TROUBLE,OFFAL.trouble);LESSONS.push(OFFAL.lessons)}
 export let STAGES=T(D.STAGES),SAFETY=T(D.SAFETY);
 // Animals whose pieces have been filmed cut open.
-const SLICED=['deer','sheep','goat','pig','cattle'];if(!SLICED.includes(KIND))for(const k in PIECES)delete PIECES[k].open;
+const SLICED=['deer','sheep','goat','pig','cattle','chamois','tahr'];if(!SLICED.includes(KIND))for(const k in PIECES)delete PIECES[k].open;
 const q=(q,o,why)=>({k:'quiz',q,o,why}),lesson=id=>LESSONS.flatMap(g=>g.items).find(x=>x.id===id),swap=(l,test,v)=>{const i=l.findIndex(test);if(i<0)console.warn('nothing to swap',String(test));else l.splice(i,1,...(v?[v]:[]))};
 if(!DEER){
  const pig=KIND==='pig',cow=KIND==='cattle',sheep=KIND==='sheep',goat=KIND==='goat',the=A.the;

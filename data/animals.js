@@ -4,7 +4,7 @@ export const CATALOGUE=[
  ...[['Red deer','stag hind venison',100],['Fallow deer','buck doe venison',50],['Sika deer','stag hind venison',60],['Sambar deer','stag hind venison',180],['Rusa deer','stag hind venison',85],['White-tailed deer','whitetail buck doe',55],['Wapiti','elk bull cow',250]].map(([name,also,kg])=>({name,also:also+' deer',kg,group:'Deer',ready:'deer'})),
  ...[['Sheep','lamb hogget mutton ewe ram','sheep',55],['Goat','kid chevon','goat',40],['Pig','pork hog bacon ham sow','pig',90],['Cattle','beef cow steer bull veal heifer beast','cattle',500]].map(([name,also,ready,kg])=>({name,also,ready,kg,group:'Farmed'})),
  ...[['Wild pig','boar sow','pig',55],['Wild goat','billy nanny feral','goat',35],['Wild sheep','feral arapawa merino','sheep',40]].map(([name,also,ready,kg])=>({name,also,ready,kg,group:'Big game'})),
- ...g('Big game','goat',[['Tahr','himalayan bull nanny'],['Chamois','buck doe']]),
+ ...[['Tahr','himalayan bull nanny','tahr',70],['Chamois','buck doe','chamois',30]].map(([name,also,ready,kg])=>({name,also,ready,kg,group:'Big game'})),
  ...g('Small game','deer',[['Rabbit'],['Hare'],['Possum','brushtail'],['Wallaby','bennetts dama']]),
  ...g('Poultry',null,[['Chicken','hen rooster chook'],['Duck'],['Turkey'],['Goose','geese']]),
  ...g('Game birds',null,[['Mallard','wild duck'],['Paradise duck','paradise shelduck putangitangi'],['Shoveler','kuruwhengi'],['Canada goose','geese'],['Black swan'],['Pūkeko','pukeko'],['Pheasant'],['Quail','california'],['Wild turkey']]),
