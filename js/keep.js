@@ -23,7 +23,7 @@ const pieceOf=id=>{const x=LESSONS.flatMap(g=>g.items).find(x=>x.id===id);return
 // A finished job on a hunted animal: how many portions it gives, and onto the tray they go.
 export function piece(id,s,q,ideal){const c=pieceOf(id);if(!c)return null;const n=1+(s===3)+(ideal?1:0)+(BENCH.includes(id)?[0,0,1,2,4][lv('bench')]:[0,1,1,2,4][lv('rail')])+(S.carc?.aged&&lv('cold')>3?2:0);add(S.tray,`${KIND}.${c}`,n,Math.max(1,Math.min(s,q)),card(c));save();return{c,n}}
 export function did(id){const c=S.carc;if(!c)return;id=id==='neckjoint'?'neckbone':id;c.done.push(id);if(!left(c).length)S.carc=S.wait.shift()||null;save()}
-export const slots=()=>[1,1,2,3,5][lv('rail')],hanging=()=>(S.carc?1:0)+S.wait.length,canHang=()=>hanging()<slots();
+export const slots=()=>[1,1,2,3,5][lv('rail')],carry=()=>[1,2,4,8][lv('carry')],hanging=()=>(S.carc?1:0)+S.wait.length,canHang=()=>hanging()<slots();
 // Work on the animal that is hanging: if it is another kind, the app has to load that kind's lessons and pictures.
 export function swap(){if(!S.carc||(S.carc.a||KIND)===KIND||!PACKS[S.carc.a])return false;save();setKind(S.carc.a);location.hash='room';location.reload();return true}
 export function hang(q,lost,shot,more={}){const c={a:KIND,...more,q,shot,lost:lost.filter(id=>PIPE.includes(id)),done:[]};if(!S.carc)S.carc=c;else S.wait.push(c);save()}
