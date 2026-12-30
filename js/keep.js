@@ -1,6 +1,6 @@
 // The rules of the shop: what hangs where, what is on your tray, the chiller, the days, and the people you hire.
-import {S,save} from './store.js';import {A,JOBS,CUTS,LESSONS,FIT,KIND,I,PACKS,setKind} from '../data/animal.js';import {TRACKS,MILLS,EDGE,HUNTING,STAFF} from '../data/shop.js';
-export {TRACKS,MILLS,EDGE,HUNTING,STAFF};const EVERYTHING=[...TRACKS,...MILLS,...EDGE,...HUNTING];export const lv=id=>S.fit[id]||0,works=id=>S.staff.includes(id);
+import {S,save} from './store.js';import {A,JOBS,CUTS,LESSONS,FIT,KIND,I,PACKS,setKind} from '../data/animal.js';import {TRACKS,MILLS,EDGE,HUNTING,STAFF} from '../data/shop.js';import {FARM} from '../data/farm.js';import * as Stead from './stead.js';
+export {TRACKS,MILLS,EDGE,HUNTING,STAFF,FARM};const EVERYTHING=[...TRACKS,...MILLS,...EDGE,...HUNTING,...FARM];export const lv=id=>S.fit[id]||0,works=id=>S.staff.includes(id);
 export const RAIL=['bung','belly','gutout','hide','tender','shoulder','loin','neck','neckbone','flank','ribs','haunch'].filter(id=>JOBS[id]);
 export const BENCH=['fshank','topside','rump','knuckle','silverside','shank'].filter(id=>JOBS[id]);
 export const PIPE=[...RAIL.slice(0,RAIL.indexOf('shoulder')+1),'fshank',...RAIL.slice(RAIL.indexOf('shoulder')+1),...BENCH.slice(1)];
@@ -11,7 +11,7 @@ export const next=(where,c=S.carc)=>c?PIPE.find(id=>!over(c,id)&&(!where||(where
 export const onRail=()=>!!next('rail'),onBench=()=>!!next('bench');
 export const total=o=>Object.values(o).reduce((a,k)=>a+k.n,0),kinds=o=>Object.values(o).filter(k=>k.n).length;
 export const CAP={tray:()=>[8,14,24,40,70][lv('bench')],cold:()=>[6,14,40,80,200][lv('cold')],count:()=>[6,14,30,70,150][lv('count')]};
-export const room=()=>CAP.tray()-total(S.tray),full=()=>room()<=0;
+export const room=()=>CAP.tray()-total(S.tray),full=()=>room()<=0,stuck=()=>full()&&!S.carc?.own;// a customer's own animal goes in their box, not on your tray
 // Every portion carries what the shop needs to know about it, so meat from any animal can sit on one counter.
 const add=(o,c,n,q,m)=>{const k=o[c]||{n:0,q};o[c]={...(m||k),n:k.n+n,q:Math.round((k.q*k.n+q*n)/(k.n+n))}};
 export const price=c=>[16,22,30,44][CUTS[c].tender||0],grams=c=>Math.round(PACKS[KIND].kg*(KIND==='pig'?.55:.36)*CUTS[c].share/100/2*1000/10)*10;
@@ -21,8 +21,8 @@ export function move(from,to){let r=CAP[to]()-total(S[KEY[to]]),m=0;const F=S[KE
 const KEY={tray:'tray',cold:'cold',count:'stock'};
 const pieceOf=id=>{const x=LESSONS.flatMap(g=>g.items).find(x=>x.id===id);return x?.cut&&CUTS[x.cut]?x.cut:null};
 // A finished job on a hunted animal: how many portions it gives, and onto the tray they go.
-export function piece(id,s,q,ideal){const c=pieceOf(id);if(!c)return null;const n=1+(s===3)+(ideal?1:0)+(BENCH.includes(id)?[0,0,1,2,4][lv('bench')]:[0,1,1,2,4][lv('rail')])+(S.carc?.aged&&lv('cold')>3?2:0);add(S.tray,`${KIND}.${c}`,n,Math.max(1,Math.min(s,q)),card(c));save();return{c,n}}
-export function did(id){const c=S.carc;if(!c)return;id=id==='neckjoint'?'neckbone':id;c.done.push(id);if(!left(c).length)S.carc=S.wait.shift()||null;save()}
+export function piece(id,s,q,ideal){const c=pieceOf(id);if(!c)return null;const O=S.carc?.own;if(O){O.n=(O.n||0)+1;O.got=(O.got||0)+Math.max(1,s);save();return{c,n:0,own:O.who}}const n=1+(S.carc?.fat?1:0)+(s===3)+(ideal?1:0)+(BENCH.includes(id)?[0,0,1,2,4][lv('bench')]:[0,1,1,2,4][lv('rail')])+(S.carc?.aged&&lv('cold')>3?2:0);add(S.tray,`${KIND}.${c}`,n,Math.max(1,Math.min(s,q)),card(c));save();return{c,n}}
+export function did(id){const c=S.carc;if(!c)return;id=id==='neckjoint'?'neckbone':id;c.done.push(id);if(!left(c).length&&c.own)Stead.settle(c);if(!left(c).length)S.carc=S.wait.shift()||null;save()}
 export const slots=()=>[1,1,2,3,5][lv('rail')],carry=()=>[1,2,4,8][lv('carry')],hanging=()=>(S.carc?1:0)+S.wait.length,canHang=()=>hanging()<slots();
 // Work on the animal that is hanging: if it is another kind, the app has to load that kind's lessons and pictures.
 export function swap(){if(!S.carc||(S.carc.a||KIND)===KIND||!PACKS[S.carc.a])return false;save();setKind(S.carc.a);location.hash='room';location.reload();return true}
@@ -32,15 +32,18 @@ export const chillable=()=>lv('cold')>1&&S.chill.length<[0,0,1,2,3][lv('cold')]&
 export function chillIn(){S.chill.push({...S.carc,day:S.day});S.carc=S.wait.shift()||null;save()}
 export function chillOut(){if(!S.chill.length||!canHang())return false;const {day,...c}=S.chill.shift();if(S.day>day&&!c.aged){c.q=Math.min(3,c.q+1);c.aged=true}if(!S.carc)S.carc=c;else S.wait.push(c);save();return c}
 // A day passes when you shut the shop or come home from a hunt.
-export function dayEnd(){S.day++;let off=0,up=0;if(lv('count')<2)for(const c in S.stock)if(S.stock[c].q>1){S.stock[c].q--;off++}if(lv('cold')>2)for(const c in S.cold)if(S.cold[c].q<3){S.cold[c].q++;up++}save();return{off,up}}
+export function dayEnd(){S.day++;let off=0,up=0;if(lv('count')<2)for(const c in S.stock)if(S.stock[c].q>1){S.stock[c].q--;off++}if(lv('cold')>2)for(const c in S.cold)if(S.cold[c].q<3){S.cold[c].q++;up++}Stead.farmDay();Stead.knock();save();return{off,up}}
 export const earns=()=>[1,1.15,1.4,1.9,3][lv('shell')]*[1,1.05,1.15,1.4,1.8][lv('edge')];
 // ---- mince and sausages. Fine cuts can be minced too, but it is a waste, so the mince comes out worse.
 const RATE=[0,1,1.5,2,3],pool=k=>(S.tray[k]?.n||0)+(S.cold[k]?.n||0);
 export const forMill=()=>[...new Set([...Object.keys(S.tray),...Object.keys(S.cold)])].filter(k=>!(S.tray[k]||S.cold[k]).u&&(S.tray[k]||S.cold[k]).f).map(k=>({k,n:pool(k),...(S.tray[k]||S.cold[k]),n:pool(k)})).sort((a,b)=>(b.f.mince?.[0]||0)-(a.f.mince?.[0]||0)),forFill=()=>[...new Set([...Object.keys(S.tray),...Object.keys(S.cold)])].filter(k=>(S.tray[k]||S.cold[k]).u==='mince').map(k=>({k,...(S.tray[k]||S.cold[k]),n:pool(k)}));
 const take=(k,n)=>{for(const o of[S.tray,S.cold]){const m=Math.min(n,o[k]?.n||0);if(m){n-=m;if((o[k].n-=m)<=0)delete o[k]}}};
 export function make(what,k,n=1,fat=0){const src=S.tray[k]||S.cold[k];if(!src)return null;n=Math.min(n,pool(k));const lvl=lv(what==='mince'?'mill':'stuff');if(!lvl)return null;const f=src.f?.mince?.[0]||0,q=Math.max(1,Math.min(3,src.q+(what==='mince'?(f>=3?0:f===2?0:-1):fat)));S.rem??={};const out=n*RATE[lvl]+(S.rem[what]||0),m=Math.floor(out);S.rem[what]=out-m;const meat=PACKS[src.a]?.meat.split(' or ').at(-1)||'meat',T=meat[0].toUpperCase()+meat.slice(1);take(k,n);if(m)add(S.tray,`${src.a}.${what}`,m,q,{a:src.a,c:what,u:what,t:what==='mince'?`${T} mince`:`${T} sausages`,i:'img/shop/',pc:what,p:what==='mince'?24:42,f:{},g:500});save();return{n:m,q,t:S.tray[`${src.a}.${what}`]?.t,used:n}}
+// Someone's own animal, hung up for you to cut.
+export function takeOffer(){const o=S.offer;if(!o||!canHang())return false;const c={a:o.a,sex:o.sex,big:1,q:3,shot:'clean',lost:[],done:o.gutted?['bung','belly','gutout'].filter(id=>PIPE.includes(id)):[],own:{who:o.who,fee:o.fee}};if(!S.carc)S.carc=c;else S.wait.push(c);S.offer=null;save();return c}
+export function turnAway(){S.offer=null;save()}
 export const mastered=id=>(S.mast[id==='neckjoint'?'neckbone':id]||0)>=85;
-export function buy(id){const t=EVERYTHING.find(t=>t.id===id),x=t?.L[lv(id)+1];if(x){if(S.money<x[1]||id==='stuff'&&!lv('mill'))return null;S.money-=x[1];S.fit[id]=lv(id)+1;save();return x[0]}const h=STAFF.find(s=>s.id===id);if(h&&!works(id)&&S.money>=h.p&&S.earned>=h.rank){S.money-=h.p;S.staff.push(id);S.seen_at=Date.now();save();return `${h.n} starts today`}return null}
+export function buy(id){const t=EVERYTHING.find(t=>t.id===id),x=t?.L[lv(id)+1];if(x){if(S.money<x[1]||id==='stuff'&&!lv('mill')||['fence','water','barn'].includes(id)&&!lv('land'))return null;S.money-=x[1];S.fit[id]=lv(id)+1;if(id==='land')Stead.ready();save();return x[0]}const h=STAFF.find(s=>s.id===id);if(h&&!works(id)&&S.money>=h.p&&S.earned>=h.rank){S.money-=h.p;S.staff.push(id);S.seen_at=Date.now();save();return `${h.n} starts today`}return null}
 // Too few kinds of meat to open, and no room for more: the pub takes the lot at half price.
 export const pubPrice=()=>Math.round(Object.keys(S.stock).reduce((a,c)=>a+S.stock[c].n*S.stock[c].p*(.45+.18*S.stock[c].q)*.5,0));
 export function pub(){const m=pubPrice();S.stock={};S.money+=m;S.earned+=m;save();return m}
@@ -48,7 +51,7 @@ export function pub(){const m=pubPrice();S.stock={};S.money+=m;S.earned+=m;save(
 const EVERY={shelf:10,cutter:45,seller:35,hunter:240},clock={};
 export function work(dt,say=()=>{}){const did_={};for(const id of S.staff){clock[id]=(clock[id]||0)+dt;if(clock[id]<EVERY[id])continue;clock[id]=0;
   if(id==='shelf'){const n=move('tray','count')+move('cold','count')+move('tray','cold');if(n)did_.shelf=n}
-  if(id==='cutter'){const j=(S.carc?.a||KIND)===KIND&&[next('bench'),next('rail')].find(x=>x&&mastered(x));if(j&&!full()){const p=piece(j,2,S.carc.q,false);did(j);did_.cutter={j,p}}}
+  if(id==='cutter'){const j=(S.carc?.a||KIND)===KIND&&[next('bench'),next('rail')].find(x=>x&&mastered(x));if(j&&!stuck()){const p=piece(j,2,S.carc.q,false);did(j);did_.cutter={j,p}}}
   if(id==='seller'){const c=Object.keys(S.stock).filter(c=>S.stock[c].n);if(c.length){const k=c[Math.random()*c.length|0],m=Math.max(2,Math.round(S.stock[k].p*(.45+.18*S.stock[k].q)*.55*earns()));if(--S.stock[k].n<=0)delete S.stock[k];S.money+=m;S.earned+=m;did_.seller=m}}
   if(id==='hunter'){if(!S.carc&&!S.chill.length){hang(2,[],'clean');did_.hunter=1}}}
  S.seen_at=Date.now();if(Object.keys(did_).length){save();say(did_)}return did_}

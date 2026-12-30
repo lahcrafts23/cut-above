@@ -93,3 +93,7 @@ button.gp{width:76px;height:76px;min-height:0;padding:0;border:0;flex:none;borde
 @media(orientation:portrait){#act{left:12px;right:12px;width:auto;bottom:12px}.room #stick{top:calc(100% - 300px)}.room .hint{display:none}}
 #app .cl:disabled{opacity:.8}
 .tb{width:100%;border-collapse:collapse}.tb th{text-align:right;font-size:14px;font-weight:700}.tb td{text-align:right;padding:5px 0;border-top:1px solid light-dark(#0002,#fff2)}.tb td:first-child{text-align:left}.mk{max-height:calc(100dvh - 215px);overflow:auto}.tools.fat{grid-template-columns:repeat(3,1fr)}.tools.fat button{grid-template-columns:1fr;text-align:center}
+
+#act button:disabled{opacity:.55}#wp .seg{margin:0 0 8px}#wp .cust{margin-bottom:8px}.walk.room.m-aim #act,.walk.room.m-aim #signs{display:none}
+.walk .card .seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#wp .cust{margin-top:0}

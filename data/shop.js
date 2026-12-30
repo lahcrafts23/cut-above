@@ -32,4 +32,5 @@ export const STAFF=[
  {id:'shelf',n:'Mere',job:'Shelf hand',p:150,rank:100,d:'Carries your tray to the counter, puts the rest in the cold, and fills the gaps.'},
  {id:'cutter',n:'Tama',job:'Apprentice',p:400,rank:350,d:'Does the cutting jobs you have already done at three stars. The rest are still yours to learn.'},
  {id:'seller',n:'June',job:'Counter hand',p:700,rank:900,d:'Sells from the counter for you, at a little under your price.'},
- {id:'hunter',n:'Joe',job:'Hunter',p:1200,rank:1800,d:'Brings in an animal when there is nothing hanging.'}];
+ {id:'hunter',n:'Joe',job:'Hunter',p:1200,rank:1800,d:'Brings in an animal when there is nothing hanging.'},
+ {id:'farmhand',n:'Rose',job:'Farmhand',p:1500,rank:1800,d:'Fills the water, feeds out and mends the fences. You still pay for the hay.'}];
