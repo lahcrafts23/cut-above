@@ -60,8 +60,10 @@ export async function room(box,o0){const lay=o0.lay,big=lay.id;const o={...o0,lv
   await hangUp(s);dirty=true}
  // ---- the animals on the hook. The models stand up, so each is laid out as it would hang: back legs stretched, held at the hocks, front legs, neck and head falling.
  const NECKS={deer:44,tahr:36,chamois:42,goat:36,sheep:26,cattle:20,pig:8};
- function pose(K){const D=Math.PI/180,sp=(p,ox,oy,a)=>{const c=Math.cos(a),s=Math.sin(a),x=p.x-ox,y=p.y-oy;p.x=ox+x*c-y*s;p.y=oy+x*s+y*c;p.a+=a},nk=NECKS[K]??36;
-  return p=>{const {x,y}=p;p.a=0;if(x>4){// back leg, from the foot up: shank, then knee, then hip
+ const TAPER={deer:.3,tahr:.35,chamois:.3,goat:.35,sheep:.45,cattle:.62,pig:.5};
+ function pose(K){const D=Math.PI/180,sp=(p,ox,oy,a)=>{const c=Math.cos(a),s=Math.sin(a),x=p.x-ox,y=p.y-oy;p.x=ox+x*c-y*s;p.y=oy+x*s+y*c;p.a+=a},nk=NECKS[K]??36;K=K in TAPER?K:'deer';
+  return p=>{const {x,y}=p;p.a=0;if(x>4){if(y>84){const k=ss(26,60,x)*TAPER[K];p.y=84+(y-84)*(1-k);p.a=-k*.35}// the rump slopes into the leg when the weight hangs
+    // back leg, from the foot up: shank, then knee, then hip
     const low=ss(52,43,y)*ss(24,34,x),mid=ss(63,50,y)*ss(26,36,x),t=88-y-Math.max(0,30-x)*1.7;sp(p,54,48,-34*D*low);sp(p,37,58,-36*D*mid);const w=ss(1,36,t);sp(p,43,85,88*D*w);p.z*=1+.45*w}
    else if(x>-50&&y<62&&x<-16){sp(p,-36,62,-64*D*ss(60,40,y))}
    const u=x+(y>108?(108-y)*.55:0);if(u<-42&&x<-34){const h=y>78?Math.max(ss(-65,-76,x),y>124?ss(118,128,y):0):0;sp(p,-67,107,-40*D*h*Math.min(1,nk/36));sp(p,-47,86,nk*D*ss(-42,-66,u))}return p}}

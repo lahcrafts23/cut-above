@@ -38,6 +38,8 @@ export const HUNTING=[
  {id:'binos',n:'Glass',L:[['Your own eyes','You have to spot them yourself.'],['Binoculars',90,'Search the hill from a long way off.'],['Big binoculars',380,'Nearly twice as close again.'],['Spotting scope',1200,'Pick out a chamois on the far side of the valley.']]},
  {id:'rest',n:'Rifle rest',L:[['Your own arms','The rifle wobbles.'],['Bipod',130,'Half the wobble.'],['Carbon bipod',450,'About a quarter of the wobble.'],['Tripod and saddle',1500,'Almost rock steady.']]},
  {id:'scope',n:'Rifle scope',L:[['Old scope','Blurry past 80 m.'],['Better scope',200,'Half as close again, and steadier.'],['Long-range scope',800,'Twice as close as the old one.'],['Match scope',2600,'Three times as close. The best you can get.']]}];
+// How quick your butchers are. Everyone you have, and everyone you hire later, gets the training.
+export const CREW=[{id:'train',n:'Butcher training',L:[['Learning on the job','Each butcher does a job every 45 seconds.'],['Knife skills course',300,'Every butcher does a job every 32 seconds, down from 45.'],['Trade certificate',1400,'A job every 22 seconds, about twice as fast as when they started.'],['Master butchers',6000,'A job every 14 seconds, three times as fast as when they started.']]}];
 // People you can hire. Each needs a rank first, so you learn the job before you hand it over.
 export const STAFF=[
  {id:'shelf',n:'Mere',job:'Shelf hand',p:150,rank:100,d:'Carries your tray to the counter, puts the rest in the cold, and fills the gaps. Does not sell.'},
