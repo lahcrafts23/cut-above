@@ -11,6 +11,8 @@ export const CARVE=[4,5,6,7,9];
 function merge(s){const b=base();s={...s,cut:s.cut??CARVE.filter(n=>n<=(s.passed||0)).length};if(s.owned?.includes('fridge')){s.owned=s.owned.filter(x=>x!=='fridge');s.fit={...b.fit,...s.fit,count:2}}return {...b,...s,fit:{...b.fit,...s.fit},kits:{...b.kits,...s.kits},plan:{...b.plan,...s.plan}}}
 export const S=load();
 export const save=()=>{try{if(DEER)localStorage.setItem(KEY,JSON.stringify(S));else{const s=read(KEY)||base(),o={...s,...S};for(const k of MINE)o[k]=s[k];localStorage.setItem(KEY,JSON.stringify(o));localStorage.setItem(KEY+':'+KIND,JSON.stringify(Object.fromEntries(MINE.map(k=>[k,S[k]]))))}}catch{}};
+// Your best score at a job on any animal: a skill learned on a deer counts on a goat.
+let others;export const skill=id=>{others??=Object.keys(PACKS).filter(k=>k!==KIND).map(k=>read(k==='deer'?KEY:KEY+':'+k)?.mast||{});return Math.max(S.mast[id]||0,...others.map(m=>m[id]||0))};
 export const backup=()=>JSON.stringify({app:KEY,saved:new Date().toISOString(),data:DEER?S:read(KEY)||base(),more:Object.fromEntries(Object.keys(PACKS).map(k=>[k,read(KEY+':'+k)]).filter(x=>x[1]))});
 export function restore(text){const j=JSON.parse(text);if(j.app!==KEY||j.data?.v!==1||!Array.isArray(j.data.kits?.bush)||!Array.isArray(j.data.kits?.home)||typeof j.data.plan!=='object')throw Error('bad file');localStorage.setItem(KEY,JSON.stringify(j.data));for(const k in PACKS){const m=j.more?.[k];if(k!=='deer'&&m&&typeof m==='object')localStorage.setItem(KEY+':'+k,JSON.stringify(m))}for(const k in S)delete S[k];Object.assign(S,load());save()}
 export function wipe(){for(const k of ['cut-above-animal',KEY,...Object.keys(PACKS).map(k=>KEY+':'+k)])localStorage.removeItem(k)}

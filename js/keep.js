@@ -1,5 +1,5 @@
 // The rules of the shop: what hangs where, what is on your tray, the chiller, the days, and the people you hire.
-import {S,save} from './store.js';import {A,JOBS,CUTS,LESSONS,FIT,KIND,I,PACKS,setKind} from '../data/animal.js';import {TRACKS,MILLS,EDGE,FAST,HUNTING,STAFF} from '../data/shop.js';import {CURED,top} from '../data/market.js';import {FARM} from '../data/farm.js';import * as Stead from './stead.js';
+import {S,save,skill} from './store.js';import {A,JOBS,CUTS,LESSONS,FIT,KIND,I,PACKS,setKind} from '../data/animal.js';import {TRACKS,MILLS,EDGE,FAST,HUNTING,STAFF} from '../data/shop.js';import {CURED,top} from '../data/market.js';import {FARM} from '../data/farm.js';import * as Stead from './stead.js';
 export {TRACKS,MILLS,EDGE,FAST,HUNTING,STAFF,FARM};const EVERYTHING=[...TRACKS,...MILLS,...EDGE,...FAST,...HUNTING,...FARM];export const lv=id=>S.fit[id]||0,works=id=>S.staff.includes(id);
 export const RAIL=['bung','belly','gutout','hide','tender','shoulder','loin','neck','neckbone','flank','ribs','haunch'].filter(id=>JOBS[id]);
 export const BENCH=['fshank','topside','rump','knuckle','silverside','shank'].filter(id=>JOBS[id]);
@@ -23,7 +23,7 @@ const pieceOf=id=>{const x=LESSONS.flatMap(g=>g.items).find(x=>x.id===id);return
 // A finished job on a hunted animal: how many portions it gives, and onto the tray they go.
 export function piece(id,s,q,ideal){const c=pieceOf(id);if(!c)return null;const O=S.carc?.own;if(O){O.n=(O.n||0)+1;O.got=(O.got||0)+Math.max(1,s);save();return{c,n:0,own:O.who}}const n=1+(S.carc?.fat?1:0)+(s===3)+(ideal?1:0)+(BENCH.includes(id)?[0,0,1,2,4][lv('bench')]:[0,1,1,2,4][lv('rail')])+(S.carc?.aged&&lv('cold')>3?2:0);add(S.tray,`${KIND}.${c}`,n,Math.max(1,Math.min(s,q)),card(c));save();return{c,n}}
 export function did(id){const c=S.carc;if(!c)return;id=id==='neckjoint'?'neckbone':id;c.done.push(id);if(!left(c).length&&c.own)Stead.settle(c);if(!left(c).length)S.carc=S.wait.shift()||null;save()}
-export const slots=()=>[1,1,2,3,5][lv('rail')],carry=()=>[1,2,4,8][lv('carry')],hanging=()=>(S.carc?1:0)+S.wait.length,canHang=()=>hanging()<slots();
+export const slots=()=>[1,2,3,4,6][lv('rail')],carry=()=>[1,2,4,8][lv('carry')],hanging=()=>(S.carc&&onRail()?1:0)+S.wait.length,canHang=()=>hanging()<slots();
 // Work on the animal that is hanging: if it is another kind, the app has to load that kind's lessons and pictures.
 export function swap(){if(!S.carc||(S.carc.a||KIND)===KIND||!PACKS[S.carc.a])return false;save();setKind(S.carc.a);location.hash='room';location.reload();return true}
 export function hang(q,lost,shot,more={}){const c={a:KIND,...more,q,shot,lost:lost.filter(id=>PIPE.includes(id)),done:[]};if(!S.carc)S.carc=c;else S.wait.push(c);save()}
@@ -47,18 +47,29 @@ export function takeOffer(){const o=S.offer;if(!o||!canHang())return false;const
 export function turnAway(){S.offer=null;save()}
 // How far the speed upgrades go on this job. They wait until you have done it once at 60% or more.
 export const quick=id=>(S.mast[id==='neckjoint'?'neckbone':id]||0)>=60?lv('fast'):0;
-export const mastered=id=>(S.mast[id==='neckjoint'?'neckbone':id]||0)>=85;
+export const mastered=id=>skill(id)>=60||id==='neckbone'&&skill('neckjoint')>=60;
 export function buy(id){const t=EVERYTHING.find(t=>t.id===id),x=t?.L[lv(id)+1];if(x){if(S.money<x[1]||id==='stuff'&&!lv('mill')||['fence','water','barn'].includes(id)&&!lv('land'))return null;S.money-=x[1];S.fit[id]=lv(id)+1;if(id==='land')Stead.ready();save();return x[0]}const h=STAFF.find(s=>s.id===id);if(h&&!works(id)&&S.money>=h.p&&S.earned>=h.rank){S.money-=h.p;S.staff.push(id);S.seen_at=Date.now();save();return `${h.n} starts today`}return null}
 // Too few kinds of meat to open, and no room for more: the pub takes the lot at half price.
 export const pubPrice=()=>Math.round(Object.keys(S.stock).reduce((a,c)=>a+S.stock[c].n*S.stock[c].p*(.45+.18*S.stock[c].q)*.5,0));
 export function pub(){const m=pubPrice();S.stock={};S.money+=m;S.earned+=m;save();return m}
 // ---- people at work. Each does one thing every so many seconds.
-const EVERY={shelf:10,cutter:45,seller:35,hunter:240},clock={};
-export function work(dt,say=()=>{}){const did_={};for(const id of S.staff){clock[id]=(clock[id]||0)+dt;if(clock[id]<EVERY[id])continue;clock[id]=0;
+const EVERY={shelf:10,cutter:45,seller:35,hunter:240},HURRY={shelf:5,cutter:12,seller:15,hunter:30},clock={},pushed=id=>S.boost?.[id];
+const cutJob=()=>[next('bench'),next('rail')].filter(Boolean),space=()=>CAP.cold()>total(S.cold)||CAP.count()>total(S.stock);
+// What each person is doing, or why they are not: [can they work, words].
+export function status(id){if(id==='shelf')return !total(S.tray)&&!total(S.cold)?[0,'Nothing to put away.']:total(S.tray)&&space()||total(S.cold)&&CAP.count()>total(S.stock)?[1,'Ready to put the meat away.']:[0,'The counter and the cold store are full.'];
+ if(id==='cutter'){if(!S.carc)return[0,'Nothing to cut up. Bring an animal home first.'];const L=cutJob(),j=L.find(mastered);if((S.carc.a||KIND)!==KIND)return[1,'Ready for the next animal.'];if(!j)return[0,`Has not learned “${JOBS[L[0]].name}” yet. Do it yourself once at 60% or more, on any animal.`,1];return !S.carc.own&&full()&&!space()?[0,'The tray, cold store and counter are all full.']:[1,`Next: ${JOBS[j].name}.`]}
+ if(id==='seller')return total(S.stock)?[1,`${total(S.stock)} portions to sell.`]:[0,'Nothing on the counter to sell.'];
+ if(id==='hunter')return pushed(id)?[0,'Out on the hill. Back soon.']:canHang()?[1,'Ready to go out.']:[0,'No free hook to hang an animal on.'];
+ return[0,'Does the farm jobs every day.']}
+// Puts someone to work now. They start at once and work faster until there is nothing left to do.
+export function push(id,say){if(!works(id)||!status(id)[0])return false;(S.boost??={})[id]=1;clock[id]=id==='hunter'?0:HURRY[id];save();if(id!=='hunter')work(0,say);return true}
+export function work(dt,say=()=>{}){const did_={};for(const id of S.staff){clock[id]=(clock[id]||0)+dt;if(clock[id]<(pushed(id)?HURRY:EVERY)[id])continue;clock[id]=0;
   if(id==='shelf'){const n=move('tray','count')+move('cold','count')+move('tray','cold');if(n)did_.shelf=n}
-  if(id==='cutter'){const j=(S.carc?.a||KIND)===KIND&&[next('bench'),next('rail')].find(x=>x&&mastered(x));if(j&&!stuck()){const p=piece(j,2,S.carc.q,false);did(j);did_.cutter={j,p}}}
+  if(id==='cutter'&&S.carc&&(S.carc.a||KIND)!==KIND){did_.swap=1;continue}
+  if(id==='cutter'){const j=cutJob().find(mastered);if(j&&stuck()){move('tray','cold');if(full())move('tray','count')}if(j&&!stuck()){const p=piece(j,2,S.carc.q,false);did(j);did_.cutter={j,p}}}
   if(id==='seller'){const c=Object.keys(S.stock).filter(c=>S.stock[c].n);if(c.length){const k=c[Math.random()*c.length|0],m=Math.max(2,Math.round(S.stock[k].p*(.45+.18*S.stock[k].q)*.55*earns()));if(--S.stock[k].n<=0)delete S.stock[k];S.money+=m;S.earned+=m;did_.seller=m}}
-  if(id==='hunter'){if(!S.carc&&!S.chill.length){hang(2,[],'clean');did_.hunter=1}}}
+  if(id==='hunter'){if(pushed(id)?canHang():!S.carc&&!S.chill.length){hang(2,[],'clean');did_.hunter=1}if(S.boost)delete S.boost.hunter}
+  if(pushed(id)&&!status(id)[0])delete S.boost[id]}
  S.seen_at=Date.now();if(Object.keys(did_).length){save();say(did_)}return did_}
 // What they got done while you were away, up to two hours.
 export function away(){const t=S.seen_at;S.seen_at=Date.now();if(!t||!S.staff.length){save();return null}const secs=Math.min(7200,(Date.now()-t)/1000);if(secs<60){save();return null}const r={shelf:0,cutter:0,seller:0,hunter:0};for(let s=0;s<secs;s+=10)work(10,d=>{if(d.shelf)r.shelf+=d.shelf;if(d.cutter)r.cutter++;if(d.seller)r.seller+=d.seller;if(d.hunter)r.hunter++});for(const k in clock)clock[k]=0;save();return r.shelf||r.cutter||r.seller||r.hunter?r:null}
