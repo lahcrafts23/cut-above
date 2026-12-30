@@ -101,7 +101,6 @@ button.gp{width:76px;height:76px;min-height:0;padding:0;border:0;flex:none;borde
 
 .five{list-style:none;display:flex;gap:4px;margin:0 0 10px;padding:0}.five li{flex:1;min-width:0;border-top:5px solid var(--line);padding-top:5px;font-size:11px;line-height:1.25;opacity:.8}.five .had{border-color:var(--go,#2f6b45)}.five .now{border-color:var(--red,#a3262a);font-weight:700;opacity:1}
 
-.places .off{opacity:.62}.places .open .tag{font-weight:700}
-#wp .card:has(.places){width:min(800px,94vw);max-width:none}#wp .places{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}#wp .places .cl{margin:0}#wp .places p{grid-column:1/-1}
-#wp .places.mk{max-height:calc(100dvh - 150px)}
-.places div.cl{display:flex;align-items:center;gap:12px;border:1.5px dashed currentColor;border-radius:12px;padding:12px 16px}
+.places .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.places .tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:52px;margin:0;padding:5px 11px;text-align:left;line-height:1.22}.places .tile small{font-weight:400}.places .tile.open small{font-weight:700}.places .tile[aria-pressed=true] small{color:inherit}.places .tile.off{border-style:dashed}.places .tile[aria-pressed=true]{outline:3px solid var(--red);outline-offset:-1px}
+.places .spot{display:flex;align-items:center;gap:14px;margin:12px 0 8px}.places .spot p{margin:2px 0 0}.places .spot .go{flex:none}.places .grow{flex:1;min-width:0}@media(orientation:portrait){.places .spot{flex-direction:column;align-items:stretch}}
+#wp .card:has(.places){width:min(800px,96vw);max-width:none;padding:10px 16px}#wp .card:has(.places) h1{margin:0;font-size:20px}#wp .places .tiles{grid-template-columns:repeat(6,1fr);gap:7px}#wp .places .tile{font-size:15px;padding:4px 9px}#wp .places .spot{margin:8px 0 4px;min-height:74px}.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hd button{padding:6px 14px;min-height:44px}#wp .places p.sm{margin:0 0 6px}#wp .places .pt{position:absolute;top:22px;left:170px;margin:0}#wp .card:has(.places){position:relative}

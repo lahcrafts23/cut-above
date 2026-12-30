@@ -41,7 +41,15 @@ enum{DEER,SHEEP,GOAT,PIG,CATTLE,TAHR,CHAMOIS,NSP};static int SP=0;
 // neckdown: how far the neck is lowered. shift: cm of neck taken out. head: size of the head. pitch: how far the nose is lifted again.
 typedef struct{const char*n;float wide,deep,leg,neckdown,shift,head,pitch;float hw,hh,hl;float fat;}Sp;
 static const Sp SPS[NSP]={{"deer",1,1,1,0,0,1,0,1,1,1,0},{"sheep",1.20f,1.02f,.70f,.30f,10,1.02f,.22f,1.12f,1.10f,.92f,.34f},{"goat",1.06f,1.04f,.80f,.10f,4,1.0f,.06f,1.02f,1.04f,1,.10f},{"pig",1.34f,1.08f,.46f,.62f,19,1.34f,.42f,1.18f,1.16f,1.02f,.95f},{"cattle",1.24f,1.16f,.70f,.52f,9,1.26f,.28f,1.26f,1.16f,1.06f,.42f},{"tahr",1.16f,1.07f,.74f,.14f,5,.98f,.10f,1.04f,1.02f,.94f,.14f},{"chamois",1.0f,.98f,.90f,.05f,3,.92f,.05f,.98f,.98f,.94f,.05f}};
-static __thread V RAW; // the point on the real animal, before warping
+// Variations: animals built on one of the seven, with their own proportions, horns and coat. SPECIES=moose and so on.
+enum{NOVR,ELK,MOOSE,BISON,BUFFALO,WILDE,ZEBRA,BBEAR,PBEAR,GIRAFFE,ELEPHANT,NVR};static int VR=0;
+#define BEAR (VR==BBEAR||VR==PBEAR)
+static const int VB[NVR]={DEER,DEER,DEER,CATTLE,CATTLE,CATTLE,DEER,PIG,PIG,DEER,DEER};
+static const Sp VSP[NVR]={{0},{"elk",1.08f,1.06f,.98f,.04f,2,1.02f,.02f,1.04f,1.02f,1.04f,0},{"moose",1.10f,1.10f,1.16f,.34f,8,1.20f,.30f,1.10f,1.12f,1.26f,0},
+ {"bison",1.22f,1.16f,.62f,.62f,12,1.42f,.26f,1.42f,1.26f,.92f,.42f},{"buffalo",1.34f,1.20f,.66f,.46f,10,1.30f,.20f,1.24f,1.18f,1.08f,.30f},{"wildebeest",1.02f,1.10f,.82f,.40f,8,1.22f,.02f,1.02f,1.10f,1.28f,.10f},
+ {"zebra",1.20f,1.05f,.86f,.10f,2,1.14f,.16f,1.14f,1.22f,1.16f,.20f},{"blackbear",1.36f,1.0f,.60f,.62f,15,1.30f,.44f,1.46f,1.18f,.88f,.80f},{"polarbear",1.34f,1.02f,.68f,.60f,5,1.16f,.40f,1.36f,1.10f,.98f,.80f},{"giraffe",.98f,1.0f,1.62f,-.10f,2,1.0f,.10f,.96f,.94f,1.12f,0},{"elephant",1,1,1,0,0,1,0,1,1,1,0}};
+static const Sp*SX=SPS;
+static float palm(V m);static __thread V RAW; // the point on the real animal, before warping
 static float ss_(float a,float b,float x){x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);}
 static float GRZ=0; // feeding: the neck is lowered this much further, in two bends so it does not kink
 static V graze(V q){float A=GRZ*.55f,B=GRZ*.45f;V P1=v(-40,84,0);float t=ss_(-32,-56,q.x+(80-q.y)*.35f*(q.y<80))*ss_(28,50,q.y+(-q.x-44)*2.2f);if(t<=0)return q;float c=cosf(-A*t),n=sinf(-A*t);V e=sub(q,P1),p=q;p.x=P1.x+e.x*c-e.y*n;p.y=P1.y+e.x*n+e.y*c;V P2=v(-53,100,0);t=ss_(-46,-62,p.x-(p.y-100)*.5f)*t;c=cosf(-B*t);n=sinf(-B*t);e=sub(p,P2);p.x=P2.x+e.x*c-e.y*n;p.y=P2.y+e.x*n+e.y*c;return p;}
@@ -58,10 +66,24 @@ static const Bd BDS[NSP]={
  {{1.0f,2.8f,-.2f,-1.4f,-.6f,2.6f,1.6f,-3.5f},{0,-3.4f,-3.6f,-3.4f,.6f,4.2f,1,0},{1,.94f,1.03f,1.14f,1.10f,.96f,1.04f,.90f}},
  {{2.0f,4.2f,1.6f,-1.2f,-1.4f,.6f,.2f,-5},{0,-3.0f,-3.4f,-.4f,3.8f,5.4f,1,0},{1,1.0f,1.04f,1.09f,1.02f,.90f,.98f,.93f}},
  {{1.0f,3.0f,.4f,-1.6f,-.8f,1.8f,1.4f,-4.5f},{0,-2.6f,-3.8f,-.8f,3.8f,5.2f,1.5f,0},{1,.95f,1.02f,1.06f,.98f,.88f,1.0f,.95f}}};
+static const Bd VBD[NVR]={{{0}},
+ {{1.5f,4.0f,1.0f,-1.6f,-.8f,1.4f,1.0f,-4.5f},{0,-3.4f,-4.4f,-1.0f,3.6f,5.0f,1.5f,0},{1,.97f,1.03f,1.08f,1.0f,.90f,1.0f,.95f}},
+ {{4.0f,11.0f,6.5f,1.5f,-1.0f,-1.6f,-3.0f,-8.0f},{0,-3.4f,-4.4f,-.6f,4.6f,6.0f,1.5f,0},{1,.94f,1.0f,1.05f,.96f,.88f,.94f,.90f}},
+ {{6.0f,11.5f,10.5f,5.0f,0,-2.0f,-4.0f,-9.0f},{0,-6.0f,-5.0f,-1.0f,4.4f,6.0f,1,0},{1,1.06f,1.08f,1.04f,.94f,.84f,.92f,.86f}},
+ {{2.0f,5.0f,2.0f,-.8f,-.6f,1.6f,.6f,-4.5f},{0,-4.0f,-4.4f,-3.0f,1.0f,4.0f,1,0},{1,1.0f,1.06f,1.14f,1.08f,.95f,1.02f,.90f}},
+ {{4.5f,9.0f,5.5f,1.0f,-1.4f,-1.8f,-3.0f,-8.0f},{0,-3.4f,-4.0f,-.4f,4.4f,6.0f,1.5f,0},{1,.94f,1.0f,1.04f,.94f,.86f,.94f,.90f}},
+ {{1.0f,2.0f,-.6f,-1.6f,0,2.4f,2.6f,-3.0f},{0,-2.4f,-3.2f,-2.4f,1.0f,3.4f,1,0},{1,.92f,1.02f,1.12f,1.06f,.98f,1.06f,.96f}},
+ {{1.0f,3.0f,1.4f,.6f,2.2f,3.6f,1.4f,-7.0f},{0,-1.6f,-2.6f,-2.6f,-.4f,1.6f,1,0},{1,1.0f,1.02f,1.08f,1.06f,1.0f,1.04f,.92f}},
+ {{0,1.0f,1.0f,2.0f,4.0f,5.6f,3.0f,-6.0f},{0,-1.6f,-2.6f,-2.6f,-.4f,1.6f,1,0},{1,.98f,1.02f,1.08f,1.06f,1.0f,1.04f,.92f}},
+ {{8.0f,11.0f,8.0f,2.0f,-3.0f,-6.0f,-9.0f,-13.0f},{0,-3.0f,-3.4f,-.6f,3.8f,6.0f,1.5f,0},{1,.95f,1.0f,1.04f,.94f,.86f,.92f,.88f}},
+ {{0},{0},{1,1,1,1,1,1,1,1}}};
+static const Bd*BP=BDS;
 static float along(const float*a,float x){if(x<=BX[0])return a[0];for(int i=1;i<NB;i++)if(x<BX[i]){float h=BX[i]-BX[i-1],u=(x-BX[i-1])/h,m0=i>1?(a[i]-a[i-2])/(BX[i]-BX[i-2]):0,m1=i<NB-1?(a[i+1]-a[i-1])/(BX[i+1]-BX[i-1]):0,u2=u*u,u3=u2*u;return a[i-1]*(2*u3-3*u2+1)+m0*h*(u3-2*u2+u)+a[i]*(3*u2-2*u3)+m1*h*(u3-u2);}return a[NB-1];}
-static V body(V q){const Bd*k=&BDS[SP];float in=ss_(-70,-48,q.x-fmaxf(0,q.y-90)*.6f),t=along(k->t,q.x)*in,b=along(k->b,q.x)*in,w=1+(along(k->w,q.x)-1)*in;
- float yb=SP?88-33*SPS[SP].deep*.92f:58;V p=q;p.y=q.y-t*ss_(70,92,q.y)-b*ss_(86,yb+4,q.y)*ss_(yb-22,yb-8,q.y);p.z=q.z/(1+(w-1)*ss_(yb-10,yb+6,q.y));return p;}
-static V warp(V q){if(GRZ)q=graze(q);if(BODY)q=body(q);if(!SP)return q;const Sp*k=&SPS[SP];V p=q;
+static V body(V q){const Bd*k=BP;float in=ss_(-70,-48,q.x-fmaxf(0,q.y-90)*.6f),t=along(k->t,q.x)*in,b=along(k->b,q.x)*in,w=1+(along(k->w,q.x)-1)*in;
+ float yb=SP||VR?88-33*SX->deep*.92f:58;V p=q;p.y=q.y-t*ss_(70,92,q.y)-b*ss_(86,yb+4,q.y)*ss_(yb-22,yb-8,q.y);p.z=q.z/(1+(w-1)*ss_(yb-10,yb+6,q.y));return p;}
+static float SZ(void){return VR==GIRAFFE?.62f:1;} // drawn smaller, to fit the picture
+static V longneck(V q){V a=v(-.56f,.8285f,0),o=v(-46,95,0),e=sub(q,o);float t=dot(e,a);if(t<=0)return q;float L=104,k=24,n=t<L?t*(k/L)+(1-k/L)*8*(1-expf(-t/8))*expf(-t/14):t-L+k;return add(q,mul(a,n-t));}
+static V warp(V q){if(VR==ELEPHANT)return q;if(VR==GIRAFFE)q=longneck(q);if(GRZ)q=graze(q);if(BODY)q=body(q);if(!SP&&!VR)return q;const Sp*k=SX;V p=q;
  p.z=q.z/(1+(k->wide-1)*ss_(38,66,q.y));
  {float t=ss_(-42,-60,q.x-(q.y-94)*.22f)*ss_(46,74,q.y+(-q.x-44)*1.1f);if(t>0){float a=-k->neckdown*t,c=cosf(a),n=sinf(a);V e=sub(q,v(-43,90,0));float x=e.x*c-e.y*n,y=e.x*n+e.y*c;x+=-.69f*k->shift*t;y+=.72f*k->shift*t;p.x=-43+x;p.y=90+y;
    float h=ss_(-56,-68,p.x-(p.y-112)*.4f)*t;if(h>0){float g=1+(1/k->head-1)*h;a=k->pitch*h;c=cosf(a);n=sinf(a);V H=v(-66,113,0);e=sub(p,H);p.x=H.x+(e.x*c-e.y*n)*g;p.y=H.y+(e.x*n+e.y*c)*g;p.z*=g;}if(t>.5f)return p;}}
@@ -71,14 +93,25 @@ static float torso(V p){ // smooth trunk volume, used by hide, ribs and cavity
  float d=ell(p,v(-22,80,0),v(33,24.5f,13.6f));d=smin(d,ell(p,v(12,82,0),v(33,20.5f,16)),14);d=smin(d,ell(p,v(38,88,0),v(18,15,12)),10);return d;}
 // A bent branch, thinning to the tip. Red stag antlers are all curves.
 static float branch(V p,V a,V b,V c,float r1,float r2){float d=1e9f;V q=a;float k=r1;for(int i=1;i<=7;i++){float t=i/7.f;V n=add(add(mul(a,(1-t)*(1-t)),mul(b,2*t*(1-t))),mul(c,t*t));float e=mixf(r1,r2,powf(t,1.25f));d=smin(d,cone(p,q,n,k,e),.25f);q=n;k=e;}return d;}
-static float antler(V m){if(FEM)return 1e9f;if(m.y<121||len(sub(m,v(-65,143,13)))>38)return fmaxf(2,len(sub(m,v(-65,143,13)))-30);
+static float antler(V m){if(VR==MOOSE)return palm(m);if(VR>ELK)return 1e9f;if(VR==ELK){V b=v(-65.6f,125.6f,3.9f);m=add(b,mul(sub(m,b),1/1.12f));}if(FEM)return 1e9f;if(m.y<121||len(sub(m,v(-65,143,13)))>38)return fmaxf(2,len(sub(m,v(-65,143,13)))-30);
  float d=branch(m,v(-65.6f,125.6f,3.9f),v(-54,134,13),v(-55,147,17.5f),1.75f,1.25f);d=smin(d,branch(m,v(-55,147,17.5f),v(-55.5f,154,18.5f),v(-61,161,16.5f),1.25f,.32f),.4f);
  d=smin(d,len(v((m.x+65.5f)*.9f,(m.y-126.2f)*1.7f,m.z-3.9f))-2.15f,.5f); // burr
  d=smin(d,branch(m,v(-66,127.4f,4.4f),v(-78,125.5f,8),v(-83,135.5f,8.5f),1.25f,.22f),.9f);d=smin(d,branch(m,v(-62.2f,130.6f,7),v(-74,130.5f,12.5f),v(-78.5f,141,13),1.1f,.22f),.9f);
  d=smin(d,branch(m,v(-56.4f,142.5f,15.8f),v(-65,142,20.5f),v(-70.5f,151.5f,21),1.1f,.2f),.8f);d=smin(d,branch(m,v(-55.6f,152,18.2f),v(-50,157,20),v(-49,162.5f,21),1.05f,.22f),.7f);
  V q=v(m.x*2.1f,m.y*.42f,m.z*2.1f);return d+.16f*(noise(q)-.5f)+.12f*(noise(mul(m,2.6f))-.5f);}
 // Horns and beards.
-static float horns(V m){
+static float palm(V m){if(FEM||m.y<118||len(sub(m,v(-60,140,30)))>48)return 1e9f; // moose: a short beam, then a wide flat palm with points round its edge
+ float d=cone(m,v(-66,123.4f,4),v(-63,126.5f,20),2.1f,2.0f);V c=v(-58,136,33),ex=norm(v(.72f,.42f,.55f)),ez=norm(v(-.72f,.10f,.68f));V q=sub(m,c);ez=norm(sub(ez,mul(ex,dot(ez,ex))));V n=v(ex.y*ez.z-ex.z*ez.y,ex.z*ez.x-ex.x*ez.z,ex.x*ez.y-ex.y*ez.x);
+ float a=dot(q,ex),b=dot(q,ez),h=dot(q,n)-.012f*(a*a+b*b)+1.2f;float pl=(hypotf(a/14.5f,b/9.5f)-1)*9.f;float slab=hypotf(fmaxf(pl+.7f,0),fmaxf(fabsf(h)-.55f,0))+fminf(fmaxf(pl+.7f,fabsf(h)-.55f),0)-.7f;d=smin(d,slab*.8f,3.0f);
+ for(int i=0;i<8;i++){float t=-1.9f+i*.55f;V e=add(mul(ex,cosf(t)*13.5f),mul(ez,sinf(t)*8.8f)),o=add(mul(ex,cosf(t)*(20+2.5f*(i&1))),mul(ez,sinf(t)*(17+2*(i&1))));o=sub(o,mul(n,-3.2f));d=smin(d,cone(m,add(c,e),add(c,o),1.15f,.28f),1.2f);}
+ d=smin(d,cone(m,v(-65,125.4f,12),v(-82,133,15),1.4f,.3f),1);return d+.10f*(noise(mul(m,1.4f))-.5f);}
+static float hornsV(V m){float g=FEM?.78f:1;
+ if(VR==BISON){float d=branch(m,v(-66,121,7),v(-66,122,15*g+1),v(-68,133*g+27*(1-g)*1.0f+0,15.5f),2.7f*g,.35f);return d;}
+ if(VR==BUFFALO){float d=branch(m,v(-68.5f,123.6f,1.2f),v(-66,120,20*g),v(-66.5f,119,24*g),FEM?2.2f:4.2f,2.3f*g);d=smin(d,branch(m,v(-66.5f,119,24*g),v(-66.6f,119.4f,33*g),v(-69,133,25*g),2.3f*g,.35f),.8f);return d+.18f*sinf(m.z*1.7f)*ss(16,5,m.z);}
+ if(VR==WILDE){float d=branch(m,v(-68.4f,122.6f,1.6f),v(-68.6f,119,13*g),v(-69,121,17*g),2.7f*g,1.6f);d=smin(d,branch(m,v(-69,121,17*g),v(-69,127,19.5f*g),v(-70,135,12.5f*g),1.6f*g,.3f),.5f);return d;}
+ if(VR==GIRAFFE){float d=cone(m,v(-67,121,3),v(-63.5f,131,3.8f),1.5f,1.25f);return smin(d,len(sub(m,v(-63.3f,131.6f,3.8f)))-1.7f,.6f);}
+ return 1e9f;}
+static float horns(V m){if(VR)return hornsV(m);
  if(MAL&&SP==SHEEP){V P[7]={v(-68,122,3),v(-60,130,7),v(-52.5f,124,11),v(-52,114,13),v(-59,106.5f,14.5f),v(-69,107,16),v(-73,114,18)};float d=branch(m,P[0],v(-64.5f,130,5),v(-56.5f,128,9),3.3f,2.9f);d=smin(d,branch(m,v(-56.5f,128,9),v(-50,122,12),v(-54,111,13.6f),2.9f,2.1f),.3f);d=smin(d,branch(m,v(-54,111,13.6f),v(-60,103,15.5f),v(-70,108.5f,17),2.1f,1.1f),.3f);d=smin(d,branch(m,v(-70,108.5f,17),v(-74.5f,112,18),v(-73.5f,118,20),1.1f,.25f),.3f);return d+.16f*sinf((m.x*.9f+m.y*.8f)*2.6f);}
  if(MAL&&SP==CATTLE){float d=branch(m,v(-66,123,4.5f),v(-66.5f,125.5f,13),v(-71,132,17.5f),1.9f,.35f);return d;}
  if(!GOATY)return 1e9f;if(FEM){float k=SP==TAHR?.52f:SP==CHAMOIS?.80f:.55f;V b=SP==CHAMOIS?v(-69.4f,122.4f,2.0f):v(-68.4f,122,2.8f);m=add(b,mul(sub(m,b),1/k));}
@@ -142,7 +175,7 @@ static float flesh(V p){V m=p;m.z=fabsf(p.z);float d=torso(p)-.5f;if(SP&&!GOATY)
  return d;}
 // Head and lower legs, shaped from red deer proportions.
 // Head proportions: width, depth and length along the nose, measured from the brow.
-static V headW(V p){if(!SP)return p;const Sp*k=&SPS[SP];V a=v(-.866f,-.5f,0),b=v(-.5f,.866f,0),q=sub(p,v(-74,116.6f,0));float t=dot(q,a),h=dot(q,b);if(t>0)t/=k->hl;h/=k->hh;return v(-74+a.x*t+b.x*h,116.6f+a.y*t+b.y*h,p.z/k->hw);}
+static V headW(V p){if(!SP&&!VR)return p;const Sp*k=SX;V a=v(-.866f,-.5f,0),b=v(-.5f,.866f,0),q=sub(p,v(-74,116.6f,0));float t=dot(q,a),h=dot(q,b);if(t>0)t/=k->hl;h/=k->hh;return v(-74+a.x*t+b.x*h,116.6f+a.y*t+b.y*h,p.z/k->hw);}
 static float headF(V p){p=headW(p);V m=p;m.z=sqrtf(p.z*p.z+.05f);
  float d=ell(p,v(-71,118.0f,0),v(7.4f,5.5f,5.2f)); // braincase
  d=smin(d,cone(p,v(-74,116.6f,0),v(-89.4f,107.9f,0),4.9f,2.75f),3); // long nose, nearly straight
@@ -152,10 +185,13 @@ static float headF(V p){p=headW(p);V m=p;m.z=sqrtf(p.z*p.z+.05f);
  d=smin(d,ell(m,v(-73,113.2f,3.5f),v(6,4.8f,2.2f)),2.4f); // cheek muscle
  d=smin(d,ell(m,v(-76,119.6f,3.8f),v(4.0f,1.4f,1.7f)),2.6f); // bone over the eye
  d=smin(d,cone(m,v(-78.5f,115.4f,3.7f),v(-85,111,2.4f),1.15f,.8f),2.2f); // cheekbone
- if(!SP)d=smin(d,cone(m,v(-66.4f,122.6f,3.4f),v(-65.6f,125.6f,3.9f),2.1f,1.8f),2); // antler stalks
+ if(!SP&&VR<=MOOSE&&!FEM)d=smin(d,cone(m,v(-66.4f,122.6f,3.4f),v(-65.6f,125.6f,3.9f),2.1f,1.8f),2); // antler stalks
  if(SP==SHEEP)d=smin(d,cone(p,v(-76,118.4f,0),v(-86,112.2f,0),3.1f,2.5f),2.5f); // Roman nose
  if(SP==CATTLE){d=smin(d,cone(m,v(-88.6f,107.4f,1.4f),v(-91.6f,105.6f,2.0f),2.7f,2.4f),2);d=smin(d,ell(p,v(-67.5f,122.5f,0),v(3.2f,2.6f,3.4f)),2);d=smin(d,cone(p,v(-75.5f,117.6f,0),v(-88.5f,110.6f,0),4.7f,3.5f),3);d=smin(d,ell(p,v(-88.4f,107.4f,0),v(4.4f,3.4f,4.2f)),2);}
- if(SP==PIG){d=smin(d,ell(m,v(-66,109,3),v(8,7,3.8f)),4);d=smin(d,cone(p,v(-84,111,0),v(-92.2f,106.8f,0),3.1f,2.75f),2);{V a=v(-.866f,-.5f,0),q=sub(p,v(-93,106.4f,0));float t=dot(q,a),h=len(sub(q,mul(a,t)));d=smin(d,fmaxf(h-3.0f,fabsf(t)-.55f)-.25f,.5f);}}
+ if(VR==MOOSE){d=smin(d,ell(p,v(-89.6f,107.6f,0),v(5.2f,4.4f,3.6f)),2.5f);d=smin(d,ell(p,v(-92,104.6f,0),v(2.8f,3.0f,2.9f)),1.5f);}
+ if(VR==ZEBRA){d=smin(d,ell(m,v(-72,110.5f,2.6f),v(6.5f,6.2f,2.5f)),3);d=smin(d,ell(p,v(-89.5f,106.2f,0),v(3.4f,3.4f,3.2f)),2);}
+ if(BEAR){d=smin(d,ell(p,v(-69,118.6f,0),v(7.6f,6.2f,5.6f)),3);d=smin(d,ell(m,v(-70,112,3.4f),v(7,5.6f,3.2f)),3);}
+ if(SP==PIG&&!VR){d=smin(d,ell(m,v(-66,109,3),v(8,7,3.8f)),4);d=smin(d,cone(p,v(-84,111,0),v(-92.2f,106.8f,0),3.1f,2.75f),2);{V a=v(-.866f,-.5f,0),q=sub(p,v(-93,106.4f,0));float t=dot(q,a),h=len(sub(q,mul(a,t)));d=smin(d,fmaxf(h-3.0f,fabsf(t)-.55f)-.25f,.5f);}}
  {V q=sub(m,v(-81.3f,115.3f,3.9f));float t=q.x*.80f+q.y*.60f,c=-q.x*.60f+q.y*.80f;d+=.42f*expf(-t*t*.55f-c*c*5);} // slit of the tear gland
  {V q=sub(p,v(-91,104.9f,0));float ln=fabsf(q.y-.40f*q.x+.035f*q.x*q.x*(q.x>0?-.55f:0));if(p.x<-83.5f&&p.x>-94)d+=.20f*expf(-ln*ln*34)*ss(-83.6f,-86.5f,p.x);} // closed mouth
  {V q=sub(m,v(-92.7f,107.7f,1.95f));float t=q.y*.9f+q.x*.35f,c=q.x*.6f+q.z*.5f;d+=1.0f*expf(-t*t*1.5f-c*c*2.6f);d-=.16f*expf(-powf((hypotf(t*.8f,c*1.3f)-1.15f)/.35f,2));} // nostril with a soft rim
@@ -163,9 +199,11 @@ static float headF(V p){p=headW(p);V m=p;m.z=sqrtf(p.z*p.z+.05f);
  {V q=v((m.x+77.1f)*.66f+(m.y-118.05f)*.24f,(m.y-118.05f)*1.10f,(m.z-5.4f)*.35f);float l=len(q);d+=1.5f*expf(-powf(l/1.14f,4))-.20f*expf(-powf((l-1.62f)/.33f,2));d-=.10f*expf(-powf((l-2.2f)/.22f,2))*(m.y>118?1:.6f);} // eye with lids and a fold above
  return d;}
 static V earAx(void){return norm(SP==SHEEP?v(.22f,-.16f,.96f):SP==TAHR?v(.40f,.10f,.90f):SP==CHAMOIS?v(.46f,.60f,.62f):GOATY?v(.30f,-.30f,.90f):SP==CATTLE?v(.62f,-.14f,.80f):SP==PIG?v(-.30f,.72f,.62f):v(.42f,.46f,.80f));}
-static float ear(V m){V b=SP==PIG?v(-65.6f,123.4f,5.2f):SP==CATTLE?v(-64.6f,120.6f,6.2f):v(-64.8f,121.6f,4.3f+(SP?.6f:0)),ax=earAx(),up=SP==PIG?norm(v(-.80f,-.52f,.22f)):norm(v(-.66f,.72f,-.07f));up=norm(sub(up,mul(ax,dot(up,ax))));V e=sub(m,b);float t=dot(e,ax),L=SP==SHEEP?14.f:SP==TAHR?11.5f:SP==CHAMOIS?15.f:GOATY?17.f:SP==PIG?15.5f:16.5f;V sd=norm(v(ax.y*up.z-ax.z*up.y,ax.z*up.x-ax.x*up.z,ax.x*up.y-ax.y*up.x));float a=dot(e,up),c=dot(e,sd),k=cl(t/L,0,1);
+static float ear(V m){if(BEAR){V b=v(-65.0f,125.0f,5.4f),q=sub(m,b);float e=hypotf(hypotf(q.y*.95f,q.z-.6f),q.x*2.2f)-3.1f;V k=sub(m,v(-66.7f,125.6f,6.2f));return fmaxf(e,-(hypotf(hypotf(k.y,k.z),k.x*1.6f)-1.7f))*.7f;}V b=SP==PIG?v(-65.6f,123.4f,5.2f):SP==CATTLE?v(-64.6f,120.6f,6.2f):v(-64.8f,121.6f,4.3f+(SP?.6f:0)),ax=earAx(),up=SP==PIG?norm(v(-.80f,-.52f,.22f)):norm(v(-.66f,.72f,-.07f));up=norm(sub(up,mul(ax,dot(up,ax))));V e=sub(m,b);float t=dot(e,ax),L=SP==SHEEP?14.f:SP==TAHR?11.5f:SP==CHAMOIS?15.f:GOATY?17.f:SP==PIG?15.5f:16.5f;V sd=norm(v(ax.y*up.z-ax.z*up.y,ax.z*up.x-ax.x*up.z,ax.x*up.y-ax.y*up.x));float a=dot(e,up),c=dot(e,sd),k=cl(t/L,0,1);
  float w=(SP==CATTLE?5.0f:SP==PIG?6.2f:SP==SHEEP?3.4f:3.5f)*powf(sinf(M_PI*powf(.04f+.93f*k,.72f)),.8f)+.25f;float cup=(.34f-.16f*k)*(a*a)/fmaxf(w,.6f)*1.1f; // rolled at the base, open at the tip
  float th=.36f-.16f*k+(COARSE?.45f:SP==PIG?.22f:0);float dd=hypotf(fmaxf(fabsf(a)-w,0),fmaxf(fabsf(c+cup-1.1f*(1-k))-th,0))+fminf(fmaxf(fabsf(a)-w,fabsf(c+cup-1.1f*(1-k))-th),0);dd=fmaxf(dd-.10f,fmaxf(-t-1,t-L));float base=cone(m,b,add(b,mul(ax,4)),1.9f,1.3f);return smin(dd*.6f,base,1.2f);}
+static float paw(V m,float x){float d=ell(m,v(x+1.6f,2.6f,8),v(6.4f,2.9f,4.1f));for(int k=0;k<4;k++)d=smin(d,ell(m,v(x-3.6f+.45f*fabsf(k-1.5f),2.0f,5.2f+k*1.87f),v(2.3f,1.9f,1.05f)),.45f);return smin(d,cone(m,v(x+2.6f,4,8),v(x+4.4f,13,8),3.4f,3.0f),2.5f);}
+static float claws(V m,float x){float d=1e9f;for(int k=0;k<4;k++){float z=5.2f+k*1.87f;d=fminf(d,branch(m,v(x-5.0f+.45f*fabsf(k-1.5f),2.3f,z),v(x-7.4f,2.5f,z),v(x-8.4f,.7f,z),.48f,.12f));}return d;}
 static float shins(V m){float d=1e9f;
  // front: forearm, knee, cannon, fetlock, pastern
  d=cone(m,v(-34.4f,50,8.6f),v(-35.7f,34,8),3.1f,2.0f);d=smin(d,ell(m,v(-36.4f,32.4f,8),v(2.35f,3.5f,2.35f)),1.6f);d=smin(d,cone(m,v(-36,30,8),v(-36,13,8),1.55f,1.4f),1.4f);d=smin(d,cone(m,v(-34.4f,30,8),v(-34.2f,13,8),.85f,.9f),.9f);
@@ -173,8 +211,10 @@ static float shins(V m){float d=1e9f;
  // back: gaskin, hock, cannon, fetlock, pastern
  float h=cone(m,v(45,55,8.4f),v(50.6f,46,8),4.2f,2.5f);h=smin(h,cone(m,v(49,58,8),v(55.4f,48.8f,8),1.8f,1.5f),2.4f);h=smin(h,ell(m,v(52,43.5f,8),v(2.7f,4,2.2f)),1.6f);h=smin(h,cone(m,v(51.4f,41,8),v(48.6f,13,8),1.75f,1.5f),1.4f);h=smin(h,cone(m,v(54.8f,47.6f,8),v(50.6f,13,8),1.1f,.9f),1.f);
  h=smin(h,ell(m,v(48.9f,11.4f,8),v(2.15f,2.3f,2.25f)),1.2f);h=smin(h,cone(m,v(48.4f,10.6f,7),v(45.6f,5.4f,6.8f),1.35f,1.35f),.8f);h=smin(h,cone(m,v(48.4f,10.6f,9),v(45.6f,5.4f,9.3f),1.35f,1.35f),.8f);
+ if(BEAR){d=smin(d,cone(m,v(-35,46,8.4f),v(-36.5f,10,8),4.6f,3.5f),3);d=smin(d,paw(m,-39.6f),2);h=smin(h,cone(m,v(46,52,8.2f),v(48.6f,10,8),5.0f,3.3f),3);h=smin(h,paw(m,44.6f),2);}
+ if(VR==ZEBRA){d=smin(d,cone(m,v(-36,10.6f,8),v(-38.4f,5,8.05f),1.9f,2.1f),.8f);h=smin(h,cone(m,v(48.4f,10.6f,8),v(45.8f,5,8.05f),1.9f,2.1f),.8f);}
  return fminf(d,h);}
-static float hoof(V m,float x){float d=1e9f;for(int k=0;k<2;k++){float z=k?9.35f:6.75f,s=k?1:-1;V q=sub(m,v(x,0,z));q.z-=s*.10f*(q.x<0?-q.x*.2f:0);
+static float hoof(V m,float x){if(BEAR)return claws(m,x);if(VR==ZEBRA){V q=sub(m,v(x+.4f,0,8.05f));float t=cl(q.y/5.4f,0,1),R0=mixf(3.5f,2.5f,t);float d=hypotf((q.x+.9f-(q.y)*.42f)*.90f,q.z)-R0;return fmaxf(d,fmaxf(q.y-5.4f-.3f*q.x,.3f-q.y))*.8f;}float d=1e9f;for(int k=0;k<2;k++){float z=k?9.35f:6.75f,s=k?1:-1;V q=sub(m,v(x,0,z));q.z-=s*.10f*(q.x<0?-q.x*.2f:0);
   float top=5.6f+(q.x)*.36f,len2=3.3f;float w=1.32f*sqrtf(cl(1-powf((q.x+.4f)/len2,2)*.86f,.04f,1))*(1-.055f*(q.y-1));float h=fmaxf(q.y-top,.35f-q.y);float fr=-(q.x+3.5f-(q.y)*.46f);h=fmaxf(h,fr*.9f);h=fmaxf(h,q.x-2.5f-.15f*q.y);h=fmaxf(h,fabsf(q.z)-w);d=fminf(d,h-.12f);
   d=fminf(d,ell(m,v(x+3.6f,8.9f,k?9.2f:6.9f),v(.75f,1.15f,.65f)));} // dewclaws
  return d*.7f;}
@@ -184,38 +224,58 @@ static V pose(V p){
  return p;}
 static float earbit(V p){return ss(6.2f,7.6f,fabsf(p.z))*ss(112,115,p.y)*ss(-57,-59.5f,p.x);} // ears stay clear of the wool
 static float woolly(V p){return SP==SHEEP?ss(48,55,p.y)*ss(-72,-64,p.x+(118-p.y)*.35f)*(1-earbit(p)):0;}
-static void hide(V p,R*r){V m=p;m.z=fabsf(p.z);float d=torso(p)-1.6f;
+// The elephant has a body of its own.
+static float eleEar(V m){V c=v(-39,100,23.5f),u=norm(v(.80f,.10f,.58f)),e=sub(m,c);V n=norm(v(-.58f,0,.80f));float a=dot(e,u),b=e.y-.10f*a,h=dot(e,n)+.010f*a*a+.006f*b*b-1.5f+1.1f*sinf(b*.22f+a*.1f)*ss(4,16,a);float w=b<0?21-.42f*fabsf(b)*.8f:21-.012f*b*b;return smax((hypotf(a/fmaxf(w,4),b/(b<0?30.f:21.f))-1)*17.f,fabsf(h)-.75f,1.2f)*.55f;}
+static void elephant(V p,R*r){V m=p;m.z=fabsf(p.z);
+ float d=ell(p,v(4,87,0),v(46,30,23));d=smin(d,ell(p,v(-28,95,0),v(26,29,19)),10);d=smin(d,ell(p,v(36,90,0),v(21,27,18)),10);d=smin(d,cone(p,v(-20,117,0),v(20,113,0),4,4),12);
+ d=smin(d,cone(m,v(-31,74,11.5f),v(-33,42,11.5f),11.5f,8.6f),8);d=smin(d,cone(m,v(-33,42,11.5f),v(-33,7,11.5f),8.0f,7.4f),4);d=smin(d,ell(m,v(-34,3.5f,11.5f),v(9.2f,5.2f,8.6f)),2.5f);
+ d=smin(d,cone(m,v(35,76,11),v(37,46,11.5f),14.5f,9),8);d=smin(d,cone(m,v(37,46,11.5f),v(43,28,11.5f),8.4f,7),4);d=smin(d,cone(m,v(43,28,11.5f),v(41.5f,7,11.5f),6.9f,7),3);d=smin(d,ell(m,v(40.6f,3.5f,11.5f),v(8.8f,5,8.2f)),2.5f);
+ d=smin(d,ell(p,v(-46,103,0),v(17,20,15)),8);float hd=ell(p,v(-60,108,0),v(16,17,13));hd=smin(hd,ell(p,v(-63,117,0),v(12.5f,10.5f,10.5f)),5);hd=smin(hd,ell(m,v(-66,101,6),v(9,11,6.6f)),4);hd=smin(hd,cone(p,v(-60,96,0),v(-75,83,0),6.5f,3.2f),4);
+ hd=smin(hd,branch(p,v(-73,106,0),v(-93,80,0),v(-88,38,0),9.4f,5.0f),4);hd=smin(hd,branch(p,v(-88,38,0),v(-86,18,0),v(-95,13,0),5.0f,2.9f),2);hd=smin(hd,cone(m,v(-71,99,6),v(-80,88.5f,8.4f),4.6f,3.4f),3);d=smin(d,hd,6);
+ d-=.34f*sinf(p.y*1.9f+.8f*noise(mul(p,.4f)))*ss(-72,-80,p.x);d-=.55f*(noise(v(p.x*.32f,p.y*.9f,p.z*.5f))-.5f)+.35f*(noise(mul(p,1.1f))-.5f);
+ for(int k=0;k<4;k++)for(int h=0;h<2;h++){float A=-.95f+k*.62f;d=smin(d,ell(m,v((h?40.6f:-34)-8.0f*cosf(A),2.8f,11.5f+7.2f*sinf(A)),v(1.8f,2.2f,2.0f)),.35f);}
+ d=smin(d,eleEar(m),1.6f);d=smin(d,branch(p,v(54,104,0),v(63,88,0),v(60,52,0),2.4f,1.0f),2.5f);d=smin(d,ell(p,v(59.6f,46,0),v(1.4f,8,1.4f)),1);
+ u(r,d,HIDE,0);u(r,len(sub(m,v(-70.5f,107.5f,11.2f)))-1.55f,EYE,0);{float g=FEM?.62f:1;V b=v(-79,89.5f,8.2f),q=add(b,mul(sub(m,b),1/g));u(r,branch(q,b,v(-91,77,11),v(-104,82,10),2.5f,.7f)*g,ANTLER,0);}}
+static void hide(V p,R*r){if(VR==ELEPHANT){elephant(p,r);return;}V m=p;m.z=fabsf(p.z);float d=torso(p)-1.6f;
  {float f=flesh(p)-1.0f+4*ss(50,41,p.y);d=smin(d,f,2);}
  if(SP&&!GOATY)d=smin(d,neckmass(),5);
  if(SP==TAHR&&!FEM){d=smin(d,ell(p,v(-39,77,0),v(18,25,17)),12);d=smin(d,ell(p,v(-52,94,0),v(12,17,10.5f)),7);} // the mane hangs over the chest
- if(SP==CATTLE){d=smin(d,ell(p,v(-55,82,0),v(11,17,1.5f)),4);d=smin(d,ell(p,v(12,60,0),v(30,7,10)),6);}
- if(SP==PIG){d=smin(d,ell(p,v(4,72,0),v(40,18,13)),8);d=smin(d,ell(m,v(-56,100,3),v(15,14,8)),6);}
- if(MAL&&SP==CATTLE)d=smin(d,ell(p,v(-46,103,0),v(15,8,8)),9);if(MAL&&SP==PIG)d=smin(d,ell(p,v(-34,96,0),v(17,8,9)),9);
- if(FEM&&(SP==CATTLE||SP==GOAT)){V a=m;d=smin(d,ell(p,v(33,56,0),v(8,7,7)),3);d=smin(d,cone(a,v(30,51,3),v(30,46.5f,3.6f),1.1f,.7f),1);d=smin(d,cone(a,v(36,51,3),v(36,46.5f,3.6f),1.1f,.7f),1);}
+ if(VR==MOOSE){d=smin(d,ell(p,v(-34,97,0),v(17,9,6)),8);d=smin(d,cone(p,v(-72,103,0),v(-71,91,0),2.0f,1.0f),2.5f);}
+ if(VR==BISON){d=smin(d,ell(p,v(-29,101,0),v(22,13,9)),9);d=smin(d,ell(p,v(-52,92,0),v(15,17,12)),7);d=smin(d,cone(p,v(-80,103,0),v(-78,88,0),4.4f,1.2f),3);d=smin(d,ell(p,v(-68,124,0),v(6,5,6.5f)),3);d=smin(d,cone(m,v(-37,50,8.4f),v(-37,34,8),5.6f,3.6f),3);}
+ if(VR==WILDE){d=smin(d,ell(p,v(-33,98,0),v(15,8,5.5f)),8);float w=.7f*sinf(p.x*2.1f+p.y*1.3f);for(int i=0;i<4;i++)d=smin(d,cone(p,v(-74+i*5.5f,103-i*3.5f,0),v(-72+i*5.5f,93-i*4+w,0),1.6f,.5f),2.2f);}
+ if(VR==ZEBRA||VR==WILDE||VR==GIRAFFE){V a=v(-38,103.5f,0),b=v(-66,126.5f,0),e=sub(b,a),q=sub(p,a);float L=len(e);e=mul(e,1/L);float t=cl(dot(q,e),0,L),k=t/L;V up=v(e.y,-e.x,0);if(up.y<0)up=mul(up,-1);float h=dot(q,up);float top=(VR==ZEBRA?3.6f:2.4f)*sinf(M_PI*cl(.08f+k*.86f,0,1))+.35f*noise(v(dot(q,e)*1.6f,3,3));float w=fmaxf(fabsf(h+4)-4-top,fmaxf(fabsf(p.z)-.75f,fabsf(dot(q,e)-L*.5f)-L*.5f));d=smin(d,w*.7f,.8f);}
+ if(BEAR){d=smin(d,ell(p,v(8,80,0),v(46,19,15)),8);d=smin(d,cone(m,v(36,82,7),v(42,58,8.4f),13,8),8);d=smin(d,cone(m,v(-36,80,8),v(-35,54,8.6f),10.5f,6.4f),7);d=smin(d,cone(p,v(-40,90,0),v(-62,104,0),14.5f,9),8);}
+ if(SP==CATTLE&&VR==0){d=smin(d,ell(p,v(-55,82,0),v(11,17,1.5f)),4);d=smin(d,ell(p,v(12,60,0),v(30,7,10)),6);}
+ if(SP==PIG&&!VR){d=smin(d,ell(p,v(4,72,0),v(40,18,13)),8);d=smin(d,ell(m,v(-56,100,3),v(15,14,8)),6);}
+ if(MAL&&SP==CATTLE&&!VR)d=smin(d,ell(p,v(-46,103,0),v(15,8,8)),9);if(MAL&&SP==PIG&&!VR)d=smin(d,ell(p,v(-34,96,0),v(17,8,9)),9);
+ if(FEM&&!VR&&(SP==CATTLE||SP==GOAT)){V a=m;d=smin(d,ell(p,v(33,56,0),v(8,7,7)),3);d=smin(d,cone(a,v(30,51,3),v(30,46.5f,3.6f),1.1f,.7f),1);d=smin(d,cone(a,v(36,51,3),v(36,46.5f,3.6f),1.1f,.7f),1);}
  {V n=p;n.z*=1.2f;d=smin(d,cone(n,v(-42,87,0),v(-66.5f,113.6f,0),FEM?14.f:16.4f,FEM?7.f:9.2f),9);d=smin(d,cone(m,v(-50,79,1),v(-68.5f,107,1),7.4f,5.0f),5);}
  // brisket, flank fold and the dip in front of the thigh
  d=smin(d,ell(p,v(-46,71,0),v(9,8,7.5f)),6);d=smin(d,cone(m,v(27,70,9.5f),v(33,60,9),2.2f,3),6);
  d=smin(d,shins(m),2.6f);
  d=smin(d,headF(p),SP==PIG?5:3.2f);
  {float wo=woolly(p);if(wo>0)d-=wo*(1.7f+.9f*(noise(mul(p,.55f))-.3f)+.55f*(noise(mul(p,1.5f))-.5f));}
+ if(VR==BISON||BEAR){float w=BEAR?1:ss(-6,-20,p.x)*ss(34,44,p.y);d-=w*(.6f+(BEAR?.45f:2.0f)*(noise(v(p.x*.55f,p.y*.30f,p.z*.55f))-.35f)+(BEAR?.3f:.7f)*(noise(v(p.x*1.5f,p.y*.7f,p.z*1.5f))-.5f))*(BEAR?ss(-74,-60,p.x-(p.y-110)*.2f):ss(-90,-84,p.x))*ss(BEAR?8:34,BEAR?16:44,p.y);}
  d=smin(d,ear(m),.9f);if(SP==GOAT&&!FEM)d=smin(d,cone(p,v(-84.6f,102.6f,0),v(-83.4f,90,0),1.5f,.25f),1);
  if(S.org.x>0&&S.limb&TAILUP){float g=cone(p,v(54,88,0),v(57+S.org.x,88+S.org.y,0),1.7f,2.1f+.25f*sinf(p.x*2));u(r,g,GUT,0);}
  {float tl;if(S.limb&TAILUP)tl=SP==CATTLE?branch(p,v(57,97,0),v(63,112,0),v(66,130,2),2.4f,1.1f):SP==PIG?cone(p,v(57,96,0),v(63,106,1),1.5f,.7f):cone(p,v(57,96,0),v(66,109,0),2.7f,1.7f);
+  else if(BEAR)tl=cone(p,v(55,92,0),v(60,88,0),3.0f,1.8f);
+  else if(VR==ZEBRA||VR==WILDE||VR==GIRAFFE){tl=branch(p,v(56,98,0),v(62.5f,93,0),v(60.8f,72,0),2.0f,1.0f);tl=smin(tl,cone(p,v(61,74,0),v(60.4f,48,0),VR==WILDE?3.0f:1.7f,1.2f+.4f*sinf(p.z*4)),1.6f);}
   else if(SP==CATTLE){tl=branch(p,v(56,98,0),v(62,92,0),v(60.6f,62,0),2.3f,.95f);tl=smin(tl,ell(p,v(60.6f,55,0),v(1.8f,8.5f,1.8f)),1.5f);}
   else if(SP==PIG){float a=(p.x-57)*1.9f;tl=(len(v(0,p.y-(93+1.6f*sinf(a)),p.z-1.6f*cosf(a)))-.75f)*.5f;tl=fmaxf(tl,fmaxf(55-p.x,p.x-62.5f));}
   else tl=GOATY?cone(p,v(56,97,0),v(62,101,0),2.0f,.8f):cone(p,v(56,95,0),v(61.5f,84,0),2.5f,SP==SHEEP?1.6f:.7f);
   d=smin(d,tl,SP==PIG?.8f:2.5f);}
- if(SP){V q=RAW;if(SP==CATTLE){float L=((q.x+58)*12+(q.y-74)*18)/21.6f,R0=fmaxf(fmaxf(L,-(q.x+73)),q.x+56);d=-smin(-d,R0,3.5f);V jm=q;jm.z=fabsf(q.z);d=smin(d,cone(jm,v(-67,92,3.2f),v(-85.5f,79.5f,1.4f),4.6f,3.3f),4);}
-  if(SP==PIG)d=smin(d,ell(q,v(-61,81.5f,0),v(13.5f,12.5f,9.5f)),6);
+ if(SP){V q=RAW;if(SP==CATTLE&&(!VR||VR==BUFFALO)){float L=((q.x+58)*12+(q.y-74)*18)/21.6f,R0=fmaxf(fmaxf(L,-(q.x+73)),q.x+56);d=-smin(-d,R0,3.5f);V jm=q;jm.z=fabsf(q.z);d=smin(d,cone(jm,v(-67,92,3.2f),v(-85.5f,79.5f,1.4f),4.6f,3.3f),4);}
+  if(SP==PIG&&!VR)d=smin(d,ell(q,v(-61,81.5f,0),v(13.5f,12.5f,9.5f)),6);
   d-=(SP==CATTLE?1.5f:SP==PIG?1.6f:SP==SHEEP?.55f:.25f)*ss_(60,46,q.y)*ss_(4,11,q.y);}
  float open=1e9;if(S.open){V q=p;q.z*=1;open=ell(q,v(2,58,0),v(40,16,8.5f));float hollow=torso(p)+1.2f;d=fmaxf(d,-smin(open,fmaxf(hollow,p.y-93),.01f));}
  if(S.skinx<900){float e=S.skinx+2.2f*sinf(p.y*.23f)+1.5f*sinf(p.z*.4f+1);if(S.skinx>-45&&p.x<-12)e=fmaxf(e,-46+22*ss(63,54,p.y));float q0=d;d=fmaxf(d,p.x-e);if(p.x>30&&p.y<36&&S.skinx>20)d=S.skinx>54?q0:fmaxf(q0,3);}
  if(!MESH&&(!S.open||p.y>60))d-=.12f*(noise(v(p.x*.8f,p.y*2.6f,p.z*2.6f))-.5f);
  V hq=headW(p);int id=HIDE;if(p.y<67&&p.x>-30&&p.x<30&&m.z<11)id=BELLYFUR;if(p.x>50&&p.y>70&&p.z*p.z<90)id=BELLYFUR;
  if(S.open&&open<1.6f)id=FAT;if(S.open&&torso(p)<-.2f)id=CAVITY;if(S.skinx<900&&p.x>S.skinx-1.6f&&!(p.y<60&&p.x<-22))id=FAT;
- if(SP==PIG?dot(sub(hq,v(-93,106.4f,0)),v(-.866f,-.5f,0))>-.35f&&hypotf((hq.x+93)*-.5f+(hq.y-106.4f)*.866f,hq.z)<3.4f:hq.x<(SP==CATTLE?-89.8f:SP==SHEEP||GOATY?-92.1f:-91.2f)+.35f*noise(mul(p,3))-.12f*hq.z*hq.z*.35f&&hq.y>104.4f&&hq.y<109.2f)id=NOSE;
+ if(SP==PIG&&!VR?dot(sub(hq,v(-93,106.4f,0)),v(-.866f,-.5f,0))>-.35f&&hypotf((hq.x+93)*-.5f+(hq.y-106.4f)*.866f,hq.z)<3.4f:hq.x<(BEAR?-91.0f:VR==MOOSE?-94.5f:VR==ZEBRA?-99:SP==CATTLE?-89.8f:SP==SHEEP||GOATY?-92.1f:-91.2f)+.35f*noise(mul(p,3))-.12f*hq.z*hq.z*.35f&&hq.y>104.4f&&hq.y<109.2f)id=NOSE;
  u(r,d,id,0);
- {V e=hq;e.z=fabsf(e.z);if(SP==PIG)e.z+=.45f;u(r,len(v((e.x+77.1f)*.93f,(e.y-118.05f)*1.05f,(e.z-3.95f)*(SP?SPS[SP].hw:1)))-1.62f,EYE,0);}if(!SP)u(r,antler(m),ANTLER,0);else if(GOATY||(MAL&&SP!=PIG))u(r,horns(m),ANTLER,0);if(MAL&&SP==PIG){V e=hq;e.z=fabsf(e.z);u(r,branch(e,v(-86,107.2f,2.6f),v(-88.6f,107.6f,4.6f),v(-86.4f,112.4f,4.9f),1.0f,.15f),ANTLER,0);}
+ {V e=hq;e.z=fabsf(e.z);if(SP==PIG&&!VR)e.z+=.45f;u(r,len(v((e.x+77.1f)*.93f,(e.y-118.05f)*1.05f,(e.z-3.95f)*(SP||VR?SX->hw:1)))-1.62f,EYE,0);}if(!SP)u(r,antler(m),ANTLER,0);else if(GOATY||(VR&&!BEAR)||(MAL&&SP!=PIG))u(r,horns(m),ANTLER,0);if(MAL&&SP==PIG&&!VR){V e=hq;e.z=fabsf(e.z);u(r,branch(e,v(-86,107.2f,2.6f),v(-88.6f,107.6f,4.6f),v(-86.4f,112.4f,4.9f),1.0f,.15f),ANTLER,0);}
  if(S.skinx<900&&p.x>S.skinx+3&&!(S.skinx>54&&p.y<12))return;
  u(r,hoof(m,-39.6f),HOOF,.3f);if(!(S.skinx>20&&S.skinx<=54))u(r,hoof(m,44.6f),HOOF,.3f);}
 // How strongly each muscle claims a point. The nearest claim wins, so neighbours always touch.
@@ -273,7 +333,7 @@ static void organs(V p,R*r){V m=p;m.z=fabsf(p.z);
  {float d=ell(p,v(-15,80,1),v(3.6f,12,10.5f));u(r,d,LIVER,.4f);}
  {float d=ell(m,v(-29,85,5.6f),v(12,11,5.6f));u(r,d,LUNG,.4f);} u(r,ell(p,v(-31,69,0),v(6,7.4f,5.4f)),HEART,.3f);
  u(r,ell(m,v(17,91,4.2f),v(4,2.4f,2)),KIDNEY,.2f);}
-static R map1(V p){if(SP||GRZ||BODY){RAW=p;p=warp(p);SRC=p;}if(POSED){p=pose(p);SRC=p;}R r={1e9f,NONE,1e9f,1e9f};
+static R map1(V p){if(VR)p=mul(p,1/SZ());if(SP||GRZ||BODY){RAW=p;p=warp(p);SRC=p;}if(POSED){p=pose(p);SRC=p;}R r={1e9f,NONE,1e9f,1e9f};
  if(S.muscle){muscles(p,&r);if(S.skinx<900)r.d=fmaxf(r.d,S.skinx-4-p.x);}
  if(S.bones){float b=bonesF(p,S.skin);if(S.muscle){b=fmaxf(b,dot(sub(p,v(-63,111,0)),norm(v(-22,24,0))));b=fmaxf(b,33-p.y);if(p.x>40)b=fmaxf(b,37.4f-p.y);
    int solo=S.limb&(FORE|HIND|NECKB);if(OFF(NECK)&&!solo)b=fmaxf(b,-(p.x+46));
@@ -283,7 +343,7 @@ static R map1(V p){if(SP||GRZ||BODY){RAW=p;p=warp(p);SRC=p;}if(POSED){p=pose(p);
  if(S.skin)hide(p,&r);
  if(S.near)r.d=fmaxf(r.d,p.z+.1f);
  if(S.half){r.d=fmaxf(r.d,.4f-p.z);r.d=fmaxf(r.d,20-p.x);}
- if(SP)r.d*=SP==PIG?.50f:.70f;
+ if(SP||VR)r.d*=SP==PIG?.50f:.70f;if(VR)r.d*=SZ();
  return r;}
 // where the lifted piece came from: lets colour and fibres stay with the meat
 static R map(V p){SRC=p;if(!S.mv)return map1(p);Scene k=S;S.off|=k.mv;S.mv=0;if(k.mvlimb&LOWER)S.limb|=UPPER;else{if(k.mvlimb&FORE)S.limb|=NOFORE;if(k.mvlimb&HIND)S.limb|=NOHIND;}R a=map1(p);S=k;V sa=SRC;
@@ -293,6 +353,25 @@ static R map(V p){SRC=p;if(!S.mv)return map1(p);Scene k=S;S.off|=k.mv;S.mv=0;if(
 static V grad(V p){float e=.12f;return norm(v(map(v(p.x+e,p.y,p.z)).d-map(v(p.x-e,p.y,p.z)).d,map(v(p.x,p.y+e,p.z)).d-map(v(p.x,p.y-e,p.z)).d,map(v(p.x,p.y,p.z+e)).d-map(v(p.x,p.y,p.z-e)).d));}
 static V fibre(int id,V p){switch(id){case NECK:return norm(v(-22,26,0));case SHOULDER:return norm(v(-10,-22,2));case FSHANK:return v(0,1,0);case BACKSTRAP:case TENDER:return norm(v(1,.02f,.05f));case RIBS:return norm(v(.8f,-.6f,0));case FLANK:return norm(v(.75f,.66f,0));case RUMP:return norm(v(.8f,-.6f,.1f));case SILVER:return norm(v(-.38f,-.92f,.1f));case KNUCKLE:return norm(v(-.22f,-.97f,0));case TOPSIDE:return norm(v(-.5f,-.86f,.1f));case HSHANK:return norm(v(.68f,-.73f,0));}return v(1,0,0);}
 static V blood(V p,V c,float amt){float b=ss(.52f,.68f,fbm(v(p.x*.22f+5,p.y*.10f,p.z*.22f)));return mx(c,v(.20f,.012f,.014f),b*amt);}
+static V coatV(V p,V h,float d1,float d2,float face,float leg){V k;float z=fabsf(p.z),low=ss(74,58,p.y);
+ float neck=ss(-36,-50,p.x+(96-p.y)*.35f);
+ if(VR==ELK){k=mx(v(.225f,.135f,.070f),v(.31f,.205f,.115f),ss(.38f,.68f,d1));k=mx(k,v(.085f,.050f,.031f),fmaxf(neck*.92f,fmaxf(.85f*leg,low*.45f)));k=mx(k,v(.62f,.52f,.36f),ss(44,50,p.x)*ss(74,82,p.y)*ss(11,8,z));k=mx(k,v(.17f,.105f,.065f),face*.6f);k=mx(k,v(.03f,.022f,.018f),ss(-88,-91,h.x)*.8f);}
+ else if(VR==MOOSE){k=mx(v(.060f,.038f,.027f),v(.115f,.072f,.046f),ss(.38f,.70f,d1));k=mx(k,v(.17f,.115f,.075f),ss(88,100,p.y)*ss(-46,-30,p.x)*.55f);k=mx(k,v(.33f,.27f,.21f),ss(48,40,p.y));k=mx(k,v(.15f,.095f,.062f),ss(-82,-92,h.x)*.6f);}
+ else if(VR==BISON){float f=ss(-2,-16,p.x+4*(d2-.5f));k=mx(v(.125f,.072f,.040f),v(.19f,.115f,.066f),ss(.38f,.68f,d1));k=mx(k,mx(v(.21f,.125f,.066f),v(.12f,.066f,.036f),ss(.4f,.66f,d2)),f);k=mx(k,v(.028f,.017f,.012f),fmaxf(face,ss(74,56,p.y)*f));k=mx(k,v(.045f,.028f,.02f),leg*.8f);}
+ else if(VR==BUFFALO){k=mx(v(.028f,.024f,.022f),v(.060f,.050f,.043f),ss(.36f,.70f,d1));k=mx(k,v(.12f,.095f,.075f),ss(.56f,.75f,d2)*.35f*ss(90,60,p.y));}
+ else if(VR==WILDE){k=mx(v(.17f,.15f,.135f),v(.24f,.215f,.19f),ss(.38f,.68f,d1));float st=ss(.35f,.75f,sinf(p.x*.62f+1.1f*sinf(p.y*.11f)+1.6f*(d1-.5f)))*ss(2,-10,p.x)*ss(62,74,p.y);k=mx(k,v(.045f,.038f,.034f),st*.75f);k=mx(k,v(.022f,.018f,.016f),fmaxf(face,ss(105,109,p.y-(-38-p.x)*.8f)*ss(-34,-40,p.x)));if(p.x>58)k=v(.02f,.016f,.014f);if(p.x<-50&&z<2.2f)k=mx(k,v(.02f,.016f,.014f),.9f);k=mx(k,v(.17f,.12f,.08f),leg*.6f);}
+ else if(VR==ZEBRA){float a;V n=v(-.66f,.75f,0);float nk=ss(-34,-46,p.x+(100-p.y)*.25f),rp=ss(14,36,p.x+(92-p.y)*.10f),lg=ss(62,52,p.y);
+  float wob=2.2f*(d1-.5f)+.5f*(d2-.5f);float body=p.x*.92f+(p.y-80)*.10f,nec=dot(sub(p,v(-40,90,0)),n)*.98f-36.8f,rmp=(p.y*.86f-(p.x)*.50f)*.80f,lgs=p.y*1.45f;
+  a=sinf(body+wob);a=mixf(a,sinf(nec+wob),nk);a=mixf(a,sinf(rmp+wob*.7f),rp);a=mixf(a,sinf(lgs+wob*.5f),lg);if(face>.0f){float l=hypotf(h.x+77,(h.y-117)*1.0f);a=mixf(a,sinf((h.x*.5f+h.y*.86f)*2.1f+z*.9f+l*.05f),face);}
+  float bl=ss(-.16f,.16f,a+.05f);bl*=1-ss(8,4,z)*ss(66,60,p.y)*(p.x>-30&&p.x<34);k=mx(mul(v(.66f,.60f,.51f),.86f+.26f*d2),v(.022f,.018f,.016f),bl);k=mx(k,v(.03f,.024f,.022f),fmaxf(ss(-87.5f,-90,h.x),ss(10,8,p.y)));if(p.x>58&&p.y<68)k=v(.025f,.02f,.018f);}
+ else if(VR==ELEPHANT){k=mx(v(.155f,.135f,.118f),v(.215f,.185f,.155f),ss(.34f,.70f,d1));k=mul(k,.80f+.38f*d2);k=mx(k,v(.26f,.19f,.135f),ss(.5f,.72f,fbm(add(mul(p,.06f),v(3,1,8))))*.55f);if(p.y<5.4f&&p.x<(p.x<0?-37:36))k=mx(k,v(.33f,.28f,.22f),.5f*ss(.45f,.6f,d2));if(p.x>56&&p.y<54)k=v(.03f,.025f,.022f);return k;}
+ else if(VR==PBEAR){k=mx(v(.66f,.62f,.52f),v(.58f,.53f,.42f),ss(.38f,.70f,d1));k=mul(k,.93f+.12f*d2);k=mx(k,v(.025f,.02f,.02f),ss(-90,-91,h.x));}
+ else if(VR==GIRAFFE){V q=RAW,c0=v(0,0,0);float s=8.2f,a1=1e9,a2=1e9;V g=mul(v(q.x,q.y,q.z*1.1f),1/s);int ix=floorf(g.x),iy=floorf(g.y),iz=floorf(g.z);(void)c0;
+  for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)for(int l=-1;l<2;l++){float X=ix+i,Y=iy+j,Z=iz+l;V o=v(X+noise(v(X*7.1f+.5f,Y*3.3f+.5f,Z*5.7f+.5f)),Y+noise(v(X*2.9f+9.5f,Y*8.3f+.5f,Z*4.1f+.5f)),Z+noise(v(X*5.3f+.5f,Y*4.7f+7.5f,Z*6.1f+.5f)));float e=len(sub(g,o));if(e<a1){a2=a1;a1=e;}else if(e<a2)a2=e;}
+  float pa=ss(.07f,.15f,a2-a1+.05f*(d2-.5f));pa*=1-fmaxf(face*.85f,ss(40,30,p.y));pa*=1-.8f*ss(68,60,p.y)*ss(8,4,z)*(p.x>-30&&p.x<34);
+  k=mx(mul(v(.60f,.46f,.28f),.86f+.26f*d2),mx(v(.27f,.125f,.045f),v(.19f,.082f,.030f),ss(.4f,.65f,d1)),pa);k=mx(k,v(.05f,.03f,.02f),ss(-88.5f,-92,h.x)*.7f);if(p.x>58&&p.y<84)k=v(.03f,.022f,.018f);}
+ else{k=mx(v(.018f,.015f,.014f),v(.040f,.030f,.025f),ss(.36f,.70f,d1));k=mx(k,v(.17f,.105f,.062f),ss(-80.5f,-85,h.x));k=mx(k,v(.02f,.016f,.015f),ss(-90,-91,h.x));}
+ return k;}
 static V colour(int id,V p,V n){V c;float b=fbm(mul(p,.9f)),a=fbm(mul(p,.17f)),z=fabsf(p.z);
  if(S.muscle&&(id<=TOPSIDE+2||id==BONE)){V k=neckend(p);
   if(p.x<-52&&k.y<.55f&&k.y>-1&&(id==NECK||id==BONE)&&dot(n,norm(v(-22,24,0)))>.55f){float bo=hypotf(k.x-1.2f,k.z*.9f),tr=hypotf(k.x+5.6f,k.z),oe=hypotf(k.x+3.4f,(k.z-1.4f)*.45f),g=noise(v(k.x*2.2f,1,k.z*2.2f)),g2=noise(v(k.x*6,1,k.z*6));
@@ -302,14 +381,15 @@ static V colour(int id,V p,V n){V c;float b=fbm(mul(p,.9f)),a=fbm(mul(p,.17f)),z
    c=mx(c,v(.56f,.44f,.38f),ss(1.9f,1.7f,tr));c=mx(c,v(.03f,.008f,.008f),ss(1.28f,1.15f,tr));c=mx(c,v(.33f,.15f,.13f),ss(.85f,.6f,oe)*(tr>1.7f));return c;}
   if(dot(n,v(0,-1,0))>.72f&&((p.x>40&&p.y<39)||(p.x<-28&&p.y<34.2f))){V q=p.x>0?v(50.6f,0,8):v(-36,0,8);float d=hypotf(p.x-q.x,z-q.z),g=noise(mul(p,3));c=mx(v(.56f,.47f,.38f),v(.20f,.035f,.03f),ss(.75f,.45f,d+.3f*(g-.5f)));c=mx(c,v(.24f,.06f,.05f),ss(1.15f,1.4f,d+.4f*(g-.5f))*.8f);return c;}}
  switch(id){
- case HIDE:case BELLYFUR:if(SP){V h=headW(p);float d1=fbm(mul(p,.09f)),d2=fbm(mul(p,.4f)),face=ss(-62,-68,p.x+(118-p.y)*.35f),leg=ss(57,49,p.y);V k;
-   if(SP==SHEEP){k=mx(v(.60f,.52f,.385f),v(.36f,.28f,.185f),ss(.42f,.66f,d1)*.7f);k=mul(k,.66f+.62f*noise(mul(p,1.5f)));V sh=mx(v(.60f,.52f,.43f),v(.42f,.26f,.21f),.35f*d2);k=mx(k,sh,1-woolly(p));k=mx(k,v(.74f,.43f,.35f),.8f*earbit(p));k=mx(k,v(.30f,.17f,.14f),ss(-88,-92,h.x)*.7f);}
+ case HIDE:case BELLYFUR:if(SP||VR){V h=headW(p);float d1=fbm(mul(p,.09f)),d2=fbm(mul(p,.4f)),face=ss(-62,-68,p.x+(118-p.y)*.35f),leg=ss(57,49,p.y);V k;
+   if(VR)k=coatV(p,h,d1,d2,face,leg);
+   else if(SP==SHEEP){k=mx(v(.60f,.52f,.385f),v(.36f,.28f,.185f),ss(.42f,.66f,d1)*.7f);k=mul(k,.66f+.62f*noise(mul(p,1.5f)));V sh=mx(v(.60f,.52f,.43f),v(.42f,.26f,.21f),.35f*d2);k=mx(k,sh,1-woolly(p));k=mx(k,v(.74f,.43f,.35f),.8f*earbit(p));k=mx(k,v(.30f,.17f,.14f),ss(-88,-92,h.x)*.7f);}
    else if(SP==TAHR){float mane=FEM?0:ss(0,-26,p.x)*ss(50,57,p.y);k=mx(FEM?v(.13f,.072f,.036f):v(.060f,.030f,.018f),FEM?v(.19f,.115f,.06f):v(.105f,.055f,.030f),ss(.38f,.68f,d1));k=mx(k,mx(v(.25f,.155f,.078f),v(.13f,.070f,.036f),ss(.36f,.64f,d2)),mane*.9f);k=mx(k,v(.035f,.021f,.015f),fmaxf(face,.75f*leg));k=mx(k,v(.03f,.018f,.013f),ss(1.8f,.8f,fabsf(p.z))*ss(-10,4,p.x)*ss(92,98,p.y)*.8f);}
    else if(SP==CHAMOIS){k=mx(v(.185f,.098f,.044f),v(.115f,.056f,.026f),ss(.38f,.68f,d1));k=mx(k,v(.018f,.011f,.008f),leg*.94f);k=mx(k,v(.05f,.028f,.018f),ss(1.9f,.9f,fabsf(p.z))*ss(90,97,p.y)*(1-face));k=mx(k,v(.46f,.36f,.25f),face);{float yl=106.5f+(h.x+92)*.70f;k=mx(k,v(.035f,.02f,.014f),face*ss(1.9f,.9f,fabsf(h.y-yl))*ss(-90,-87,h.x)*ss(.9f,1.8f,fabsf(h.z)));}k=mx(k,v(.62f,.52f,.40f),ss(52,57,p.x)*ss(7,4,fabsf(p.z))*ss(72,80,p.y));}
    else if(GOATY){k=mx(v(.60f,.54f,.44f),v(.44f,.35f,.25f),ss(.40f,.68f,d1)*.7f);float br=ss(-50,-57,p.x+(100-p.y)*.25f+4*(d2-.5f));k=mx(k,v(.17f,.052f,.02f),br);k=mx(k,v(.58f,.50f,.42f),br*ss(1.7f,1.0f,fabsf(p.z))*ss(-72,-78,p.x)*.9f);}
    else if(SP==CATTLE){k=mul(v(.155f,.040f,.016f),.7f+.6f*d1);float w=ss(-61,-66,p.x+(118-p.y)*.35f+3*(d2-.5f));w=fmaxf(w,ss(63,58,p.y+7*(d1-.5f))*ss(9,5,fabsf(p.z))*(p.y>48));w=fmaxf(w,ss(33,28,p.y+5*(d2-.5f)));w=fmaxf(w,ss(-50,-56,p.x)*ss(5,2,fabsf(p.z))*ss(96,88,p.y));w=fmaxf(w,p.x>58&&p.y<62?1:0);{V e=sub(v(p.x,p.y,z),v(-64.6f,120.6f,6.2f));w*=1-ss(.8f,2.4f,dot(e,earAx()))*(p.y>108);}k=mx(k,mul(v(.62f,.55f,.45f),.75f+.4f*d2),w);}
    else{k=mx(v(.56f,.31f,.235f),v(.48f,.20f,.15f),ss(.4f,.7f,d1)*.6f);k=mul(k,.84f+.32f*d2);k=mx(k,v(.34f,.22f,.14f),ss(.52f,.70f,fbm(add(mul(p,.14f),v(4,4,1))))*.45f*ss(92,62,p.y));V e=sub(v(p.x,p.y,z),v(-65.6f,123.4f,5.2f));if(dot(e,earAx())>1.5f)k=mx(k,v(.60f,.26f,.20f),.5f);}
-   {float l=len(sub(v(h.x,h.y,fabsf(h.z)),v(-77.1f,118.05f,5.2f)));k=mx(k,v(.03f,.02f,.016f),ss(2.15f,1.72f,l)*(SP==PIG?.6f:.9f));}
+   {float l=VR==ELEPHANT?9:len(sub(v(h.x,h.y,fabsf(h.z)),v(-77.1f,118.05f,5.2f)));k=mx(k,v(.03f,.02f,.016f),ss(2.15f,1.72f,l)*(SP==PIG&&!VR?.6f:.9f));}
    if(S.limb&TAILUP&&p.x>48){float q=hypotf(p.y-88,z);k=mx(k,v(.34f,.13f,.11f),ss(4.2f,2.6f,q));k=mx(k,v(.03f,.008f,.008f),ss(1.3f,.5f,q));}
    c=k;break;}{c=FEM?v(.25f,.135f,.068f):v(.235f,.112f,.052f);V tan=v(.33f,.19f,.10f),pale=v(.60f,.50f,.37f),dark=v(.105f,.06f,.038f);
   #define BL(k,q) c=mx(c,q,k);
@@ -318,7 +398,7 @@ static V colour(int id,V p,V n){V c;float b=fbm(mul(p,.9f)),a=fbm(mul(p,.17f)),z
   {float l=len(sub(v(p.x,p.y,z),v(-77.1f,118.05f,5.2f)));BL(ss(3.6f,2.6f,l)*.14f,pale) BL(ss(2.15f,1.72f,l)*.93f,v(.02f,.014f,.011f)) BL(ss(1.9f,.6f,len(sub(v(p.x,p.y,z),v(-80.6f,115.7f,4.4f))))*.7f,dark)}
   if(S.limb&TAILUP&&p.x>48){float q=hypotf(p.y-88,z);c=mx(c,v(.30f,.10f,.085f),ss(4.2f,2.6f,q));c=mx(c,v(.03f,.008f,.008f),ss(1.3f,.5f,q));}
   V f=p.y<52?v(0,-1,0):p.x<-52?norm(v(.75f,-.66f,0)):norm(v(.93f,-.36f,0));V q=sub(p,mul(f,dot(p,f)*.90f));float h=noise(mul(q,4.2f))*.5f+noise(mul(q,8.5f))*.5f,g=fbm(mul(p,.3f));if(MESH)h=.5f;c=mul(c,(MESH?1.f:.80f+.35f*h)*(.80f+.40f*g));if(MESH){float w1=fbm(mul(v(p.x,p.y*1.5f,p.z),.075f)),w2=fbm(add(mul(p,.33f),v(7,7,7)));c=mx(c,v(.13f,.085f,.055f),ss(.46f,.66f,w1)*.30f);c=mul(c,.74f+.26f*w2);}break;}
- case HOOF:c=mul(v(.045f,.036f,.033f),.7f+.6f*b);break;case EYE:{V hh=headW(p);V q=v(hh.x+77.1f,hh.y-118.05f,0);float ir=hypotf(q.x*.9f,q.y),pu=hypotf(q.x*.62f,q.y*1.5f);c=mx(v(.050f,.022f,.009f),v(.006f,.004f,.004f),ss(1.0f,1.35f,ir));c=mx(c,v(.003f,.003f,.004f),ss(.78f,.60f,pu));break;}case NOSE:{float q=noise(mul(p,5));if(SP){c=SP==PIG?v(.50f,.24f,.19f):SP==CATTLE?v(.36f,.20f,.165f):v(.17f,.10f,.09f);c=mul(c,.7f+.6f*q);{V h=headW(p);h.z=fabsf(h.z);if(SP==PIG)c=mx(c,v(.05f,.015f,.013f),ss(.95f,.6f,hypotf((h.y-106.9f)*.8f,h.z-1.15f)));}break;}c=mul(v(.040f,.031f,.029f),.6f+.8f*q);break;}case ANTLER:if(SP){float h=noise(v(p.x*1.2f,p.y*1.2f,p.z*3));c=mx(v(.10f,.07f,.045f),v(.30f,.235f,.16f),h);break;}{float h=noise(v(p.x*2.2f,p.y*.5f,p.z*2.2f));c=mx(v(.17f,.105f,.06f),v(.55f,.45f,.32f),ss(150,162,p.y)*.7f+.3f*h);break;}
+ case HOOF:c=mul(v(.045f,.036f,.033f),.7f+.6f*b);break;case EYE:if(VR==ELEPHANT){c=v(.03f,.018f,.010f);break;}{V hh=headW(p);V q=v(hh.x+77.1f,hh.y-118.05f,0);float ir=hypotf(q.x*.9f,q.y),pu=hypotf(q.x*.62f,q.y*1.5f);c=mx(v(.050f,.022f,.009f),v(.006f,.004f,.004f),ss(1.0f,1.35f,ir));c=mx(c,v(.003f,.003f,.004f),ss(.78f,.60f,pu));break;}case NOSE:{float q=noise(mul(p,5));if(VR)c=mul(v(.035f,.029f,.027f),.7f+.6f*q);else if(SP){c=SP==PIG?v(.50f,.24f,.19f):SP==CATTLE?v(.36f,.20f,.165f):v(.17f,.10f,.09f);c=mul(c,.7f+.6f*q);{V h=headW(p);h.z=fabsf(h.z);if(SP==PIG)c=mx(c,v(.05f,.015f,.013f),ss(.95f,.6f,hypotf((h.y-106.9f)*.8f,h.z-1.15f)));}break;}c=mul(v(.040f,.031f,.029f),.6f+.8f*q);break;}case ANTLER:if(VR==GIRAFFE){c=p.y>129.5f?v(.03f,.022f,.018f):v(.40f,.27f,.15f);break;}if(VR==ELEPHANT){c=mul(v(.60f,.52f,.40f),.8f+.3f*noise(mul(p,.9f)));break;}if(VR>=BISON){float h=noise(v(p.x*1.2f,p.y*1.2f,p.z*3));c=mx(v(.045f,.038f,.034f),v(.13f,.11f,.09f),h);break;}if(SP){float h=noise(v(p.x*1.2f,p.y*1.2f,p.z*3));c=mx(v(.10f,.07f,.045f),v(.30f,.235f,.16f),h);break;}{float h=noise(v(p.x*2.2f,p.y*.5f,p.z*2.2f));c=mx(v(.17f,.105f,.06f),v(.55f,.45f,.32f),ss(150,162,p.y)*.7f+.3f*h);break;}
  case BONE:c=mul(v(.62f,.52f,.375f),.70f+.42f*b);if(!S.muscle&&p.y>127){float h=noise(v(p.x*2.2f,p.y*.5f,p.z*2.2f));c=mx(v(.17f,.105f,.06f),v(.55f,.45f,.32f),ss(150,162,p.y)*.7f+.3f*h);}if(S.muscle){c=mx(c,v(.42f,.13f,.10f),.30f+.45f*ss(.42f,.62f,a));c=blood(p,c,.6f);}break;
  case RUMEN:{c=mul(v(.30f,.265f,.20f),.72f+.5f*b);float ve=fabsf(fbm(mul(p,.42f))-.5f);c=mx(c,v(.33f,.05f,.05f),ss(.022f,.003f,ve)*.45f*ss(.42f,.6f,b));c=mx(c,v(.72f,.62f,.42f),ss(.58f,.7f,a)*.6f);break;}
  case GUT:{c=mul(v(.50f,.30f,.25f),.75f+.45f*b);float ve=fabsf(fbm(mul(p,.7f))-.5f);c=mx(c,v(.36f,.03f,.04f),ss(.022f,.004f,ve)*.5f);break;}
@@ -335,7 +415,7 @@ static V colour(int id,V p,V n){V c;float b=fbm(mul(p,.9f)),a=fbm(mul(p,.17f)),z
   float want=id==BACKSTRAP?.60f:id==FLANK?.62f:id==RIBS?.40f:id==RUMP?.50f:id==SILVER?.46f:id==KNUCKLE?.50f:id==TOPSIDE?.52f:id==SHOULDER?.36f:id==NECK?.24f:.5f;want+=.35f*low;
   float sheet=ss(.60f-.30f*want,.70f-.22f*want,e),streak=.74f+.26f*ss(.25f,.75f,s1*.6f+s2*.4f);V wf=mx(v(.40f,.25f,.235f),v(.56f,.47f,.45f),ss(.4f,.75f,e+.15f*s1));c=mx(c,wf,sheet*streak*(.30f+.32f*want));
   float edge=ss(.05f,0,fabsf(e-(.63f-.26f*want)));c=mx(c,v(.55f,.42f,.38f),edge*.22f*streak);}
-  V pf=add(mul(p,.17f),v(31,7,3));float ft=noise(pf)*.55f+noise(mul(pf,2.1f))*.28f+noise(mul(pf,4.7f))*.17f;float top=ss(84,99,p.y)*ss(6,30,p.x);float fa=id==RUMP?top:id==SILVER?.45f*top:id==FLANK?.30f+.5f*ss(74,60,p.y):id==RIBS?.55f*ss(72,58,p.y):id==BACKSTRAP?.85f*ss(8,32,p.x):0;if(SP){float k=SPS[SP].fat*(id==FSHANK||id==HSHANK?.35f:id==SHOULDER&&SP!=PIG?.3f:id==NECK?.7f:1);fa=fminf(fa+k,1.25f);}
+  V pf=add(mul(p,.17f),v(31,7,3));float ft=noise(pf)*.55f+noise(mul(pf,2.1f))*.28f+noise(mul(pf,4.7f))*.17f;float top=ss(84,99,p.y)*ss(6,30,p.x);float fa=id==RUMP?top:id==SILVER?.45f*top:id==FLANK?.30f+.5f*ss(74,60,p.y):id==RIBS?.55f*ss(72,58,p.y):id==BACKSTRAP?.85f*ss(8,32,p.x):0;if(SP){float k=SX->fat*(id==FSHANK||id==HSHANK?.35f:id==SHOULDER&&SP!=PIG?.3f:id==NECK?.7f:1);fa=fminf(fa+k,1.25f);}
   float lob=noise(mul(p,1.9f));float fatk=ss(.80f-.44f*fa,.98f-.36f*fa,ft+.10f*(s2-.5f)+.06f*(lob-.5f)+.12f*fa);c=mx(c,mul(v(.62f,.50f,.38f),.80f+.26f*lob+.14f*s2),fatk*.80f*ss(0,.12f,fa));
   // white connective tissue where one muscle meets the next
   {float g=GAP+.35f*(s1-.5f)+.5f*(a-.5f);c=mx(c,v(.50f,.37f,.33f),ss(2.2f,.2f,g)*.55f);c=mx(c,v(.10f,.02f,.02f),ss(.22f,0,g)*.5f);}
@@ -388,7 +468,7 @@ static void render(const char*out,Shot sh,int W,int H){if(getenv("FILM")){film(o
  char fn[300];sprintf(fn,"%s/%s.rgba",out,sh.name);FILE*F=fopen(fn,"wb");fwrite(o,1,W*H*4,F);fclose(F);sprintf(fn,"%s/%s.id",out,sh.name);F=fopen(fn,"wb");fwrite(idm,1,W*H,F);fclose(F);
  printf("%s %d %d | %g %g %g | rt %g %g %g | up %g %g %g | w %g\n",sh.name,W,H,sh.c.x,sh.c.y,sh.c.z,rt.x,rt.y,rt.z,up.x,up.y,up.z,sh.w);fflush(stdout);free(rgb);free(dep);free(ids);free(pos);free(nor);free(spos);free(o);free(idm);}
 // surface nets mesher: int16 positions, int8 normals, rgb, id
-static void mesh(const char*out,const char*name,Scene s,float st){COARSE=st>.5f;Scene SC=s;S=s;POSED=s.skin&&!s.open&&!s.limb;float zz=s.skin?34:SP?33:24;V lo=v(-104,-1,SP&&s.skin?-50:-zz),hi=v(66,s.skin||(s.bones&&!s.muscle)?168:128,zz);int nx=(hi.x-lo.x)/st+1,ny=(hi.y-lo.y)/st+1,nz=(hi.z-lo.z)/st+1;float*g=malloc(sizeof(float)*nx*ny*nz);
+static void mesh(const char*out,const char*name,Scene s,float st){COARSE=st>.5f;Scene SC=s;S=s;POSED=s.skin&&!s.open&&!s.limb;float zz=s.skin?34:SP?33:24;if(VR&&s.skin)zz=VR==MOOSE?66:VR==ELEPHANT?48:44;V lo=v(VR==ELEPHANT?-110:-104,VR==MOOSE||VR==GIRAFFE?-24:-1,VR&&s.skin?-zz:SP&&s.skin?-50:-zz),hi=v(66,s.skin||(s.bones&&!s.muscle)?168:128,zz);int nx=(hi.x-lo.x)/st+1,ny=(hi.y-lo.y)/st+1,nz=(hi.z-lo.z)/st+1;float*g=malloc(sizeof(float)*nx*ny*nz);
  #define G(i,j,k) g[((k)*ny+(j))*nx+(i)]
  #pragma omp parallel for
  for(int k=0;k<nz;k++){S=SC;for(int j=0;j<ny;j++)for(int i=0;i<nx;i++)G(i,j,k)=map(v(lo.x+i*st,lo.y+j*st,lo.z+k*st)).d;}
@@ -422,14 +502,14 @@ static void film(const char*out,Shot sh,float cells){FILMING=1;MESH=1;Scene SC=s
  for(int k=1;k<nz-1;k++)for(int j=1;j<ny-1;j++)for(int i=1;i<nx-1;i++){float a=G2(i,j,k);if((a<0)!=(G2(i+1,j,k)<0))Q(X2(i,j-1,k-1),X2(i,j,k-1),X2(i,j,k),X2(i,j-1,k),a>=0);if((a<0)!=(G2(i,j+1,k)<0))Q(X2(i-1,j,k-1),X2(i-1,j,k),X2(i,j,k),X2(i,j,k-1),a>=0);if((a<0)!=(G2(i,j,k+1)<0))Q(X2(i-1,j-1,k),X2(i,j-1,k),X2(i,j,k),X2(i-1,j,k),a>=0);}
  float*o=malloc(nv*24l);unsigned char*cc=malloc(nv*4l);
  #pragma omp parallel for schedule(dynamic,256)
- for(int i=0;i<nv;i++){S=SC;V p=P[i],p0=p;for(int k=0;k<2;k++){V n=grad(p);float d=cl(map(p).d,-st,st);p=sub(p,mul(n,d*.7f));}if(len(sub(p,p0))>st*1.2f)p=p0;V n=grad(p);R r=map(p);GAP=r.r2-r.r1;V s0=SRC;V c=colour(r.id,s0,n);float ao=1;for(int k=1;k<=4;k++){float hq=k*k*.6f;ao-=fmaxf(0,hq-map(add(p,mul(n,hq))).d)*.24f/hq;}c=mul(c,cl(ao,.3f,1));o[i*6]=p.x;o[i*6+1]=p.y;o[i*6+2]=p.z;o[i*6+3]=s0.x;o[i*6+4]=s0.y;o[i*6+5]=s0.z;cc[i*4]=255*powf(cl(c.x,0,1),1/2.2f);cc[i*4+1]=255*powf(cl(c.y,0,1),1/2.2f);cc[i*4+2]=255*powf(cl(c.z,0,1),1/2.2f);cc[i*4+3]=r.id;}
+ for(int i=0;i<nv;i++){S=SC;V p=P[i],p0=p;for(int k=0;k<2;k++){V n=grad(p);float d=cl(map(p).d,-st,st);p=sub(p,mul(n,d*.7f));}if(len(sub(p,p0))>st*1.2f)p=p0;V n=grad(p);R r=map(p);GAP=r.r2-r.r1;V s0=SRC;V c=colour(r.id,s0,n);float ao=1;for(int k=1;k<=4;k++){float hq=k*k*.6f;ao-=fmaxf(0,hq-map(add(p,mul(n,hq))).d)*.24f/hq;}if(BEAR)ao=.62f+.38f*ao;c=mul(c,cl(ao,.3f,1));o[i*6]=p.x;o[i*6+1]=p.y;o[i*6+2]=p.z;o[i*6+3]=s0.x;o[i*6+4]=s0.y;o[i*6+5]=s0.z;cc[i*4]=255*powf(cl(c.x,0,1),1/2.2f);cc[i*4+1]=255*powf(cl(c.y,0,1),1/2.2f);cc[i*4+2]=255*powf(cl(c.z,0,1),1/2.2f);cc[i*4+3]=r.id;}
  // Drop loose crumbs of meat that belong to nothing.
  {int*pa=malloc(nv*4l),*sz=calloc(nv,4);for(int i=0;i<nv;i++)pa[i]=i;
   #define ROOT(z) ({int r_=(z);while(pa[r_]!=r_){pa[r_]=pa[pa[r_]];r_=pa[r_];}r_;})
   for(int i=0;i<ni;i+=3){int r0=ROOT(I[i]);for(int k=1;k<3;k++){int r1=ROOT(I[i+k]);if(r1!=r0)pa[r1]=r0;}}for(int i=0;i<nv;i++)sz[ROOT(i)]++;
   float lim=1500*(cells/430)*(cells/430);int n2=0;for(int i=0;i<ni;i+=3){int id=cc[I[i]*4+3];if(id>=NECK&&id<=TENDER&&sz[ROOT(I[i])]<lim)continue;for(int k=0;k<3;k++)I[n2+k]=I[i+k];n2+=3;}ni=n2;free(pa);free(sz);}
  char fn[300],tm[320];sprintf(fn,"%s/%s.film",out,sh.name);sprintf(tm,"%s.part",fn);FILE*F=fopen(tm,"wb");int hd[2]={nv,ni};float cam[10]={f.x,f.y,f.z,up.x,up.y,up.z,sh.c.x,sh.c.y,sh.c.z,sh.w};fwrite(hd,4,2,F);fwrite(cam,4,10,F);fwrite(I,4,ni,F);fwrite(o,24,nv,F);fwrite(cc,4,nv,F);fclose(F);rename(tm,fn);printf("%s v %d t %d\n",sh.name,nv,ni/3);fflush(stdout);free(g);free(ix);free(P);free(I);free(o);free(cc);MESH=0;}
-int main(int c,char**a){{const char*e=getenv("SPECIES");if(e)for(int i=0;i<NSP;i++)if(!strcmp(SPS[i].n,e))SP=i;e=getenv("SEX");FEM=e&&*e=='f';MAL=e&&*e=='m';e=getenv("FLAT");if(e)BODY=0;e=getenv("GRAZE");if(e)GRZ=atof(e);}const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3?atof(a[3]):1;
+int main(int c,char**a){{const char*e=getenv("SPECIES");if(e){for(int i=0;i<NSP;i++)if(!strcmp(SPS[i].n,e))SP=i;for(int i=1;i<NVR;i++)if(!strcmp(VSP[i].n,e)){VR=i;SP=VB[i];}SX=VR?VSP+VR:SPS+SP;BP=VR?VBD+VR:BDS+SP;}e=getenv("SEX");FEM=e&&*e=='f';MAL=e&&*e=='m';e=getenv("FLAT");if(e)BODY=0;e=getenv("GRAZE");if(e)GRZ=atof(e);}const char*o=a[1];const char*only=c>2?a[2]:0;float q=c>3?atof(a[3]):1;
  Scene skin={1,0,0,0,0,0,999},mus={0,1,1,0,0,0,999},bone={0,0,1,0,0,0,999},org={0,0,1,1,0,0,999};
  Scene opn={1,0,0,1,1,0,999},gutted={1,0,0,0,1,0,999},half={1,1,1,0,0,0,-6};
  V side=v(0,0,1),up=v(0,1,0),C=v(-8,78,0);

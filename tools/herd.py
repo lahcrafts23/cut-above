@@ -1,4 +1,4 @@
-"""The animals on the hunt, male and female: python3 tools/herd.py deer_binary work_dir
+"""The animals on the hunt, male and female: python3 tools/herd.py deer_binary work_dir [animal...]
 Points closer than 1.4 cm become one, so a whole mob can be drawn on a phone."""
 import sys,os,subprocess,numpy as np
 from concurrent.futures import ThreadPoolExecutor as Pool
@@ -14,6 +14,6 @@ def one(j):
     # number the points in the order they are used, which packs smaller
     u,i0=np.unique(F.ravel(),return_index=True);od=u[np.argsort(i0)];nw=np.zeros(m,int);nw[od]=np.arange(len(od));F=nw[F];P,N,K=P[od],N[od],K[od]
     open(d+'/h.mesh','wb').write(np.array([len(P),F.size],np.uint32).tobytes()+F.astype(np.uint32).tobytes()+np.round(P*100).astype(np.int16).tobytes()+np.round(N*127).astype(np.int8).tobytes()+K.round().astype(np.uint8).tobytes())
-    out=f'{R}/{a}_{x}.bin';pack(d+'/h.mesh',out);return f'{a}_{x} {len(P)} points {len(F)} triangles {os.path.getsize(out)//1000} KB'
+    out=f'{R}/{a}_{x}.bin';pack(d+'/h.mesh',out);return f'{a}_{x} foot {P[:,1].min():.1f} box {P.min(0).round()} {P.max(0).round()} {len(P)} points {len(F)} triangles {os.path.getsize(out)//1000} KB'
 with Pool(2) as e:
-    for r in e.map(one,[(a,x) for a in ('deer','sheep','goat','pig','cattle','tahr','chamois') for x in 'mf']):print(r,flush=True)
+    for r in e.map(one,[(a,x) for a in (sys.argv[3:] or ('deer','sheep','goat','pig','cattle','tahr','chamois')) for x in 'mf']):print(r,flush=True)
