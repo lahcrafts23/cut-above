@@ -31,7 +31,9 @@ export function did(id,c=S.carc){let paid;if(!c)return;id=id==='neckjoint'?'neck
 // The next animal for you: one that nobody else is working on.
 export function nextUp(){const i=S.wait.findIndex(c=>c.by==null);S.carc=i<0?null:S.wait.splice(i,1)[0]}
 export const all=()=>[...(S.carc?[S.carc]:[]),...S.wait];
-export const slots=()=>big()?[0,10,16][big()]:[1,2,3,4,6][lv('rail')],carry=()=>[1,2,4,8][lv('carry')],hanging=()=>all().filter(onRail).length,canHang=()=>hanging()<slots();
+export const slots=()=>big()?[0,10,16][big()]:[1,2,3,4,6][lv('rail')],carry=()=>[1,2,4,8][lv('carry')],
+// What to buy to bring more home from a hunt.
+moreCarry=()=>{const x=HUNTING.find(t=>t.id==='carry').L[lv('carry')+1];return x?`To bring home ${[1,2,4,8][lv('carry')+1]}, buy the ${x[0].toLowerCase()} for $${x[1]}. It is in the order book, under Hunting gear.`:''},hanging=()=>all().filter(onRail).length,canHang=()=>hanging()<slots();
 // Work on the animal that is hanging: if it is another kind, the app has to load that kind's lessons and pictures.
 export function swap(then){if(!S.carc||(S.carc.a||KIND)===KIND||!PACKS[S.carc.a])return false;save();setKind(S.carc.a);if(then)try{sessionStorage.setItem('cut-next',then)}catch{}location.hash='room';location.reload();return true}
 export function hang(q,lost,shot,more={}){const c={a:KIND,...more,q,shot,lost:lost.filter(id=>pipe(more).includes(id)),done:[]};if(!S.carc)S.carc=c;else S.wait.push(c);save()}
