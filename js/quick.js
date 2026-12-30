@@ -6,11 +6,11 @@ const st=n=>S.quick?.n===n?S.quick:{n,uses:[Object.keys(QUICK[n].uses)[0]],kit:'
 const label=(q,u)=>q.names?.[u]||USES[u].name,name=u=>decodeURIComponent(u||'');
 export const on=()=>S.quick?.on&&QUICK[S.quick.n]?S.quick.n:'';
 function list(n){const q=QUICK[n],s=st(n),whole=q.whole&&s.uses.length===1&&s.uses[0]==='roast';
- return[...q.steps.filter(x=>!(whole&&x.joint)),...s.uses.filter(u=>q.uses[u]).map(u=>({t:`${label(q,u)}: what to do`,do:q.uses[u],need:u==='mince'&&q.names?.mince?[]:NEED[u],use:1})),{t:'Pack and store it',do:q.keep.split(/(?<=\.) (?=[A-Z])/),need:['pack']}]}
+ return[...q.steps.filter(x=>!(whole&&x.joint)),...s.uses.filter(u=>q.uses[u]).map(u=>({t:`${label(q,u)}: what to do`,pic:q.pics?.[u]?.slice(0,2),cap:q.pics?.[u]?.[2],do:q.uses[u],need:u==='mince'&&q.names?.mince?[]:NEED[u],use:1})),{t:'Pack and store it',do:q.keep.split(/(?<=\.) (?=[A-Z])/),need:['pack']}]}
 const LINES=[...new Map(Object.values(SMALL).flatMap(a=>a.steps).map(x=>[x.img,x])).values()];
 // pic is [picture, step whose cut line to draw, or a line of its own]
-function photo(x){if(!x.pic)return'';const [img,l]=x.pic,L=Array.isArray(l)?l:LINES.find(s=>s.img===l)?.line;
- return `<div class="stage"><div class="pic"><img src="img/small/${img}.webp" alt="">${L?`<svg viewBox="0 0 400 300"><path d="M${L.map(p=>p[0]*400+' '+p[1]*300).join('L')}" fill="none" stroke="#1d0b0e" stroke-width="6" stroke-linecap="round" opacity=".6"/><path d="M${L.map(p=>p[0]*400+' '+p[1]*300).join('L')}" fill="none" stroke="#ffd45e" stroke-width="3.4" stroke-dasharray="8 5"/></svg>`:''}</div></div>${L?'<p class="sm" style="padding:0 16px;margin:6px 0 0">The yellow line shows where to cut.</p>':''}`}
+function photo(x){if(!x.pic)return'';const [img,l]=x.pic,L=Array.isArray(l)?l:LINES.find(s=>s.img===l)?.line,P=L&&(Array.isArray(L[0][0])?L:[L]).map(q=>'M'+q.map(p=>p[0]*400+' '+p[1]*300).join('L')).join(''),many=L&&Array.isArray(L[0][0]);
+ return `<div class="stage"><div class="pic"><img src="img/small/${img}.webp" alt="">${L?`<svg viewBox="0 0 400 300"><path d="${P}" fill="none" stroke="#1d0b0e" stroke-width="6" stroke-linecap="round" opacity=".6"/><path d="${P}" fill="none" stroke="#ffd45e" stroke-width="3.4" stroke-dasharray="8 5"/></svg>`:''}</div></div>${L?`<p class="sm" style="padding:0 16px;margin:6px 0 0">The yellow ${many?'lines show':'line shows'} where to cut.</p>`:''}`}
 const body=(x,s,tools)=>`${x.cap&&x.pic?`<p class="sm">${esc(x.cap)}</p>`:''}<ol>${x.do.map(d=>`<li>${esc(d)}</li>`).join('')}</ol>${x.need?.length?tools(x.need,x.field?s.kit:'home'):''}`;
 export function page(h,tools){const n=name(h),q=QUICK[n];if(!q)return null;const s=st(n),L=list(n),pics=q.steps.some(x=>x.pic);
  return `<div class="pad"><a href="#guide">Real job help</a><h1 style="margin-top:8px">${esc(n)}</h1>${q.look?`<p>${esc(q.look)}</p>`:''}<div class="warn"><h3>Before you start</h3><ul>${q.safe.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
