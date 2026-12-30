@@ -5,7 +5,7 @@ kind,seed,out=sys.argv[1],int(sys.argv[2]),sys.argv[3];R=np.random.default_rng(s
 def mesh(V,F,C,m):
     d=bpy.data.meshes.new('m');n=F.shape[1];d.vertices.add(len(V));d.vertices.foreach_set('co',V.astype(np.float32).ravel());d.loops.add(F.size);d.loops.foreach_set('vertex_index',F.astype(np.int32).ravel());d.polygons.add(len(F));d.polygons.foreach_set('loop_start',np.arange(0,F.size,n,dtype=np.int32));d.polygons.foreach_set('loop_total',np.full(len(F),n,np.int32));d.update(calc_edges=True)
     a=d.color_attributes.new('c','FLOAT_COLOR','POINT');a.data.foreach_set('color',np.c_[np.clip(C,0,1),np.ones(len(C))].astype(np.float32).ravel());o=bpy.data.objects.new('m',d);sc.collection.objects.link(o);d.materials.append(m)
-    if kind=='rifle':d.shade_smooth()
+    if kind in('rifle','shotgun'):d.shade_smooth()
     return o
 def mat(rough=.6,trans=.35,spec=.25):
     m=bpy.data.materials.new('m');m.use_nodes=True;t=m.node_tree;p=t.nodes['Principled BSDF'];a=t.nodes.new('ShaderNodeVertexColor');a.layer_name='c';t.links.new(a.outputs[0],p.inputs['Base Color']);p.inputs['Roughness'].default_value=rough;p.inputs['Specular IOR Level'].default_value=spec
@@ -23,8 +23,8 @@ def tube(pts,rad,c,m,k=8):
     V=[];n=len(pts)
     for i,p in enumerate(pts):
         d=np.array(pts[min(i+1,n-1)])-np.array(pts[max(i-1,0)]);d=d/np.linalg.norm(d);u=np.cross(d,[.3,.9,.1]);u/=np.linalg.norm(u);w=np.cross(d,u)
-        for j in range(k):a=j/k*6.283;V.append(np.array(p)+(u*math.cos(a)+w*math.sin(a))*rad[i]*(1+(0 if kind=='rifle' else .15)*R.normal()))
-    F=[[i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j] for i in range(n-1) for j in range(k)];V=np.array(V);return mesh(V,np.array(F),np.array(c)[None]*(np.ones((len(V),1)) if kind=='rifle' else (.6+.7*R.random((len(V),1)))),m)
+        for j in range(k):a=j/k*6.283;V.append(np.array(p)+(u*math.cos(a)+w*math.sin(a))*rad[i]*(1+(0 if kind in('rifle','shotgun') else .15)*R.normal()))
+    F=[[i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j] for i in range(n-1) for j in range(k)];V=np.array(V);return mesh(V,np.array(F),np.array(c)[None]*(np.ones((len(V),1)) if kind in('rifle','shotgun') else (.6+.7*R.random((len(V),1)))),m)
 W=H=512;scale=1.6;cz=.7;persp=False;top=False
 if kind=='tuft':
     m=mat(.7,.35);n=[5,4,6,3][seed%4];P=np.c_[R.normal(0,.17,n),R.normal(0,.10,n),np.zeros(n)];c=[(.50,.38,.17),(.42,.35,.14),(.46,.33,.13),(.30,.33,.10)][seed%4];blades(P,.62+.4*R.random(n),170,.0036,np.array(c),.75,m);blades(P,.34+.2*R.random(n),110,.004,np.array((.24,.25,.09)),.9,m);scale=1.6;cz=.62;W,H=640,512
@@ -59,18 +59,20 @@ elif kind=='ground':
         for j in(-1,0,1):
             x0=P[:,0,None]+i*L;y0=P[:,1,None]+j*L;ln=.05+.12*l;dx,dy=np.cos(a*6.283),np.sin(a*6.283);w=.0022;col=(np.array([.40,.31,.15])*cc+np.array([.17,.19,.065])*(1-cc))[:,None]*(.55+.8*l[...,None]);p0=np.stack([x0+dy*w,y0-dx*w,0*dx+.004],-1);p1=np.stack([x0-dy*w,y0+dx*w,0*dx+.004],-1);p2=np.stack([x0+dx*ln,y0+dy*ln,.02+.05*l],-1);V.append(np.stack([p0,p1,p2],2).reshape(-1,3));C.append(np.stack([col*.6,col*.6,col],2).reshape(-1,3))
     V=np.concatenate(V);mesh(V,np.arange(len(V)).reshape(-1,3),np.concatenate(C),m);g=np.array([[-L,-L,0],[2*L,-L,0],[2*L,2*L,0],[-L,2*L,0]],float);mesh(g,np.array([[0,1,2,3]]),np.tile([[.13,.10,.06]],(4,1)),m);W=H=768
-elif kind=='rifle':
+elif kind in('rifle','shotgun'):
     persp=True;WD=mat(.35,0,.5);ST=mat(.32,0,.6);nd=ST.node_tree.nodes['Principled BSDF'];nd.inputs['Metallic'].default_value=.85
-    bl=(.035,.037,.042);tube([(0,.15,.0),(0,1.02,.0)],[.0125,.0085],bl,ST,24);tube([(0,-.10,.001),(0,.17,.001)],[.019,.018],bl,ST,24)
+    bl=(.035,.037,.042);[tube([(x,.06,.004),(x,.92,.004)],[.0165,.0135],bl,ST,24) for x in((-.0145,.0145) if kind=='shotgun' else (0,))] if kind=='shotgun' else tube([(0,.15,.0),(0,1.02,.0)],[.0125,.0085],bl,ST,24);(tube([(0,-.17,-.004),(0,-.165,-.003),(0,-.13,0),(0,-.08,.003),(0,.075,.003),(0,.085,.003)],[.002,.010,.021,.0305,.0315,.002],(.10,.10,.105),ST,28) if kind=='shotgun' else tube([(0,-.10,.001),(0,.17,.001)],[.019,.018],bl,ST,24))
     def box(P,s,m,c):
         V=[];n=len(P)
         for (x,y,z),(w,h) in zip(P,s):
             for k in range(20):t=k/20*6.283;V.append((x+w*math.copysign(abs(math.cos(t))**.7,math.cos(t)),y,z+h*math.copysign(abs(math.sin(t))**.7,math.sin(t))))
         F=[[i*20+j,i*20+(j+1)%20,(i+1)*20+(j+1)%20,(i+1)*20+j] for i in range(n-1) for j in range(20)];V=np.array(V);g=.75+.5*np.sin(V[:,1]*90+V[:,0]*140+6*np.sin(V[:,1]*11))[:,None]*.3;mesh(V,np.array(F),np.array(c)[None]*g,m)
     box([(0,-.42,-.075),(0,-.36,-.072),(0,-.22,-.05),(0,-.13,-.032),(0,0,-.022),(0,.3,-.018),(0,.5,-.012)],[(.02,.055),(.021,.05),(.018,.028),(.021,.024),(.024,.02),(.023,.018),(.014,.010)],WD,(.13,.052,.021))
-    tube([(0,-.13,.052),(0,.16,.052)],[.0135,.0135],bl,ST,24);tube([(0,-.17,.052),(0,-.10,.052)],[.021,.020],bl,ST,24);tube([(0,.13,.052),(0,.23,.052)],[.0145,.026],bl,ST,24);tube([(0,-.03,.02),(0,-.03,.05)],[.009,.009],bl,ST,10);tube([(0,.09,.02),(0,.09,.05)],[.009,.009],bl,ST,10);tube([(.012,-.09,.004),(.045,-.10,-.012)],[.0045,.0045],bl,ST,16);tube([(.045,-.10,-.012),(.058,-.103,-.019)],[.009,.008],bl,ST,16)
+    if kind=='shotgun':tube([(0,.15,.018),(0,.91,.018)],[.004,.0035],bl,ST,10);tube([(0,.90,.022),(0,.912,.022)],[.005,.005],(.75,.6,.25),ST,12);tube([(0,-.118,.022),(0,-.115,.024),(0,-.075,.034),(0,-.071,.034)],[.001,.0075,.0055,.001],bl,ST,14)
+    else:tube([(0,-.13,.052),(0,.16,.052)],[.0135,.0135],bl,ST,24);tube([(0,-.17,.052),(0,-.10,.052)],[.021,.020],bl,ST,24);tube([(0,.13,.052),(0,.23,.052)],[.0145,.026],bl,ST,24);tube([(0,-.03,.02),(0,-.03,.05)],[.009,.009],bl,ST,10);tube([(0,.09,.02),(0,.09,.05)],[.009,.009],bl,ST,10);tube([(.012,-.09,.004),(.045,-.10,-.012)],[.0045,.0045],bl,ST,16);tube([(.045,-.10,-.012),(.058,-.103,-.019)],[.009,.008],bl,ST,16)
     LN=mat(.05,0,.9)
-    for yy,rr in((-.166,.019),(.226,.024)):a=np.arange(28)/28*6.283;mesh(np.c_[rr*np.cos(a),np.full(28,yy),.052+rr*np.sin(a)],np.arange(28)[None],np.tile([[.02,.03,.05]],(28,1)),LN);W,H=900,700
+    for yy,rr in(() if kind=='shotgun' else ((-.166,.019),(.226,.024))):a=np.arange(28)/28*6.283;mesh(np.c_[rr*np.cos(a),np.full(28,yy),.052+rr*np.sin(a)],np.arange(28)[None],np.tile([[.02,.03,.05]],(28,1)),LN)
+    W,H=900,700
 c=bpy.data.cameras.new('c');o=bpy.data.objects.new('c',c);sc.collection.objects.link(o);sc.camera=o
 if persp:o.location=(-.10,-.50,.150);o.rotation_euler=(Vector((-.13,1.2,.02))-o.location).to_track_quat('-Z','Y').to_euler();c.lens=30;c.clip_start=.02
 elif top:o.location=(L/2,L/2,5);c.type='ORTHO';c.ortho_scale=L

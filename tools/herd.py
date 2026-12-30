@@ -8,7 +8,7 @@ def one(j):
     a,x=j;d=f'{W}/{a}_{x}';os.makedirs(d,exist_ok=True);subprocess.run([B,'.','herd'],cwd=d,check=True,stdout=subprocess.DEVNULL,env={**os.environ,'SPECIES':a,'SEX':x,'OMP_NUM_THREADS':'2'})
     r=open(d+'/herd.mesh','rb').read();nv,ni=np.frombuffer(r,np.uint32,2);o=8;ix=np.frombuffer(r,np.uint32,ni,o);o+=ni*4;p=np.frombuffer(r,np.int16,nv*3,o).reshape(-1,3)/100.;o+=nv*6;n=np.frombuffer(r,np.int8,nv*3,o).reshape(-1,3)/127.;o+=nv*3;c=np.frombuffer(r,np.uint8,nv*4,o).reshape(-1,4)
     # horn, eye, nose and hoof keep more points than the coat
-    fine=np.isin(c[:,3],(15,16,17,18,25));k=np.round(p/np.where(fine,.8,C)[:,None]).astype(np.int64)+500;k=((k[:,0]*4000+k[:,1])*4000+k[:,2])*2+fine;_,f,t,w=np.unique(k,return_index=True,return_inverse=True,return_counts=True);t=t.ravel();m=len(f)
+    fine=np.isin(c[:,3],(15,16,17,18,25))|((p[:,0]<-34)&(p[:,1]>84)&(a in('mallard','goose','swan','emu')));k=np.round(p/np.where(fine,.8,C)[:,None]).astype(np.int64)+500;k=((k[:,0]*4000+k[:,1])*4000+k[:,2])*2+fine;_,f,t,w=np.unique(k,return_index=True,return_inverse=True,return_counts=True);t=t.ravel();m=len(f)
     avg=lambda v:np.stack([np.bincount(t,v[:,i],m)/w for i in range(v.shape[1])],1);P=avg(p);N=avg(n);N/=np.maximum(np.linalg.norm(N,axis=1),1e-6)[:,None];K=np.concatenate([avg(c[:,:3].astype(float)),c[f,3:4]],1)
     F=t[ix.reshape(-1,3)];F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]
     # number the points in the order they are used, which packs smaller
