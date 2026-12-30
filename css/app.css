@@ -97,3 +97,4 @@ button.gp{width:76px;height:76px;min-height:0;padding:0;border:0;flex:none;borde
 #act button:disabled{opacity:.55}#wp .seg{margin:0 0 8px}#wp .cust{margin-bottom:8px}.walk.room.m-aim #act,.walk.room.m-aim #signs{display:none}
 .walk .card .seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#wp .cust{margin-top:0}
+@media (orientation:landscape) and (max-height:520px){body:has(#gb) #toast{inset:auto auto 14px 14px;margin:0;max-width:50vw}}

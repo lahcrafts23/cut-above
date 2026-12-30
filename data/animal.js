@@ -39,10 +39,10 @@ export let STAGES=T(D.STAGES),SAFETY=T(D.SAFETY);
 // Animals whose pieces have been filmed cut open.
 const SLICED=['deer','sheep','goat','pig','cattle','chamois','tahr'];if(!SLICED.includes(KIND))for(const k in PIECES)delete PIECES[k].open;
 const q=(q,o,why)=>({k:'quiz',q,o,why}),lesson=id=>LESSONS.flatMap(g=>g.items).find(x=>x.id===id),swap=(l,test,v)=>{const i=l.findIndex(test);if(i<0)console.warn('nothing to swap',String(test));else l.splice(i,1,...(v?[v]:[]))};
+// Cut lines were drawn on the first deer pictures. PTS holds the same spots carried over to each body as it is now.
+{const P=PTS[KIND]||{};for(const j in P)for(const m in P[j]){const v=JOBS[j].moves[m],w=P[j][m];if(w.pts)v.pts=w.pts;if(w.zoom)v.zoom=w.zoom}}
 if(!DEER){
  const pig=KIND==='pig',cow=KIND==='cattle',sheep=KIND==='sheep',goat=KIND==='goat',the=A.the;
- // Cut lines were drawn on the deer pictures. PTS holds the same spots carried over to this animal's body.
- const P=PTS[KIND]||{};for(const j in P)for(const m in P[j]){const v=JOBS[j].moves[m],w=P[j][m];if(w.pts)v.pts=w.pts;if(w.zoom)v.zoom=w.zoom}
  if(WILD){
   // Hunted like deer, so the bush route, kits and ageing stay. Only what is not true of them changes.
   const gone=/In (tahr|chamois), bovine TB/;for(const s of STAGES)for(const x of s.steps)if(x.do)x.do=x.do.map(d=>gone.test(d)?'Lumps with cream or gritty yellow pus can be bovine TB, which people can catch.':d);
