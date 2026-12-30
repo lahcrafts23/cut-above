@@ -1,5 +1,5 @@
 // Your shop, walked around: go to a spot and the things you can do there appear. js/room3d.js draws it, js/keep.js holds the rules.
-import {S,save} from './store.js';import {A,JOBS,LESSONS,KIND} from '../data/animal.js';import {$,esc,go} from './ui.js';import * as Fun from './fun.js';import * as Keep from './keep.js';import * as Hunt from './hunt.js';import {price,start as openShop} from './shop.js';import {thumbs} from './thumbs.js';
+import {S,save} from './store.js';import {A,JOBS,LESSONS,KIND} from '../data/animal.js';import {$,esc,go} from './ui.js';import * as Fun from './fun.js';import * as Keep from './keep.js';import * as Hunt from './hunt.js';import {price,start as openShop,shut} from './shop.js';import {thumbs} from './thumbs.js';
 let R=null,off=null,turnSide=()=>{},here=null,note='',noteAt=0,beat=0,was=null;
 export const sideways=f=>turnSide=f,live=()=>location.hash==='#room';
 export function leave(){if(R){was={x:R.me.x,z:R.me.z,yaw:R.me.yaw};R.stop();R=null}off?.();off=null;here=null;clearInterval(beat);beat=0}
@@ -27,7 +27,7 @@ export const page=()=>`<div id="r3" class="walk room"><div class="wt"><a class="
 const say=t=>{note=t;noteAt=performance.now();const e=$('say');if(e)e.textContent=t};
 const panel=h=>{const p=$('wp');if(!p)return;p.innerHTML=h?`<div class="card">${h}</div>`:'';p.hidden=!h;if(R){R.hold=!!h;R.me.jx=R.me.jz=0}};
 function hud(){if(!$('rm'))return;$('rm').textContent='$'+S.money;$('rt').textContent=`Tray ${T()}/${Keep.CAP.tray()}`;const b=best();$('rh').textContent=S.help==='none'?'':HINT[b];$('signs').innerHTML=Object.keys(SP).map(k=>`<button data-walk="${k}" class="${k===b&&S.help!=='none'?'on':''}" hidden>${SP[k].n}</button>`).join('');act()}
-function act(){const e=$('act');if(!e)return;if(!here){e.hidden=true;return}const {s,B}=acts(here);e.hidden=false;e.innerHTML=`<p><b>${SP[here].n}</b> ${esc(s)}</p>${B.map(([k,t,m])=>`<button data-rm="${k}" class="${m?'go':''}">${esc(t)}</button>`).join('')}`}
+function act(){const e=$('act');if(!e)return;if(!here){e.hidden=true;return}const {s,B}=acts(here);e.hidden=false;const h=`<p><b>${SP[here].n}</b> ${esc(s)}</p>${B.map(([k,t,m])=>`<button data-rm="${k}" class="${m?'go':''}">${esc(t)}</button>`).join('')}`;if(e.was!==h){e.innerHTML=h;e.was=h}}
 const didSay=d=>[d.cutter?`Tama finished: ${JOBS[d.cutter.j].name.toLowerCase()}`:'',d.seller?`June sold a piece for $${d.seller}`:'',d.shelf?`Mere put ${n_(d.shelf,'portion')} away`:'',d.hunter?`Joe brought in ${an(A.a)}`:''].filter(Boolean).join('. ');
 // Without 3D you still get every spot, as a plain list.
 const flat=()=>`<div class="pad"><a href="#butcher">Game</a><h1 style="margin-top:8px">Your shop</h1><p>This phone could not draw the shop in 3D, so here is everything as a list.</p><p><b>$${S.money}</b>. Tray ${T()} of ${Keep.CAP.tray()}.</p>${Object.keys(SP).map(k=>{const {s,B}=acts(k);return `<div class="card"><h3>${SP[k].n}</h3><p>${esc(s)}</p><div class="list">${B.filter(b=>b[0]!=='out').map(([a,t,m])=>`<button data-rm="${a}" class="${m?'go':''}" style="justify-content:center">${esc(t)}</button>`).join('')}</div></div>`}).join('')}</div>`;
@@ -40,7 +40,7 @@ let c=0;function tick(me){if(!R||!$('signs'))return;let b=null,d=9;for(const k i
  const B=$('signs').children;let i=0;for(const k in SP){const e=B[i++];if(!e)break;const [x,y,ok]=R.project(...spot(k).sign);e.hidden=!ok||x<.02||x>.98||y<.02||y>.95||k===here;if(!e.hidden){e.style.left=x*100+'%';e.style.top=`max(112px,${y*100}%)`}}
  if(note&&performance.now()-noteAt>4200)say('')}
 export function click(d){if('walk'in d){const s=spot(d.walk);R?.go(...s.near);return true}if(!('rm'in d))return false;const k=d.rm,flat_=!R;const re=()=>{if(flat_)dispatchEvent(new Event('hashchange'));else{R.restock();hud()}};
- if(k==='tour'){S.toured=true;save();panel('')}else if(k==='shut')panel('');else if(k==='out')go('butcher');else if(k==='hunt'){was=null;Hunt.start()}else if(k==='desk')go('shop');else if(k==='open')openShop();
+ if(k==='tour'){S.toured=true;save();panel('')}else if(k==='shut')panel('');else if(k==='out')go('butcher');else if(k==='hunt'){was=null;Hunt.start()}else if(k==='desk'){shut();go('shop')}else if(k==='open')openShop();
  else if(k==='rail'||k==='bench')return {cut:k};
  else if(k==='totray'){const n=Keep.move('tray','cold');Fun.sfx('chop');say(`${n_(n,'portion')} in the cold`);re()}else if(k==='take'){const n=Keep.move('cold','tray');Fun.sfx('chop');say(`${n_(n,'portion')} on your tray`);re()}
  else if(k==='tocount'){const n=Keep.move('tray','count');Fun.sfx('coin');say(`${n_(n,'portion')} on the counter`);re()}
