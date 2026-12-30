@@ -1,6 +1,6 @@
 // The rules of the shop: what hangs where, what is on your tray, the chiller, the days, and the people you hire.
-import {S,save} from './store.js';import {A,JOBS,CUTS,LESSONS,FIT,KIND,I,PACKS,setKind} from '../data/animal.js';import {TRACKS,MILLS,EDGE,HUNTING,STAFF} from '../data/shop.js';import {FARM} from '../data/farm.js';import * as Stead from './stead.js';
-export {TRACKS,MILLS,EDGE,HUNTING,STAFF,FARM};const EVERYTHING=[...TRACKS,...MILLS,...EDGE,...HUNTING,...FARM];export const lv=id=>S.fit[id]||0,works=id=>S.staff.includes(id);
+import {S,save} from './store.js';import {A,JOBS,CUTS,LESSONS,FIT,KIND,I,PACKS,setKind} from '../data/animal.js';import {TRACKS,MILLS,EDGE,FAST,HUNTING,STAFF} from '../data/shop.js';import {FARM} from '../data/farm.js';import * as Stead from './stead.js';
+export {TRACKS,MILLS,EDGE,FAST,HUNTING,STAFF,FARM};const EVERYTHING=[...TRACKS,...MILLS,...EDGE,...FAST,...HUNTING,...FARM];export const lv=id=>S.fit[id]||0,works=id=>S.staff.includes(id);
 export const RAIL=['bung','belly','gutout','hide','tender','shoulder','loin','neck','neckbone','flank','ribs','haunch'].filter(id=>JOBS[id]);
 export const BENCH=['fshank','topside','rump','knuckle','silverside','shank'].filter(id=>JOBS[id]);
 export const PIPE=[...RAIL.slice(0,RAIL.indexOf('shoulder')+1),'fshank',...RAIL.slice(RAIL.indexOf('shoulder')+1),...BENCH.slice(1)];
@@ -42,6 +42,8 @@ export function make(what,k,n=1,fat=0){const src=S.tray[k]||S.cold[k];if(!src)re
 // Someone's own animal, hung up for you to cut.
 export function takeOffer(){const o=S.offer;if(!o||!canHang())return false;const c={a:o.a,sex:o.sex,big:1,q:3,shot:'clean',lost:[],done:o.gutted?['bung','belly','gutout'].filter(id=>PIPE.includes(id)):[],own:{who:o.who,fee:o.fee}};if(!S.carc)S.carc=c;else S.wait.push(c);S.offer=null;save();return c}
 export function turnAway(){S.offer=null;save()}
+// How far the speed upgrades go on this job. They wait until you have done it once at 60% or more.
+export const quick=id=>(S.mast[id==='neckjoint'?'neckbone':id]||0)>=60?lv('fast'):0;
 export const mastered=id=>(S.mast[id==='neckjoint'?'neckbone':id]||0)>=85;
 export function buy(id){const t=EVERYTHING.find(t=>t.id===id),x=t?.L[lv(id)+1];if(x){if(S.money<x[1]||id==='stuff'&&!lv('mill')||['fence','water','barn'].includes(id)&&!lv('land'))return null;S.money-=x[1];S.fit[id]=lv(id)+1;if(id==='land')Stead.ready();save();return x[0]}const h=STAFF.find(s=>s.id===id);if(h&&!works(id)&&S.money>=h.p&&S.earned>=h.rank){S.money-=h.p;S.staff.push(id);S.seen_at=Date.now();save();return `${h.n} starts today`}return null}
 // Too few kinds of meat to open, and no room for more: the pub takes the lot at half price.
