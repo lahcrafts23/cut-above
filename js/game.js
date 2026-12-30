@@ -41,7 +41,7 @@ export function start(n,test){const l=LEVELS[n-1],q=asks(l);let r=q;if(!l.full){
  G={n,l,test,help:test?'none':S.help,rounds:r,i:0,pts:[],log:[]};open_()}
 // One job from the course, on its own.
 export function one(id,o={}){const saw=canSaw(o.hunted||o.daily?S.tools:S.kits[CUTS[id].kit]);if(id==='neckbone'&&!saw)id='neckjoint';G={n:0,one:id,l:{name:(o.hunted?'':'Learn: ')+JOBS[id].name,learn:[]},help:S.help,rounds:[{k:'line',id}],i:0,pts:[],log:[],m:fresh(),own:!o.hunted&&!o.daily,...o};if(location.hash==='#play')show();else go('play')}
-export function cutup(where){const id=Hunt.nextJob(where||undefined);if(!id||Keep.full())return go('room');one(id,{hunted:Hunt.carcass(),where})}
+export function cutup(where){if(Keep.swap())return;const id=Hunt.nextJob(where||undefined);if(!id||Keep.full())return go('room');one(id,{hunted:Hunt.carcass(),where})}
 export function play(){return G?.rounds?`<div class="split"><div class="stage" id="gp" hidden></div><div class="pad" id="gb"></div></div>`:quiz()}
 const METERS=[['clean','Clean meat'],['waste','Meat saved'],['knife','Knife work']];
 const top=()=>`${wide()?'<button class="turn wide" data-turn>Turn sideways for a bigger picture</button>':''}<div class="row"><a href="#${G.hunted?'room':G.one?'cut-'+G.one:(G.carve?'carve-':'level-')+G.n}" class="quit">Quit</a><b class="grow">${G.test?'Test: ':''}${esc(G.l.name)}</b>${G.one?'':`<span class="sm">${G.i+1} of ${G.rounds.length}</span>`}</div><div class="prog" style="margin:6px 0 12px"><i style="width:${G.i/G.rounds.length*100}%"></i></div>${G.carve&&G.l.full&&!Work.busy()?`<div class="met">${METERS.map(([k,t])=>`<div>${t}<div class="prog"><i style="width:${G.m[k]}%"></i></div></div>`).join('')}</div>`:''}`;

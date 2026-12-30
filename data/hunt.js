@@ -1,11 +1,19 @@
 // The hunt. Gear to buy, what can be in front of you, and what each shot does.
-export const HUNTGEAR=[{id:'boots',n:'Soft boots',p:60,d:'Quieter feet. The animals hear you later.'},{id:'binos',n:'Binoculars',p:110,d:'Search the hill from a long way off.'},{id:'rest',n:'Bipod',p:140,d:'The rifle wobbles half as much when you aim.'},{id:'scope',n:'Better scope',p:220,d:'A bigger, closer view for the shot.'}];
+// Every animal on the hill. n: female, male. land: where it lives. mob: how many females keep together. pts: what it scores. print: size, width, gap and splay of a hoof print.
+export const BEASTS={
+ deer:{n:['Red hind','Red stag'],land:'edge',mob:[2,4],pts:[45,80],size:.0122,foot:0,graze:2.05,tint:[[1.35,1.8,2.0],[1.12,1.5,1.7]],print:[.064,7.5,1.5,.13],mark:'Two long, slim toes with pointed tips, about as long as your finger.'},
+ tahr:{n:['Tahr nanny','Bull tahr'],land:'high',mob:[3,5],pts:[55,110],size:.0110,foot:13.5,graze:1.6,tint:[[2.6,3.0,3.1],[3.2,3.9,4.2]],print:[.054,9.5,2,.05],mark:'Two blunt, square toes set wide apart, dug in deep on the slope.'},
+ chamois:{n:['Chamois doe','Chamois buck'],land:'steep',mob:[2,3],pts:[60,100],size:.0092,foot:5,graze:1.8,tint:[[2.6,3.2,3.6],[2.2,2.7,3.0]],print:[.050,6.5,3.5,.04],mark:'Two narrow toes that never touch, with a clear strip of dirt between them.'},
+ goat:{n:['Nanny goat','Billy goat'],land:'steep',mob:[2,4],pts:[20,40],size:.0092,foot:10,graze:1.7,tint:[[1.1,1.0,.9],[.75,.72,.70]],print:[.048,9.5,1,.02],mark:'Two rounded, stubby toes. The whole print is nearly square.'},
+ pig:{n:['Wild sow','Wild boar'],land:'bush',mob:[1,2],pts:[40,90],size:.0098,foot:27,graze:.62,tint:[[.30,.27,.25],[.17,.17,.19]],print:[.050,9.5,2,.18],mark:'Two round toes, with two small dents out wide behind them. The dirt beside it has been rooted up.'},
+ sheep:{n:['Feral ewe','Feral ram'],land:'open',mob:[3,5],pts:[15,45],size:.0092,foot:16.5,graze:1.35,tint:[[1.1,1.1,1.1],[.95,.92,.86]],print:[.044,8.5,.8,.02],mark:'Two small toes close together, blunt at the front.'},
+ cattle:{n:['Wild cow','Wild bull'],land:'flat',mob:[2,3],pts:[35,95],size:.0150,foot:11.4,graze:1.2,tint:[[2.2,2.2,2.2],[1.5,1.4,1.4]],print:[.10,13,1.5,.05],mark:'Two wide, round toes, as big as your palm.'}};
 export const KNIVES=[['gutter',30,'Opens the belly without nicking the gut.'],['skinner',45,'Skins without cutting the hide or the meat.'],['boning',60,'The best knife for nearly every piece.'],['bonesaw',70,'Opens the chest and cuts through the neck.'],['fillet',85,'Takes silverskin off without wasting meat.'],['butcher',95,'Even steaks in one stroke.']];
-// What you find on the ground.
+// How old a sign is, from the look of it. The age is only spelled out on full help.
 export const SIGNS={
- fresh:{t:'Fresh tracks',say:'The edges are sharp and the bottom is still damp, so these are from this morning. The narrow end of the hoof points the way it walked. You turn to face that way.'},
- old:{t:'Old tracks',say:'The edges have crumbled and dirt has blown in. These are days old. Look for a fresher set.'},
- poo:{t:'Fresh droppings',say:'Shiny, dark and soft. They dry out and turn dull within a day, so the animals are close. Slow down from here.'}};
+ fresh:{look:'The edges are sharp and the bottom is still damp.',age:'It is from this morning. The narrow end points the way it walked.'},
+ old:{look:'The edges have crumbled, and dirt and dry grass have blown in.',age:'It is days old. Nothing is at the end of this one.'},
+ poo:{look:'They are shiny, dark and soft.',age:'They are fresh. They turn dry and dull within a day.'}};
 // Shots you should never have taken. The hunt ends there.
 export const BAD={
  skyline:{t:'No hill behind it',say:'There was only sky behind your shot. A bullet that misses, or goes straight through, can travel for kilometres. Move until there is a hill behind the animal.'},
@@ -21,4 +29,3 @@ export const SHOTS={
  rear:{q:1,t:'Much too far back',say:'You hit the back leg. It ran, and you had to track it and finish it with a second shot. The biggest piece of meat is ruined.',lost:['topside','silverside','rump']},
  leg:{q:0,t:'Too low',say:'You hit a leg and it ran off. You followed the blood until dark and did not find it. A wounded animal is worse than a miss. If you are not steady, do not shoot.'},
  miss:{q:0,t:'Missed',say:'It is gone. Get closer next time, and squeeze when the cross is settled.'}};
-export const WHERE={deer:'Red deer, above the bush line',sheep:'Feral sheep, on the back faces',goat:'Wild goats, on the slips',pig:'Pig, on the scrub edge',cattle:'Wild cattle, on the river flats',tahr:'Tahr, up in the bluffs',chamois:'Chamois, on the high scree'};

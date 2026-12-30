@@ -1,13 +1,13 @@
 // The game side: money, rank, streaks, today's cut and sounds. Nothing in Real job uses this.
-import {S,save} from './store.js';import {LESSONS,JOBS,CUTS} from '../data/animal.js';import {toast,$} from './ui.js';import {HUNTGEAR,KNIVES} from '../data/hunt.js';import {ITEMS} from '../data/gear.js';import * as Keep from './keep.js';
-export {HUNTGEAR};export const TOOLS=KNIVES.map(([id,p,d])=>({id,p,d,n:ITEMS[id].name,tool:true}));
+import {S,save} from './store.js';import {LESSONS,JOBS,CUTS} from '../data/animal.js';import {toast,$} from './ui.js';import {KNIVES} from '../data/hunt.js';import {ITEMS} from '../data/gear.js';import * as Keep from './keep.js';
+export const TOOLS=KNIVES.map(([id,p,d])=>({id,p,d,n:ITEMS[id].name,tool:true}));
 export const RANKS=[[0,'Apprentice'],[100,'Shop hand'],[350,'Butcher'],[900,'Head butcher'],[1800,'Shop owner'],[3500,'Master butcher']];
 export const rank=(n=S.earned)=>RANKS.filter(r=>n>=r[0]).at(-1),nextRank=()=>RANKS.find(r=>S.earned<r[0]);
 // Things to buy. The first group changes how the shop works; handles only change how your knives look.
-export const BUY=[{id:'marks',n:'Marked board',p:80,d:'Shows the quarter, half and three-quarter marks when you cut to weight.'},{id:'chairs',n:'A few chairs',p:120,d:'Customers wait twice as long.'},{id:'sign',n:'Painted sign',p:300,d:'Brings in seven customers a day instead of five.'}];
+export const BUY=[{id:'marks',n:'Marked board',p:80,d:'Shows the quarter, half and three-quarter marks when you cut to weight.'},{id:'chairs',n:'A few chairs',p:120,d:'Customers wait twice as long.'},{id:'sign',n:'Painted sign',p:300,d:'Two more customers a day.'}];
 export const HANDLES=[{id:'',n:'Plain wood',p:0,f:''},{id:'gold',n:'Kauri gold',p:60,f:'hue-rotate(22deg) saturate(1.9) brightness(1.12)'},{id:'green',n:'Forest green',p:90,f:'hue-rotate(100deg) saturate(1.7)'},{id:'blue',n:'Deep blue',p:90,f:'hue-rotate(190deg) saturate(1.8)'},{id:'berry',n:'Berry red',p:150,f:'hue-rotate(325deg) saturate(2.4)'}];
 export const has=id=>S.owned.includes(id),handle=()=>HANDLES.find(h=>h.id===S.handle)?.f||'';
-export function buy(id){const k=Keep.buy(id);if(k){sfx('up');toast(/today$/.test(k)?k:`${k}: yours`);return}const x=[...BUY,...HANDLES,...TOOLS,...HUNTGEAR].find(b=>b.id===id);if(!x)return;if(x.tool){if(S.tools.includes(id)||S.money<x.p)return;S.money-=x.p;S.tools.push(id);save();sfx('coin');toast(`${x.n}: yours`);return}const h=HANDLES.includes(x);if(h&&(!x.p||has(id))){S.handle=id;save();return}if(has(id)||S.money<x.p)return;S.money-=x.p;S.owned.push(id);if(h)S.handle=id;save();sfx('coin');toast(`${x.n}: yours`)}
+export function buy(id){const k=Keep.buy(id);if(k){sfx('up');toast(/today$/.test(k)?k:`${k}: yours`);return}const x=[...BUY,...HANDLES,...TOOLS].find(b=>b.id===id);if(!x)return;if(x.tool){if(S.tools.includes(id)||S.money<x.p)return;S.money-=x.p;S.tools.push(id);save();sfx('coin');toast(`${x.n}: yours`);return}const h=HANDLES.includes(x);if(h&&(!x.p||has(id))){S.handle=id;save();return}if(has(id)||S.money<x.p)return;S.money-=x.p;S.owned.push(id);if(h)S.handle=id;save();sfx('coin');toast(`${x.n}: yours`)}
 export const today=(d=new Date)=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 const yesterday=()=>{const d=new Date;d.setDate(d.getDate()-1);return today(d)};
 export const streak=()=>[today(),yesterday()].includes(S.days.last)?S.days.n:0;
