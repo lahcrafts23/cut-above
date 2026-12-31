@@ -208,7 +208,7 @@ static float ear(V m){if(BEAR){V b=v(-65.0f,125.0f,5.4f),q=sub(m,b);float e=hypo
 // The pig and the cow have heads of their own, not a stretched deer's. Head space: x runs forward along the face, y up from it, z out to the side.
 #define OWNHEAD ((SP==PIG||SP==CATTLE)&&!VR)
 static V hsp(V p){V q=sub(p,v(-74,116.6f,0));return v(q.x*-.866f+q.y*-.5f,q.x*-.5f+q.y*.866f,p.z);}
-static V eyeAt(void){return SP==PIG?v(7.4f,1.3f,4.75f):v(6.6f,1.7f,6.35f);}
+static V eyeAt(void){return SP==PIG?v(7.4f,1.3f,5.25f):v(6.6f,1.7f,6.35f);}
 static float leaf(V m,V b,V ax,V nr,float L,float W,float tip,float cup,float th){ax=norm(ax);nr=norm(sub(nr,mul(ax,dot(nr,ax))));V sd=v(ax.y*nr.z-ax.z*nr.y,ax.z*nr.x-ax.x*nr.z,ax.x*nr.y-ax.y*nr.x),e=sub(m,b);float t=dot(e,ax),a=dot(e,sd),k=cl(t/L,0,1);
  float w=W*powf(sinf(M_PI*powf(.10f+.89f*k,tip)),.85f)+.2f,c=dot(e,nr)-cup*(a*a)/W*(1-.45f*k)+.9f*k*k,x=fabsf(a)-w,y=fabsf(c)-(th+(COARSE?.34f:0))*(1-.5f*k);float d=hypotf(fmaxf(x,0),fmaxf(y,0))+fminf(fmaxf(x,y),0)-.12f;d=fmaxf(d,fmaxf(-t-1,t-L));return smin(d*.7f,cone(m,b,add(b,mul(ax,3.2f)),2.0f,1.2f),1.6f);}
 static float ownhead(V p){V h=hsp(p),m=h;m.z=sqrtf(h.z*h.z+.05f);float d;
@@ -219,7 +219,8 @@ static float ownhead(V p){V h=hsp(p),m=h;m.z=sqrtf(h.z*h.z+.05f);float d;
   d=smin(d,ell(m,v(23.4f,-2.0f,1.7f),v(3.7f,3.7f,3.7f)),2);         // wide, square muzzle
   d=smin(d,cone(m,v(-1,-6.6f,2.7f),v(19,-5.4f,1.3f),3.9f,2.2f),4);  // lower jaw
   d=smin(d,ell(h,v(21.4f,-5.7f,0),v(3.4f,1.9f,2.9f)),1.4f);        // chin
-  d=smin(d,ell(m,v(1.5f,-4.4f,3.5f),v(6.6f,5.6f,3.0f)),3);          // cheek
+  d=smin(d,ell(m,v(1.5f,-3.6f,3.2f),v(8.5f,5.4f,3.0f)),4);          // cheek
+  d=smin(d,cone(m,v(-3,-3.6f,2.4f),v(18.5f,-3.4f,1.9f),5.2f,3.3f),4);   // the deep jaw tapers evenly to the chin
   d=smin(d,cone(m,v(3.4f,2.9f,5.0f),v(9.0f,2.6f,4.6f),1.3f,1.0f),2.4f); // brow
   d=smin(d,cone(m,v(8,-1.4f,4.2f),v(15,-2.0f,2.7f),1.4f,.8f),2.4f);     // cheekbone
   {V q=sub(m,v(25.6f,-.9f,3.0f));float t=q.y*.75f+q.x*.35f,c=q.z*.75f-q.y*.45f;d+=1.3f*expf(-t*t*.95f-c*c*2.6f);d-=.18f*expf(-powf((hypotf(t*.75f,c*1.3f)-1.35f)/.4f,2));}
@@ -230,9 +231,9 @@ static float ownhead(V p){V h=hsp(p),m=h;m.z=sqrtf(h.z*h.z+.05f);float d;
   d=smin(d,cone(m,v(4,-1.4f,.9f),v(13,-3.3f,.3f),5.0f,3.9f),3.5f);   // the face dips below the eyes
   d=smin(d,cone(h,v(12,-3.3f,0),v(20.6f,-3.9f,0),3.95f,3.45f),2);    // snout, a short tube
   d=smin(d,cone(m,v(1,-6.6f,2.5f),v(14.5f,-7.0f,.9f),4.4f,2.1f),3.5f); // lower jaw
-  d=smin(d,ell(m,v(-3.5f,-6.0f,3.8f),v(8,6.8f,4.6f)),4);             // jowl
-  d=smin(d,ell(m,v(3,-3.2f,4.0f),v(5.6f,4.4f,2.9f)),3);              // cheek
-  d=smin(d,ell(m,v(4.4f,2.6f,4.7f),v(2.6f,1.0f,1.0f)),2.4f);   // soft fold at the back of the lid, so it does not frown
+  d=smin(d,cone(m,v(14,-4.2f,.5f),v(1,-3.8f,2.3f),3.7f,5.3f),3);         // the face widens evenly from the snout
+  d=smin(d,cone(m,v(1,-3.8f,2.3f),v(-13,-3.5f,3.2f),5.3f,7.4f),4);          // and carries on back into the neck
+    d=smin(d,ell(m,v(4.4f,2.6f,4.7f),v(2.6f,1.0f,1.0f)),2.4f);   // soft fold at the back of the lid, so it does not frown
   {float t=(h.x-21.2f)*.98f+(h.y+3.9f)*.16f,rr=hypotf(h.y+3.9f,h.z*.93f);d=smin(d,smax(rr-3.95f,fabsf(t)-.62f,.5f),.7f);} // flat disc at the end
   if(h.x>19){float o=hypotf((h.y+3.8f)*.86f,m.z-1.45f);d+=1.5f*expf(-powf(o/.86f,4));}
   d+=.13f*sinf(h.x*2.7f)*ss(9,12,h.x)*ss(19.5f,17.5f,h.x)*ss(-4.5f,-2.5f,h.y);  // wrinkles over the snout
@@ -405,14 +406,14 @@ static void hide(V p,R*r){if(BARE){bare(p,r);return;}if(VR==ELEPHANT){elephant(p
  if(VR==ZEBRA||VR==WILDE||VR==GIRAFFE){V a=v(-38,103.5f,0),b=v(-66,126.5f,0),e=sub(b,a),q=sub(p,a);float L=len(e);e=mul(e,1/L);float t=cl(dot(q,e),0,L),k=t/L;V up=v(e.y,-e.x,0);if(up.y<0)up=mul(up,-1);float h=dot(q,up);float top=(VR==ZEBRA?3.6f:2.4f)*sinf(M_PI*cl(.08f+k*.86f,0,1))+.35f*noise(v(dot(q,e)*1.6f,3,3));float w=fmaxf(fabsf(h+4)-4-top,fmaxf(fabsf(p.z)-.75f,fabsf(dot(q,e)-L*.5f)-L*.5f));d=smin(d,w*.7f,.8f);}
  if(BEAR){d=smin(d,ell(p,v(8,80,0),v(46,19,15)),8);d=smin(d,cone(m,v(36,82,7),v(42,58,8.4f),13,8),8);d=smin(d,cone(m,v(-36,80,8),v(-35,54,8.6f),10.5f,6.4f),7);d=smin(d,cone(p,v(-40,90,0),v(-62,104,0),14.5f,9),8);}
  if(SP==CATTLE&&VR==0){d=smin(d,ell(p,v(-54,84,0),v(12,16,2.6f)),6);d=cowhide(d);}
- if(SP==PIG&&!VR){d=smin(d,ell(p,v(4,72,0),v(40,18,13)),8);d=smin(d,ell(m,v(-56,100,3),v(15,14,8)),6);}
+ if(SP==PIG&&!VR){d=smin(d,ell(p,v(4,72,0),v(40,18,13)),8);d=smin(d,ell(m,v(-50,97,1.6f),v(17,14,8.6f)),10);}
  if(MAL&&SP==CATTLE&&!VR)d=smin(d,ell(p,v(-46,101,0),v(19,8,8.5f)),12);if(MAL&&SP==PIG&&!VR)d=smin(d,ell(p,v(-34,96,0),v(17,8,9)),9);
  if(FEM&&!VR&&(SP==CATTLE||SP==GOAT)){V a=m;d=smin(d,ell(p,v(33,56,0),v(8,7,7)),3);d=smin(d,cone(a,v(30,51,3),v(30,46.5f,3.6f),1.1f,.7f),1);d=smin(d,cone(a,v(36,51,3),v(36,46.5f,3.6f),1.1f,.7f),1);}
  {V n=p;n.z*=1.2f;d=smin(d,cone(n,v(-42,87,0),v(-66.5f,113.6f,0),FEM?14.f:16.4f,FEM?7.f:9.2f),9);d=smin(d,cone(m,v(-50,79,1),v(-68.5f,107,1),7.4f,5.0f),5);}
  // brisket, flank fold and the dip in front of the thigh
  d=smin(d,ell(p,v(-46,71,0),v(9,8,7.5f)),6);d=smin(d,cone(m,v(27,70,9.5f),v(33,60,9),2.2f,3),6);
  d=smin(d,shins(m),2.6f);
- d=smin(d,headF(p),SP==PIG?5:3.2f);
+ d=smin(d,headF(p),OWNHEAD?(SP==PIG?10:7):SP==PIG?5:3.2f);
  {float wo=woolly(p);if(wo>0)d-=wo*(1.7f+.9f*(noise(mul(p,.55f))-.3f)+.55f*(noise(mul(p,1.5f))-.5f));}
  if(VR==BISON||BEAR){float w=BEAR?1:ss(-6,-20,p.x)*ss(34,44,p.y);d-=w*(.6f+(BEAR?.45f:2.0f)*(noise(v(p.x*.55f,p.y*.30f,p.z*.55f))-.35f)+(BEAR?.3f:.7f)*(noise(v(p.x*1.5f,p.y*.7f,p.z*1.5f))-.5f))*(BEAR?ss(-74,-60,p.x-(p.y-110)*.2f):ss(-90,-84,p.x))*ss(BEAR?8:34,BEAR?16:44,p.y);}
  d=smin(d,OWNHEAD?ownear(p):ear(m),.9f);if(SP==GOAT&&!FEM)d=smin(d,cone(p,v(-84.6f,102.6f,0),v(-83.4f,90,0),1.5f,.25f),1);
@@ -425,7 +426,7 @@ static void hide(V p,R*r){if(BARE){bare(p,r);return;}if(VR==ELEPHANT){elephant(p
   else tl=GOATY?cone(p,v(56,97,0),v(62,101,0),2.0f,.8f):cone(p,v(56,95,0),v(61.5f,84,0),2.5f,SP==SHEEP?1.6f:.7f);
   p=p2;d=smin(d,tl,SP==PIG?.8f:2.5f);}
  if(SP){V q=RAW;if(SP==CATTLE&&(!VR||VR==BUFFALO)){float L=((q.x+58)*12+(q.y-74)*18)/21.6f,R0=fmaxf(fmaxf(L,-(q.x+73)),q.x+56);d=-smin(-d,R0,3.5f);V jm=q;jm.z=fabsf(q.z);if(VR)d=smin(d,cone(jm,v(-67,92,3.2f),v(-85.5f,79.5f,1.4f),4.6f,3.3f),4);}
-  if(SP==PIG&&!VR)d=smin(d,ell(q,v(-61,81.5f,0),v(13.5f,12.5f,9.5f)),6);
+  
   d-=(SP==CATTLE?1.5f:SP==PIG?1.6f:SP==SHEEP?.55f:.25f)*ss_(60,46,q.y)*ss_(4,11,q.y);}
  float open=1e9;if(S.open){V q=SPLAY?UNS:p;open=ell(q,v(12,58,0),v(30,16,8.5f));float hollow=torso(p)+1.2f;d=fmaxf(d,-smin(open,fmaxf(hollow,p.y-93),.01f));}
  if(S.skinx<900){float e=S.skinx+2.2f*sinf(p.y*.23f)+1.5f*sinf(p.z*.4f+1);if(S.skinx>-45&&p.x<-12)e=fmaxf(e,-46+22*ss(63,54,p.y));float q0=d;d=fmaxf(d,p.x-e);if(p.x>30&&p.y<36&&S.skinx>20)d=S.skinx>54?q0:fmaxf(q0,3);}
@@ -622,7 +623,7 @@ static void strands(float*rgb,float*dep,unsigned char*ids,V*pos,V*nor,V*spos,int
     float g[3]={c[0]*sh,c[1]*sh*(fur?.94f+.10f*warm:1),c[2]*sh*(fur?.86f+.22f*warm:1)};if(!ids[o]){if(!fur)break;ids[o]=id;for(int z=0;z<3;z++)rgb[o*3+z]=g[z];}else for(int z=0;z<3;z++)rgb[o*3+z]+=(g[z]-rgb[o*3+z])*al;}}
  free(L);free(src);free(id0);(void)c0;(void)f;}
 static void film(const char*out,Shot sh,float cells);
-static void render(const char*out,Shot sh,int W,int H){if(getenv("FILM")){film(out,sh,atof(getenv("FILM")));return;}Scene SC=sh.s;S=SC;SPLAY=SC.skin&&norm(sh.dir).y>.9f;POSED=SC.skin&&!SC.open&&!SC.limb&&norm(sh.dir).z>.9f;V f=norm(sh.dir),rt,up;V ur=sh.up;rt=norm(v(f.y*ur.z-f.z*ur.y,f.z*ur.x-f.x*ur.z,f.x*ur.y-f.y*ur.x));up=v(rt.y*f.z-rt.z*f.y,rt.z*f.x-rt.x*f.z,rt.x*f.y-rt.y*f.x);
+static void render(const char*out,Shot sh,int W,int H){if(getenv("FILM")){film(out,sh,atof(getenv("FILM")));return;}Scene SC=sh.s;S=SC;SPLAY=SC.skin&&norm(sh.dir).y>.9f;POSED=SC.skin&&!SC.open&&!SC.limb&&(norm(sh.dir).z>.9f||getenv("CLOSE"));V f=norm(sh.dir),rt,up;V ur=sh.up;rt=norm(v(f.y*ur.z-f.z*ur.y,f.z*ur.x-f.x*ur.z,f.x*ur.y-f.y*ur.x));up=v(rt.y*f.z-rt.z*f.y,rt.z*f.x-rt.x*f.z,rt.x*f.y-rt.y*f.x);
  int IDS=getenv("IDS")!=0,SS=IDS?1:2,w=W*SS,h=H*SS;float*rgb=calloc(w*h*3,4),*dep=calloc(w*h,4);unsigned char*ids=calloc(w*h,1);V*pos=calloc(w*h,sizeof(V)),*nor=calloc(w*h,sizeof(V)),*spos=calloc(w*h,sizeof(V));float px=sh.w/w;
  V L=norm(add(add(mul(f,-.75f),mul(up,.8f)),mul(rt,-.55f)));
  #pragma omp parallel for schedule(dynamic,4)
