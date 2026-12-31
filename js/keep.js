@@ -84,7 +84,7 @@ export function buy(id){const t=EVERYTHING.find(t=>t.id===id),x=t?.L[lv(id)+1];i
 export const pubPrice=()=>Math.round(Object.keys(S.stock).reduce((a,c)=>a+S.stock[c].n*S.stock[c].p*(.45+.18*S.stock[c].q)*.5,0));
 export function pub(){const m=pubPrice();S.stock={};S.money+=m;S.earned+=m;save();return m}
 // ---- people at work. Each does one thing every so many seconds.
-const WILDS=['deer','pig','goat','tahr','chamois'];
+const WILD=['deer','pig','goat'],wilds=()=>S.areas?.includes('alps')?[...WILD,'tahr','chamois']:WILD;
 // Left alone, hunters keep one animal ahead of the butchers.
 export const hunting=()=>canHang()&&!S.chill.length&&all().length<(count('cutter')?count('cutter')+count('hunter')-1:1);
 const EVERY={shelf:10,cutter:45,seller:20,hunter:240},HURRY={shelf:5,cutter:12,seller:9,hunter:30},clock={},pushed=id=>S.boost?.[id];
@@ -122,7 +122,7 @@ export function work(dt,say=()=>{}){const did_={},men=count('cutter');for(const 
  for(const id of S.staff){if(id==='cutter')continue;clock[id]=(clock[id]||0)+dt*count(id);if(clock[id]<(pushed(id)?HURRY:EVERY)[id])continue;clock[id]=0;
   if(id==='shelf'){const n=move('tray','count')+move('cold','count')+move('tray','cold');if(n)did_.shelf=n}
   if(id==='seller'){let got=0,n=0;for(;n<serves();n++){const c=Object.keys(S.stock).filter(c=>S.stock[c].n);if(!c.length)break;const k=c[Math.random()*c.length|0],m=Math.max(2,Math.round(S.stock[k].p*(.45+.18*S.stock[k].q)*.55*earns()));if(--S.stock[k].n<=0)delete S.stock[k];S.money+=m;S.earned+=m;got+=m}if(n){did_.seller=got;did_.sold=n}}
-  if(id==='hunter'){if(pushed(id)?canHang():hunting()){const k=Math.random()<.5?KIND:WILDS[Math.random()*WILDS.length|0];hang(2,[],'clean',{a:k,sex:Math.random()<.5?'m':'f',big:1});did_.hunter=k}if(S.boost)delete S.boost.hunter}
+  if(id==='hunter'){if(pushed(id)?canHang():hunting()){const k=Math.random()<.5?KIND:wilds()[Math.random()*wilds().length|0];hang(2,[],'clean',{a:k,sex:Math.random()<.5?'m':'f',big:1});did_.hunter=k}if(S.boost)delete S.boost.hunter}
   if(pushed(id)&&!status(id)[0])delete S.boost[id]}
  if(big()>1)factory(dt,did_);
  S.seen_at=Date.now();if(Object.keys(did_).length){save();say(did_)}return did_}
